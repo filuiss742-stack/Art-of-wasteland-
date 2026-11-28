@@ -20,6 +20,7 @@ public final class MainActivity extends Activity {
         final HashSet<Integer> selected = new HashSet<>();
         final float density;
         float camX=0, camY=0, zoom=1f, downX, downY, lastX, lastY, pinchDist;
+        long frameAt=System.currentTimeMillis();
         boolean dragging=false, marquee=false, moved=false;
         float boxX, boxY, boxW, boxH;
         int metal=180, energy=120, chemicals=90;
@@ -43,12 +44,23 @@ public final class MainActivity extends Activity {
 
         float dp(float v){return v*density;}
         protected void onDraw(Canvas c) {
-            super.onDraw(c); long now=System.currentTimeMillis();
+            super.onDraw(c); long now=System.currentTimeMillis(); updateSimulation(now);
             if(now-lastTick>=1000){lastTick=now; for(Building b:buildings) if(b.owner==0){if(b.type==1)metal++;if(b.type==2)energy++;if(b.type==3)chemicals++;} invalidate();}
             c.save(); c.scale(zoom,zoom); c.translate(-camX,-camY);
             drawMap(c); for(Building b:buildings) drawBuilding(c,b); for(Unit u:units) drawUnit(c,u);
             if(marquee){p.setColor(0x5539B9FF);p.setStyle(Paint.Style.FILL);c.drawRect(boxX,boxY,boxX+boxW,boxY+boxH,p);p.setColor(0xff55caff);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2);c.drawRect(boxX,boxY,boxX+boxW,boxY+boxH,p);p.setStyle(Paint.Style.FILL);}
-            c.restore(); drawHud(c);
+            c.restore(); drawHud(c); postInvalidateDelayed(33);
+        }
+        void updateSimulation(long now){
+            float dt=Math.min(.08f,(now-frameAt)/1000f); frameAt=now;
+            for(Unit u:units){
+                float dx=u.tx-u.x,dy=u.ty-u.y,dist=(float)Math.hypot(dx,dy);
+                if(dist>3){float step=Math.min(dist,95f*dt);u.x+=dx/dist*step;u.y+=dy/dist*step;}
+                else if("ЗАХВАТ".equals(u.order)){
+                    Building target=buildingAt(u.tx,u.ty);
+                    if(target!=null && target.owner!=0){target.capture=Math.min(1f,target.capture+dt/30f);if(target.capture>=1f){target.owner=0;target.capture=0;u.order=null;status="Объект захвачен: "+target.name;}}
+                }
+            }
         }
         void drawMap(Canvas c){
             c.drawColor(0xff151c1b);
