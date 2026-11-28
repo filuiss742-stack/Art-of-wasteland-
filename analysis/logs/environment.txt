@@ -1,13 +1,13 @@
-Workflow run: https://github.com/filuiss742-stack/Art-of-wasteland-/actions/runs/46151643478
-Commit: c630b6ff193079a8530b33df02781fdf44a7f144
-Java:
+Run: https://github.com/filuiss742-stack/Art-of-wasteland-/actions/runs/46151672675
+Commit: 4030f9cd4a5aa300221028abf8e0d7b3eadd5b55
 openjdk version "17.0.21.1" 2026-11-17
 OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
 OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
-Archive tools:
+
+jar 17.0.21.1
 UnZip 6.00 of 20 April 2009, by Debian. Original by Info-ZIP.
 
 Latest sources and executables are at ftp://ftp.info-zip.org/pub/infozip/ ;
-CFR:
+
 CFR 0.152
 

@@ -1,39 +1,35 @@
 # wasteland_228479.jar
+Generated: 2026-11-28T13:51:20Z
 
-## Archive inventory
-Archive:  wasteland_228479.jar
-  Length      Date    Time    Name
----------  ---------- -----   ----
-        0  2005-12-22 19:52   META-INF/
-      300  2005-12-22 19:52   META-INF/MANIFEST.MF
-     1901  2005-12-22 19:52   a.class
-      184  2005-12-22 19:52   b.class
-   128111  2005-12-22 19:52   c.class
-     7862  2005-12-22 19:52   d.class
-        0  2005-12-22 19:52   graphics/
-    45639  2005-12-22 19:52   graphics/file.dat
-      232  2005-12-22 19:52   graphics/icon.png
-     4440  2005-12-22 19:52   graphics/splash.png
-      896  2005-12-22 19:52   graphics/splash0.png
-     1182  2005-12-22 19:52   lev1.dat
-     1557  2005-12-22 19:52   lev2.dat
-     1461  2005-12-22 19:52   lev3.dat
-        0  2005-12-22 19:52   sound/
-     6140  2005-12-22 19:52   sound/created.wav
-     8732  2005-12-22 19:52   sound/gun.wav
-     2568  2005-12-22 19:52   sound/laser.wav
-     5176  2005-12-22 19:52   sound/m_gun.wav
-     6508  2005-12-22 19:52   sound/phase_one.mid
-     3268  2005-12-22 19:52   sound/warn.wav
-     8505  2005-12-22 19:52   text.dat
-      905  2005-12-22 19:52   Wasteland.class
----------                     -------
-   235567                     23 files
+## Archive inventory (jar tf)
+META-INF/
+META-INF/MANIFEST.MF
+a.class
+b.class
+c.class
+d.class
+graphics/
+graphics/file.dat
+graphics/icon.png
+graphics/splash.png
+graphics/splash0.png
+lev1.dat
+lev2.dat
+lev3.dat
+sound/
+sound/created.wav
+sound/gun.wav
+sound/laser.wav
+sound/m_gun.wav
+sound/phase_one.mid
+sound/warn.wav
+text.dat
+Wasteland.class
 
-## Extraction
-Extracted to /tmp/wasteland-classes
+## Extraction (jar xf, then unzip fallback)
+Extraction succeeded.
 
-## javap bytecode (-c -p -constants)
+## Class list and javap -c -p
 
 ### c
 public final class c extends javax.microedition.lcdui.game.GameCanvas implements java.lang.Runnable {
@@ -56053,7 +56049,7 @@ public final class b {
        2: ireturn
 }
 
-## Non-class resources
+## Resource inventory
 META-INF/MANIFEST.MF
 graphics/file.dat
 graphics/icon.png
@@ -56070,4 +56066,4 @@ sound/phase_one.mid
 sound/warn.wav
 text.dat
 
-## CFR decompilation
+## CFR decompilation directly from JAR
