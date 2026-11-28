@@ -45,6 +45,12 @@ jobs:
           cp -R build/assets/original/. android/app/src/main/assets/original/
           cp build/assets/original/wasteland/graphics_file.dat.embedded-3.png android/app/src/main/assets/wasteland-graphics.png
           cp build/assets/original/aow2/i0.embedded-2.png android/app/src/main/assets/aow2-terrain.png
+          mkdir -p android/app/src/main/assets/original/wasteland
+          curl -fL --retry 3 https://www.gear-games.com/wasteland/img/base.png -o android/app/src/main/assets/original/wasteland/base.png
+          curl -fL --retry 3 https://www.gear-games.com/wasteland/img/factory_m.png -o android/app/src/main/assets/original/wasteland/factory_m.png
+          curl -fL --retry 3 https://www.gear-games.com/wasteland/img/factory_e.png -o android/app/src/main/assets/original/wasteland/factory_e.png
+          curl -fL --retry 3 https://www.gear-games.com/wasteland/img/factory_h.png -o android/app/src/main/assets/original/wasteland/factory_h.png
+          file android/app/src/main/assets/original/wasteland/*.png
       - name: Compose and package original Wreckline soundtrack
         run: |
           set -euo pipefail
