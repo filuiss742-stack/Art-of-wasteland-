@@ -278,7 +278,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
     }
     void orderAIMove(Unit u,int x,int y){if(!u.moving||Math.abs(u.tx-x)+Math.abs(u.ty-y)>2){u.tx=x;u.ty=y;u.moving=true;}}
     void projectileTick(){
-        for(Projectile p:new ArrayList<>(projectiles)){double dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);if(d<.18){Unit hit=unit(p.targetId);if(hit!=null&&hit.alive())hit.hp-=p.damage;projectiles.remove(p);}else{p.x+=dx/d*.18;p.y+=dy/d*.18;}}
+        for(Projectile p:new ArrayList<>(projectiles)){double dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);if(d<.18){Unit hit=unit(p.targetId);if(hit!=null&&hit.alive()){int damage=p.damage;for(Ruin r:ruins)if(!r.cleared&&Math.abs(hit.x-(r.x+.5))<=1.35&&Math.abs(hit.y-(r.y+.5))<=1.35){damage=(int)Math.ceil(damage*.65);break;}hit.hp-=damage;}projectiles.remove(p);}else{p.x+=dx/d*.18;p.y+=dy/d*.18;}}
         units.removeIf(u->!u.alive());
     }
     void aiThink(){
