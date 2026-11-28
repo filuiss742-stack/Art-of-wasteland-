@@ -32,7 +32,7 @@ public final class MainActivity extends Activity {
     @Override protected void onDestroy(){stopMusic();super.onDestroy();}
     @Override public void onCreate(Bundle state){super.onCreate(state);setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);getWindow().getDecorView().setSystemUiVisibility(5894|1024|512|4096);setContentView(new Battlefield(this));}
 
-    static final int MW=112,MH=80,MAX_ARMY=24;
+    static final int MW=140,MH=100,MAX_ARMY=30;
     enum Side { HUMAN, ALIEN, NONE }
     enum Type { HQ, BASE, FACTORY, LAB, TANK, SCAV }
     static final class Building {
@@ -152,17 +152,17 @@ public final class MainActivity extends Activity {
             // Authored Ashen Corridor map: fixed terrain layout, roads, ridges and POIs.
             // No per-session terrain or decoration randomization.
             for(int y=0;y<MH;y++)Arrays.fill(terrain[y],0);
-            for(int x=0;x<MW;x++)for(int y=37;y<=42;y++)terrain[y][x]=(y==39||y==40)?4:2;
-            for(int y=7;y<73;y++)for(int x=51;x<=56;x++)terrain[y][x]=4;
-            for(int y=10;y<70;y++)for(int x=76;x<=79;x++)if(y%11<8)terrain[y][x]=4;
-            for(int y=9;y<25;y++)for(int x=17;x<37;x++)if((x+y)%7<3)terrain[y][x]=1;
-            for(int y=53;y<72;y++)for(int x=70;x<96;x++)if((x*3+y)%9<4)terrain[y][x]=1;
-            for(int y=26;y<35;y++)for(int x=7;x<26;x++)if((x+y)%6<2)terrain[y][x]=3;
-            for(int y=46;y<58;y++)for(int x=82;x<105;x++)if((x+y)%5<2)terrain[y][x]=3;
+            for(int x=0;x<MW;x++)for(int y=47;y<=52;y++)terrain[y][x]=(y==49||y==50)?4:2;
+            for(int y=7;y<93;y++)for(int x=65;x<=70;x++)terrain[y][x]=4;
+            for(int y=10;y<90;y++)for(int x=100;x<=103;x++)if(y%11<8)terrain[y][x]=4;
+            for(int y=9;y<25;y++)for(int x=17;x<37;x++)if((x+y)%7<3)terrain[y][x]=1;for(int y=18;y<38;y++)for(int x=112;x<132;x++)if((x+y)%7<3)terrain[y][x]=1;
+            for(int y=73;y<94;y++)for(int x=70;x<96;x++)if((x*3+y)%9<4)terrain[y][x]=1;
+            for(int y=36;y<45;y++)for(int x=7;x<26;x++)if((x+y)%6<2)terrain[y][x]=3;
+            for(int y=66;y<78;y++)for(int x=92;x<116;x++)if((x+y)%5<2)terrain[y][x]=3;
             // Secondary tracks connect the fixed industrial districts.
-            for(int x=8;x<49;x++)for(int y=25;y<=27;y++)terrain[y][x]=4;
-            for(int x=60;x<106;x++)for(int y=59;y<=61;y++)terrain[y][x]=4;
-            for(int y=12;y<69;y++)for(int x=30;x<=32;x++)if(y%8<6)terrain[y][x]=4;
+            for(int x=8;x<60;x++)for(int y=35;y<=37;y++)terrain[y][x]=4;
+            for(int x=70;x<136;x++)for(int y=79;y<=81;y++)terrain[y][x]=4;
+            for(int y=12;y<90;y++)for(int x=42;x<=44;x++)if(y%8<6)terrain[y][x]=4;
             humanHQ=addBuilding(Type.HQ,Side.HUMAN,4,62,8,8,1500,12,60);alienHQ=addBuilding(Type.HQ,Side.ALIEN,100,8,8,8,1500,102,16);
             humanLab=addBuilding(Type.LAB,Side.HUMAN,12,62,4,4,500,14,66);alienLab=addBuilding(Type.LAB,Side.ALIEN,96,8,4,4,500,98,12);
             addBuilding(Type.BASE,Side.NONE,30,22,8,8,1100,34,30);addBuilding(Type.BASE,Side.NONE,72,48,8,8,1100,76,56);
@@ -173,6 +173,11 @@ public final class MainActivity extends Activity {
             addBuilding(Type.FACTORY,Side.NONE,90,14,6,6,440,92,20);addBuilding(Type.FACTORY,Side.NONE,14,48,6,6,440,16,54);
             addBuilding(Type.LAB,Side.NONE,42,44,4,4,360,44,48);addBuilding(Type.LAB,Side.NONE,76,16,4,4,360,78,20);
             addBuilding(Type.BASE,Side.NONE,8,34,6,6,900,10,40);addBuilding(Type.BASE,Side.NONE,96,60,6,6,900,98,66);
+            addBuilding(Type.BASE,Side.NONE,118,28,6,6,1000,120,34);addBuilding(Type.FACTORY,Side.NONE,122,44,6,6,440,124,50);
+            addBuilding(Type.BASE,Side.NONE,118,76,6,6,1000,120,82);addBuilding(Type.FACTORY,Side.NONE,126,88,6,6,440,128,94);
+            addBuilding(Type.BASE,Side.NONE,8,8,6,6,1000,10,14);addBuilding(Type.FACTORY,Side.NONE,24,10,6,6,440,26,16);
+            addBuilding(Type.BASE,Side.NONE,38,82,6,6,1000,40,88);addBuilding(Type.FACTORY,Side.NONE,76,88,6,6,440,78,94);
+            addBuilding(Type.LAB,Side.NONE,118,8,4,4,360,120,12);addBuilding(Type.LAB,Side.NONE,10,86,4,4,360,12,90);
             for(Building b:buildings)terrain[b.ly][b.lx]=4;
             int[][] wrecks={{15,15},{21,19},{39,17},{46,27},{62,22},{69,31},{94,34},{104,39},{12,45},{34,57},{48,63},{62,51},{79,69},{91,54},{101,72},{27,68},{37,39},{57,8},{73,8},{83,24},{7,20},{108,53},{58,75},{18,73},{43,31},{68,43},{88,7},{99,26},{30,10},{6,53},{109,67},{51,34},{74,37},{23,30},{41,70},{95,46},{63,15},{14,28},{81,58},{105,18}};
             for(int[] q:wrecks)if(free(q[0],q[1]))rubble.add(new Rubble(q[0],q[1]));
