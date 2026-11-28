@@ -184,7 +184,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
     }
     void productionTick(Building b){
         if(!b.active()||b.kind!=Kind.HQ||b.queue==0)return;
-        b.queueTicks++;if(b.queueTicks<b.queueBuildTime())return;
+        b.queueTicks++;if(b.queueTicks<queueBuildTime(b))return;
         SideState s=side(b.owner);Kind k=b.queue==1?Kind.TANK:Kind.SCAVENGER;
         int x=b.owner==Faction.PLAYER?b.x+b.w+1:b.x-2,y=b.y+b.h/2;
         if(countArmy(b.owner)<Balance.ARMY_CAP){addUnit(b.owner,k,Math.max(1,Math.min(Balance.MAP_W-2,x)),Math.max(1,Math.min(Balance.MAP_H-2,y)));setStatus(b.owner+" production complete: "+k);}
