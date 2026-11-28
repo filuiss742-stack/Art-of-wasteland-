@@ -1,11 +1,11 @@
-name: Build Ironwake
+name: Build archived Ironwake reference
 # Compile and run the deterministic headless gameplay smoke test.
 
 on:
   push:
     branches: [analysis/reverse-engineering]
     paths:
-      - 'game/**'
+      - 'game/src/Ironwake.java'
       - '.github/workflows/game-build.yml'
   workflow_dispatch:
 
