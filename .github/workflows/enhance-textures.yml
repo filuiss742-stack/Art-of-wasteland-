@@ -1,0 +1,80 @@
+name: Enhance original Wasteland textures
+
+on:
+  push:
+    branches: [wasteland-android]
+    paths:
+      - "tools/texture_enhancer.py"
+      - "tools/texture-enhancer-requirements.txt"
+      - ".github/workflows/enhance-textures.yml"
+      - "reference/wasteland-original.jar"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  enhance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Wasteland Android branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Pillow
+        run: python -m pip install -r tools/texture-enhancer-requirements.txt
+      - name: Extract original game archive
+        run: |
+          mkdir -p build/original-textures
+          python - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          archive = Path("reference/wasteland-original.jar")
+          out = Path("build/original-textures")
+          with ZipFile(archive) as jar:
+              for item in jar.infolist():
+                  if item.is_dir():
+                      continue
+                  name = Path(item.filename)
+                  if name.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"}:
+                      target = out / name
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      target.write_bytes(jar.read(item))
+          print("Extracted image files:", sum(1 for p in out.rglob("*") if p.is_file()))
+          PY
+      - name: Enhance all extracted textures
+        run: |
+          python tools/texture_enhancer.py build/original-textures build/enhanced-textures --scale 4 --method auto
+      - name: Create preview contact sheet
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageOps, ImageDraw
+          files = sorted(p for p in Path("build/enhanced-textures").rglob("*") if p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"})
+          if files:
+              thumbs=[]
+              for p in files:
+                  im=Image.open(p).convert("RGBA")
+                  im.thumbnail((240,180), Image.Resampling.LANCZOS)
+                  tile=Image.new("RGB",(260,220),"#252525")
+                  tile.paste(im,((260-im.width)//2,8),im)
+                  ImageDraw.Draw(tile).text((8,194),str(p.relative_to("build/enhanced-textures"))[:36],fill="white")
+                  thumbs.append(tile)
+              cols=3; rows=(len(thumbs)+cols-1)//cols
+              sheet=Image.new("RGB",(cols*260,rows*220),"#111111")
+              for i,t in enumerate(thumbs): sheet.paste(t,((i%cols)*260,(i//cols)*220))
+              sheet.save("build/texture-contact-sheet.jpg",quality=90)
+          else:
+              raise SystemExit("No image assets were extracted from the original JAR.")
+          PY
+      - name: Upload enhanced textures and report
+        uses: actions/upload-artifact@v4
+        with:
+          name: wasteland-enhanced-textures
+          path: |
+            build/enhanced-textures/
+            build/texture-contact-sheet.jpg
+          if-no-files-found: error
+          retention-days: 30
