@@ -406,7 +406,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
 
     public static void main(String[] args){
         if(args.length>0&&args[0].equals("--test")){runTests();return;}
-        SwingUtilities.invokeLater(()->{JFrame f=new JFrame("WRECKLINE RTS");WrecklineRTS g=new WrecklineRTS();f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);f.setContentPane(g);f.pack();f.setResizable(false);f.setLocationRelativeTo(null);f.setVisible(true);g.requestFocusInWindow();
+        SwingUtilities.invokeLater(()->{JFrame f=new JFrame("WRECKLINE RTS");WrecklineRTS g=new WrecklineRTS();if(args.length>1&&args[0].equals("--capture"))g.intro=false;f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);f.setContentPane(g);f.pack();f.setResizable(false);f.setLocationRelativeTo(null);f.setVisible(true);g.requestFocusInWindow();
             if(args.length>1&&args[0].equals("--capture"))new javax.swing.Timer(2200,e->{try{g.intro=false;ImageIO.write(new Robot().createScreenCapture(f.getBounds()),"png",new File(args[1]));((javax.swing.Timer)e.getSource()).stop();f.dispose();System.exit(0);}catch(Exception ex){ex.printStackTrace();System.exit(2);}}){{setRepeats(false);start();}};
         });
     }
