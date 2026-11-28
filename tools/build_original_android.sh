@@ -45,7 +45,7 @@ if "wasteland-original.jar" not in text:
 
 loader = root / "app/src/main/java/javax/microedition/shell/MicroLoader.java"
 text = loader.read_text()
-text = text.replace("import javax.microedition.lcdui.keyboard.VirtualKeyboard;", "import javax.microedition.lcdui.keyboard.VirtualKeyboard;\\nimport javax.microedition.lcdui.keyboard.WastelandControls;")
+text = text.replace("import javax.microedition.lcdui.keyboard.VirtualKeyboard;", "import javax.microedition.lcdui.keyboard.VirtualKeyboard;" + chr(10) + "import javax.microedition.lcdui.keyboard.WastelandControls;")
 old = """\t\tthis.params = ProfilesManager.loadConfig(config);
 \t\tif (params == null) {
 \t\t\treturn false;
