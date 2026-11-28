@@ -47,7 +47,7 @@ public final class MainActivity extends Activity {
     static final class Rubble {int x,y,progress;boolean gone;Rubble(int x,int y){this.x=x;this.y=y;}}
     static final class Shell {double x,y,tx,ty;int target,damage;Side owner;Shell(Unit a,Unit b,int dmg){x=a.x;y=a.y;tx=b.x;ty=b.y;target=b.id;owner=a.owner;damage=dmg;}}
     static final class State {int credits=260,metal=35,research=0;boolean scavTech=false,heavy=false,labBroken=false,advancedResearch=false;}
-    static final class Battlefield extends View {
+    final class Battlefield extends View {
         final Paint p=new Paint(3);final Random rng=new Random(4021);
         final ArrayList<Building> buildings=new ArrayList<>();final ArrayList<Unit> units=new ArrayList<>();final ArrayList<Rubble> rubble=new ArrayList<>();final ArrayList<Shell> shells=new ArrayList<>();
         final State human=new State(),alien=new State();final int[][] terrain=new int[MH][MW];final boolean[][] seen=new boolean[MH][MW],visible=new boolean[MH][MW],seenAlien=new boolean[MH][MW],visibleAlien=new boolean[MH][MW];
