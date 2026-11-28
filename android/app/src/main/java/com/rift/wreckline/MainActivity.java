@@ -173,6 +173,7 @@ public final class MainActivity extends Activity {
             addBuilding(Type.FACTORY,Side.NONE,90,14,6,6,440,92,20);addBuilding(Type.FACTORY,Side.NONE,14,48,6,6,440,16,54);
             addBuilding(Type.LAB,Side.NONE,42,44,4,4,360,44,48);addBuilding(Type.LAB,Side.NONE,76,16,4,4,360,78,20);
             addBuilding(Type.BASE,Side.NONE,8,34,6,6,900,10,40);addBuilding(Type.BASE,Side.NONE,96,60,6,6,900,98,66);
+            for(Building b:buildings)terrain[b.ly][b.lx]=4;
             int[][] wrecks={{15,15},{21,19},{39,17},{46,27},{62,22},{69,31},{94,34},{104,39},{12,45},{34,57},{48,63},{62,51},{79,69},{91,54},{101,72},{27,68},{37,39},{57,8},{73,8},{83,24},{7,20},{108,53},{58,75},{18,73},{43,31},{68,43},{88,7},{99,26},{30,10},{6,53},{109,67},{51,34},{74,37},{23,30},{41,70},{95,46},{63,15},{14,28},{81,58},{105,18}};
             for(int[] q:wrecks)if(free(q[0],q[1]))rubble.add(new Rubble(q[0],q[1]));
             addUnit(Side.HUMAN,Type.TANK,16,62);addUnit(Side.HUMAN,Type.TANK,18,68);addUnit(Side.HUMAN,Type.TANK,20,60);addUnit(Side.HUMAN,Type.TANK,14,66);
@@ -241,7 +242,7 @@ public final class MainActivity extends Activity {
                 else if(t==3)src=new Rect(0,63,59,125); // cratered debris
                 else if(t==4)src=new Rect(60,0,119,62); // worn road
                 else {int v=Math.floorMod(x*7+y*13,3);src=v==0?new Rect(0,0,59,62):v==1?new Rect(120,0,179,62):new Rect(60,63,119,125);}
-                if(terrainAtlas!=null)c.drawBitmap(terrainAtlas,src,new RectF(px,py,px+tile,py+tile),p);
+                if(terrainAtlas!=null){c.save();c.rotate(-30f,px+tile*.5f,py+tile*.5f);c.drawBitmap(terrainAtlas,src,new RectF(px-tile*.12f,py-tile*.12f,px+tile*1.12f,py+tile*1.12f),p);c.restore();}
                 else{p.setColor(t==1?0xff55534b:t==2?0xff8b795c:t==3?0xff514b45:t==4?0xff77705d:0xff59694f);c.drawRect(px,py,px+tile,py+tile,p);}
                 // Surface breakup: deterministic grit, cracks and road shoulders.
                 int seed=x*92821+y*68917;
@@ -262,10 +263,12 @@ public final class MainActivity extends Activity {
                 if(!isVisible(b.x,b.y)&&!seen[b.y][b.x])continue;
                 float x=screenX(b.x),y=screenY(b.y),bw=b.w*tile/2f,bh=b.h*tile/2f;
                 p.setColor(0x99000000);c.drawOval(x+tile*.04f,y+bh*.78f,x+bw+tile*.15f,y+bh+tile*.2f,p);
-                p.setColor(b.owner==Side.HUMAN?0xff367e91:b.owner==Side.ALIEN?0xff873d38:0xff766d5b);c.drawRoundRect(x-2,y-2,x+bw+2,y+bh+2,6,6,p);
                 Bitmap art=b.type==Type.HQ?hqSprite:b.type==Type.FACTORY?factorySprite:b.type==Type.LAB?labSprite:baseSprite;
-                if(art!=null){RectF dst=new RectF(x+bw*.13f,y+bh*.13f,x+bw*.87f,y+bh*.87f);c.save();c.rotate(-30f,x+bw*.5f,y+bh*.5f);c.drawBitmap(art,null,dst,p);c.restore();}
+                c.save();c.rotate(-30f,x+bw*.5f,y+bh*.5f);
+                p.setColor(b.owner==Side.HUMAN?0xff367e91:b.owner==Side.ALIEN?0xff873d38:0xff766d5b);c.drawRoundRect(x-2,y-2,x+bw+2,y+bh+2,6,6,p);
+                if(art!=null){RectF dst=new RectF(x+bw*.13f,y+bh*.13f,x+bw*.87f,y+bh*.87f);c.drawBitmap(art,null,dst,p);}
                 else{p.setColor(0xff59656a);c.drawRoundRect(x+bw*.1f,y+bh*.1f,x+bw*.9f,y+bh*.85f,5,5,p);}
+                c.restore();
                 // Ownership pennant: green player, red enemy, no pennant for neutral sites.
                 if(b.owner!=Side.NONE){float mx=x+bw*.5f,my=y+tile*.02f;p.setColor(b.owner==Side.HUMAN?0xff36df78:0xffef5148);c.drawRoundRect(mx-tile*.20f,my,mx+tile*.20f,my+tile*.15f,3,3,p);p.setColor(0xff15191a);p.setStyle(Paint.Style.STROKE);c.drawRoundRect(mx-tile*.20f,my,mx+tile*.20f,my+tile*.15f,3,3,p);p.setStyle(Paint.Style.FILL);}
                 p.setColor(Color.WHITE);p.setTextSize(Math.max(12,tile*.22f));p.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD));
