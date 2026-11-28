@@ -53,7 +53,7 @@ old = """\t\tthis.params = ProfilesManager.loadConfig(config);
 new = """\t\tthis.params = ProfilesManager.loadConfig(config);
 \t\tif (params == null) {
 \t\t\tif (BuildConfig.FULL_EMULATOR) return false;
-\t\t\tif (!config.exists() && !config.mkdirs()) throw new IOException("Can't create default Wasteland profile");
+\t\t\tif (!config.exists() && !config.mkdirs()) throw new IllegalStateException("Can't create default Wasteland profile");
 \t\t\tparams = new ProfileModel(config);
 \t\t\tparams.orientation = 3;
 \t\t\tparams.screenWidth = 320;
@@ -63,7 +63,7 @@ new = """\t\tthis.params = ProfilesManager.loadConfig(config);
 \t\t\tparams.showKeyboard = true;
 \t\t\tparams.touchInput = true;
 \t\t\tparams.vkType = 6;
-\t\t\tif (!ProfilesManager.saveConfig(params)) throw new IOException("Can't save default Wasteland profile");
+\t\t\tif (!ProfilesManager.saveConfig(params)) throw new IllegalStateException("Can't save default Wasteland profile");
 \t\t}"""
 if old not in text:
     raise SystemExit("Could not patch MicroLoader default MIDlet profile")
