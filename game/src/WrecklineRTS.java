@@ -196,6 +196,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         g.timer.stop();victory.timer.stop();defeat.timer.stop();System.out.println("WRECKLINE_RTS_ALL_TESTS_PASSED");
     }
 
+    boolean labAccessible(Faction f){Building h=building(f==Faction.PLAYER?playerHQ:aiHQ),lab=building(f==Faction.PLAYER?playerLab:aiLab);return h!=null&&h.active()&&h.owner==f&&lab!=null&&lab.active()&&lab.owner==f&&!side(f).labDamaged;}
     void startResearch(Faction f,boolean advanced){
         SideState s=side(f);Building lab=building(f==Faction.PLAYER?playerLab:aiLab);
         if(!labAccessible(f)||lab==null||s.researchTicks>0)return;
