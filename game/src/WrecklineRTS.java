@@ -17,7 +17,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         static final int FACTORY_CREDITS_PER_SEC=5, FACTORY_MATERIALS_PER_SEC=2;
         static final int TANK_CREDITS=95, TANK_MATERIALS=12, TANK_BUILD_TICKS=210;
         static final int SCAV_CREDITS=75, SCAV_MATERIALS=8, SCAV_BUILD_TICKS=170;
-        static final int ARMY_CAP=14, CAPTURE_TICKS=150, BASE_CAPTURE_TICKS=420, HQ_CAPTURE_TICKS=540;
+        static final int ARMY_CAP=14, CAPTURE_TICKS=909, BASE_CAPTURE_TICKS=1818, HQ_CAPTURE_TICKS=2727;
         static final int RESEARCH_CREDITS=110, RESEARCH_MATERIALS=28, RESEARCH_TICKS=300;
         static final int ADV_RESEARCH_CREDITS=170, ADV_RESEARCH_MATERIALS=55;
         static final int RUIN_CREDITS=45, RUIN_MATERIALS=8, RUIN_CLEAR_TICKS=160;
@@ -39,7 +39,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         final int id,x,y,w,h,laneX,laneY;
         final Kind kind;
         Faction owner;
-        int hp,maxHp,captureProgress,captureBy=-1,credits,materials,queue,queueTicks;
+        int hp,maxHp,captureProgress,captureBy=-1,captureUnitId=-1,credits,materials,queue,queueTicks;
         boolean destroyed;
         Building(int id,Kind kind,Faction owner,int x,int y,int w,int h,int hp,int laneX,int laneY){
             this.id=id;this.kind=kind;this.owner=owner;this.x=x;this.y=y;this.w=w;this.h=h;this.hp=this.maxHp=hp;this.laneX=laneX;this.laneY=laneY;
@@ -218,17 +218,16 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
     }
     void factoryIncomeTick(Building b){if(b.owner==Faction.NEUTRAL||!b.active())return;SideState s=side(b.owner);s.credits+=Balance.FACTORY_CREDITS_PER_SEC;s.materials+=Balance.FACTORY_MATERIALS_PER_SEC;}
     void captureTick(Building b){
-        if(!b.active()||b.kind==Kind.LAB)return;Faction claimant=null;boolean contested=false;
-        for(Unit u:units)if(u.alive()&&u.combat()&&Math.abs(u.x-(b.laneX+.5))<1.0&&Math.abs(u.y-(b.laneY+.5))<1.0){if(claimant==null)claimant=u.owner;else if(claimant!=u.owner)contested=true;}
-        if(claimant==null||contested){b.captureProgress=0;b.captureBy=-1;return;}
-        if(claimant==b.owner){b.captureProgress=0;b.captureBy=-1;return;}
-        if(b.captureBy!=-1&&b.captureBy!=claimant.ordinal())b.captureProgress=0;
-        b.captureBy=claimant.ordinal();b.captureProgress++;
+        if(!b.active()||b.kind==Kind.LAB)return;Unit captor=null;boolean contested=false;
+        for(Unit u:units)if(u.alive()&&u.combat()&&Math.abs(u.x-(b.laneX+.5))<1.0&&Math.abs(u.y-(b.laneY+.5))<1.0){if(captor==null)captor=u;else if(captor.owner!=u.owner)contested=true;else if(u.id<captor.id)captor=u;}
+        if(captor==null||contested||captor.owner==b.owner){b.captureProgress=0;b.captureBy=-1;b.captureUnitId=-1;return;}
+        if(b.captureBy!=captor.owner.ordinal()||b.captureUnitId!=captor.id)b.captureProgress=0;
+        b.captureBy=captor.owner.ordinal();b.captureUnitId=captor.id;b.captureProgress++;
         int need=captureDuration(b);
-        if(b.captureProgress>=need){Faction old=b.owner;b.owner=claimant;b.captureProgress=0;b.captureBy=-1;
-            if(b.kind==Kind.LAB){SideState prev=side(old);prev.labDamaged=true;prev.researchTicks=0;side(claimant).labDamaged=false;}
-            if(b.base()){if(b.kind==Kind.HQ&&controlledBases(old)>0)setStatus(old+" main base lost. Command transferred to a reserve base.");else setStatus(claimant+" captured a base. Network control transferred.");}
-            else setStatus(claimant+" captured "+b.kind+" from "+old+".");
+        if(b.captureProgress>=need){Faction old=b.owner;b.owner=captor.owner;b.captureProgress=0;b.captureBy=-1;b.captureUnitId=-1;
+            if(b.kind==Kind.LAB){SideState prev=side(old);prev.labDamaged=true;prev.researchTicks=0;side(captor.owner).labDamaged=false;}
+            if(b.base()){if(b.kind==Kind.HQ&&controlledBases(old)>0)setStatus(old+" main base lost. Command transferred to a reserve base.");else setStatus(captor.owner+" captured a base. Network control transferred.");}
+            else setStatus(captor.owner+" captured "+b.kind+" from "+old+".");
         }
     }
     void clearRuinTick(Unit u,Ruin r){
@@ -348,7 +347,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         for(Building b:buildings)captureTick(b);
         projectileTick();aiThink();checkEnd();
     }
-    int captureDuration(Building b){return b.kind==Kind.HQ?Balance.HQ_CAPTURE_TICKS:b.kind==Kind.BASE?Balance.BASE_CAPTURE_TICKS:Balance.CAPTURE_TICKS;}
+    int captureDuration(Building b){return !b.base()?Balance.CAPTURE_TICKS:b.owner==Faction.NEUTRAL?Balance.BASE_CAPTURE_TICKS:Balance.HQ_CAPTURE_TICKS;}
     int controlledBases(Faction f){int n=0;for(Building b:buildings)if(b.base()&&b.active()&&b.owner==f)n++;return n;}
     void checkEnd(){if(controlledBases(Faction.PLAYER)==0){lost=true;setStatus("All command bases lost. The alien signal has been transmitted.");}else if(controlledBases(Faction.AI)==0){won=true;setStatus("All alien bases neutralized. The signal will never be sent.");}}
 
