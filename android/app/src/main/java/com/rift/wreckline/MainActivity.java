@@ -223,11 +223,11 @@ public final class MainActivity extends Activity {
                 float px=originX+sx*tile,py=originY+sy*tile;
                 if(!seen[y][x]){p.setColor(0xff070b0d);c.drawRect(px,py,px+tile,py+tile,p);continue;}
                 int t=terrain[y][x];Rect src;
-                if(t==1)src=new Rect(60,63,119,125);
-                else if(t==2)src=new Rect(120,0,179,62);
-                else if(t==3)src=new Rect(0,63,59,125);
-                else if(t==4)src=new Rect(60,0,119,62);
-                else src=new Rect(Math.floorMod(x*7+y*13,2)*60,0,Math.floorMod(x*7+y*13,2)*60+59,62);
+                if(t==1)src=new Rect(0,63,59,125); // broken rock ground
+                else if(t==2)src=new Rect(60,0,119,62); // bare dirt
+                else if(t==3)src=new Rect(0,63,59,125); // cratered debris
+                else if(t==4)src=new Rect(60,0,119,62); // worn road
+                else {int v=Math.floorMod(x*7+y*13,3);src=v==0?new Rect(0,0,59,62):v==1?new Rect(120,0,179,62):new Rect(60,63,119,125);}
                 if(terrainAtlas!=null)c.drawBitmap(terrainAtlas,src,new RectF(px,py,px+tile,py+tile),p);
                 else{p.setColor(t==1?0xff55534b:t==2?0xff8b795c:t==3?0xff514b45:t==4?0xff77705d:0xff59694f);c.drawRect(px,py,px+tile,py+tile,p);}
                 // Surface breakup: deterministic grit, cracks and road shoulders.
