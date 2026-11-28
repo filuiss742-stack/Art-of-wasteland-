@@ -1,0 +1,1 @@
+Isolated reverse-engineering workspace. Original game JAR files remain unchanged.
