@@ -5,6 +5,7 @@ on:
     branches: [wasteland-android]
     paths:
       - "tools/texture_enhancer.py"
+      - "tools/extract_wasteland_assets.py"
       - "tools/texture-enhancer-requirements.txt"
       - ".github/workflows/enhance-textures.yml"
       - "reference/wasteland-original.jar"
