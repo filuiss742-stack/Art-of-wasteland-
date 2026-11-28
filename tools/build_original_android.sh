@@ -82,6 +82,8 @@ loader.write_text(text)
 PY
 
 cd "$J2ME_DIR"
-# The runtime source currently declares compile SDK 37; use installed stable SDK 36 on CI.
+# Keep the standalone port buildable on the currently published Android SDK 36.
+sed -i "s/COMPILE_SDK = 37/COMPILE_SDK = 36/" build.gradle
+sed -i "s/acra-dialog:5.14.2/acra-dialog:5.13.0/" app/build.gradle
 chmod +x ./gradlew
 ./gradlew --no-daemon :app:assembleMidletDebug
