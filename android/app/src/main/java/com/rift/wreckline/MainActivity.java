@@ -36,7 +36,7 @@ public final class MainActivity extends Activity {
     enum Side { HUMAN, ALIEN, NONE }
     enum Type { HQ, BASE, METAL_FACTORY, POWER_PLANT, CHEMICAL_PLANT, TANK, SCAV }
     static final class Building {
-        int id,x,y,w,h,lx,ly,hp,max,progress,capSide=-1,queue,queueTime,queueChassis=1,queueWeapon=0,queueElectronics=0; Type type; Side owner;
+        int id,x,y,w,h,lx,ly,hp,max,progress,capSide=-1,capUnitId=-1,queue,queueTime,queueChassis=1,queueWeapon=0,queueElectronics=0; Type type; Side owner;
         Building(int i,Type t,Side s,int x,int y,int w,int h,int hp,int lx,int ly){id=i;type=t;owner=s;this.x=x;this.y=y;this.w=w;this.h=h;this.hp=max=hp;this.lx=lx;this.ly=ly;}
         boolean base(){return type==Type.HQ||type==Type.BASE;}
     }
@@ -241,11 +241,12 @@ public final class MainActivity extends Activity {
             }
             for(Shell sh:new ArrayList<>(shells)){double dx=sh.tx-sh.x,dy=sh.ty-sh.y,d=Math.hypot(dx,dy);if(d<.25){Unit target=unit(sh.target);if(target!=null){int dmg=sh.damage;for(Rubble r:rubble)if(!r.gone&&Math.abs(target.x-r.x)<1.4&&Math.abs(target.y-r.y)<1.4)dmg=(int)(dmg*.65f);target.hp-=Math.max(1,dmg-target.armor);}shells.remove(sh);}else{sh.x+=dx/d*.24;sh.y+=dy/d*.24;}}
             units.removeIf(u->u.hp<=0);
-            for(Building b:buildings)if(b.hp>0){Unit captor=null;boolean contest=false;for(Unit u:units)if(u.type==Type.TANK&&!u.moving&&Math.abs(u.x-(b.lx+.5))<.9&&Math.abs(u.y-(b.ly+.5))<.9){if(captor==null)captor=u;else if(captor.owner!=u.owner)contest=true;}if(captor==null||contest||captor.owner==b.owner){b.progress=0;b.capSide=-1;}else{if(b.capSide!=-1&&b.capSide!=captor.owner.ordinal())b.progress=0;b.capSide=captor.owner.ordinal();int need=b.base()?12000:6000;if(++b.progress>=need){Side old=b.owner;b.owner=captor.owner;b.progress=0;b.capSide=-1;say(b.base()?"Base network captured.":b.type==Type.METAL_FACTORY?"Metallurgical factory captured.":b.type==Type.POWER_PLANT?"Electric power plant captured.":"Chemical factory captured.");}}}
+            for(Building b:buildings)if(b.hp>0){Unit captor=null;boolean contest=false;for(Unit u:units)if(u.type==Type.TANK&&!u.moving&&Math.abs(u.x-(b.lx+.5))<.9&&Math.abs(u.y-(b.ly+.5))<.9){if(captor==null)captor=u;else if(captor.owner!=u.owner)contest=true;else if(u.id<captor.id)captor=u;}if(captor==null||contest||captor.owner==b.owner){b.progress=0;b.capSide=-1;b.capUnitId=-1;}else{if(b.capSide!=captor.owner.ordinal()||b.capUnitId!=captor.id)b.progress=0;b.capSide=captor.owner.ordinal();b.capUnitId=captor.id;if(++b.progress>=captureDurationTicks(b)){b.owner=captor.owner;b.progress=0;b.capSide=-1;b.capUnitId=-1;say(b.base()?"Base network captured.":b.type==Type.METAL_FACTORY?"Metallurgical factory captured.":b.type==Type.POWER_PLANT?"Electric power plant captured.":"Chemical factory captured.");}}}
             aiThink();
             if(bases(Side.HUMAN)==0){lost=true;say("Last command base lost. Alien signal transmitted.");}else if(bases(Side.ALIEN)==0){won=true;say("Alien network destroyed. No signal was sent.");}
             invalidate();
         }
+        int captureDurationTicks(Building b){return !b.base()?600:b.owner==Side.NONE?1200:1800;}
         Unit nearest(Unit u){Unit best=null;double d=5;for(Unit v:units)if(v.owner!=u.owner&&v.owner!=Side.NONE&&isVisibleFor(u.owner,v.x,v.y)){double q=Math.hypot(v.x-u.x,v.y-u.y);if(q<d){d=q;best=v;}}return best;}
         boolean isVisibleFor(Side s,double x,double y){return s==Side.HUMAN?isVisible(x,y):(x>=0&&y>=0&&x<MW&&y<MH&&visibleAlien[(int)y][(int)x]);}
         void aiThink(){if(++aiClock<28)return;aiClock=0;Building prod=null;for(Building b:buildings)if(b.base()&&b.owner==Side.ALIEN&&b.hp>0&&(prod==null||b.queue==0))prod=b;if(prod==null){for(Building b:buildings)if(b.base()&&b.owner==Side.NONE&&isVisibleFor(Side.ALIEN,b.x,b.y)){sendCapture(Side.ALIEN,b);break;}return;}if(prod.queue==0&&army(Side.ALIEN)<MAX_ARMY&&alien.metal>=12&&alien.energy>=10&&alien.chemicals>=3){alien.metal-=12;alien.energy-=10;alien.chemicals-=3;prod.queue=1;prod.queueTime=0;}for(Unit u:units)if(u.owner==Side.ALIEN&&u.type==Type.TANK){Unit e=nearest(u);if(e!=null){orderUnit(u,(int)e.x,(int)e.y,null);}else{Building objective=null;for(Building q:buildings)if(q.owner==Side.NONE&&isVisibleFor(Side.ALIEN,q.x,q.y)&&(objective==null||(q.base()&&!objective.base()))){objective=q;}if(objective==null)for(Building q:buildings)if(q.owner==Side.HUMAN&&q.base()&&isVisibleFor(Side.ALIEN,q.x,q.y)){objective=q;break;}if(objective!=null){orderUnit(u,objective.lx,objective.ly,null);}}}}
@@ -305,7 +306,7 @@ public final class MainActivity extends Activity {
                 p.setColor(Color.WHITE);p.setTextSize(Math.max(12,tile*.22f));p.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD));
                 c.drawText(b.type==Type.HQ||b.type==Type.BASE?tr("BASE"):b.type==Type.METAL_FACTORY?tr("METAL"):b.type==Type.POWER_PLANT?tr("POWER"):b.type==Type.CHEMICAL_PLANT?tr("CHEM"):tr("SITE"),x+tile*.08f,y+bh*.98f,p);p.setTypeface(Typeface.DEFAULT);
                 float lx=screenX(b.lx),ly=screenY(b.ly);p.setColor(b.owner==Side.HUMAN?0xff36df78:b.owner==Side.ALIEN?0xffef5148:0xffffd66b);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2.5f);c.drawRoundRect(lx+2,ly+2,lx+tile/2f-2,ly+tile/2f-2,4,4,p);p.setStyle(Paint.Style.FILL);p.setStrokeWidth(1);
-                if(b.progress>0){p.setColor(0xff111111);c.drawRect(lx,ly-7,lx+tile*.5f,ly-2,p);p.setColor(b.capSide==Side.HUMAN.ordinal()?0xff36df78:0xffef5148);c.drawRect(lx,ly-7,lx+tile*.5f*b.progress/(b.base()?12000:6000),ly-2,p);}
+                if(b.progress>0){p.setColor(0xff111111);c.drawRect(lx,ly-7,lx+tile*.5f,ly-2,p);p.setColor(b.capSide==Side.HUMAN.ordinal()?0xff36df78:0xffef5148);c.drawRect(lx,ly-7,lx+tile*.5f*b.progress/(float)captureDurationTicks(b),ly-2,p);}
             }
             for(Unit u:units){
                 if(u.owner==Side.ALIEN&&!isVisible(u.x,u.y))continue;
