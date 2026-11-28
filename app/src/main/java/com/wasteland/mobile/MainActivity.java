@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.*;
 import android.graphics.*;
 import java.util.*;
+import java.io.IOException;
 
 public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle b) {
@@ -15,6 +16,7 @@ public final class MainActivity extends Activity {
 
     static final class Battlefield extends View {
         final Paint p = new Paint(3);
+        final Map<String, Bitmap> textures = new HashMap<>();
         final ArrayList<Unit> units = new ArrayList<>();
         final ArrayList<Building> buildings = new ArrayList<>();
         final HashSet<Integer> selected = new HashSet<>();
@@ -34,6 +36,7 @@ public final class MainActivity extends Activity {
         Battlefield(Activity a) {
             super(a); density=getResources().getDisplayMetrics().density;
             setLayerType(View.LAYER_TYPE_SOFTWARE,null);
+            loadTextures();
             units.add(new Unit(0,180,220)); units.add(new Unit(1,225,250)); units.add(new Unit(2,165,285));
             buildings.add(new Building("БАЗА",560,300,0,0));
             buildings.add(new Building("МЕТАЛЛ",820,190,-1,1));
@@ -62,14 +65,59 @@ public final class MainActivity extends Activity {
                 }
             }
         }
+
+        void loadTextures(){
+            try { String[] files=getContext().getAssets().list("wasteland"); if(files!=null) loadTextureDirectory("wasteland"); }
+            catch(IOException ignored) {}
+        }
+        void loadTextureDirectory(String path) throws IOException {
+            String[] entries=getContext().getAssets().list(path);
+            if(entries==null)return;
+            for(String entry:entries){
+                String child=path+"/"+entry;
+                String[] nested=getContext().getAssets().list(child);
+                if(nested!=null && nested.length>0){loadTextureDirectory(child);continue;}
+                if(!entry.toLowerCase(Locale.ROOT).matches(".*\\.(png|jpe?g|webp|bmp)$"))continue;
+                try(java.io.InputStream in=getContext().getAssets().open(child)){
+                    Bitmap bitmap=BitmapFactory.decodeStream(in);
+                    if(bitmap!=null)textures.put(entry.toLowerCase(Locale.ROOT),bitmap);
+                }catch(Exception ignored){}
+            }
+        }
+        Bitmap texture(String... hints){
+            for(String hint:hints)for(Map.Entry<String,Bitmap> e:textures.entrySet())
+                if(e.getKey().contains(hint))return e.getValue();
+            return null;
+        }
+        void drawTexture(Canvas c,Bitmap bitmap,float left,float top,float right,float bottom){
+            if(bitmap==null)return;
+            p.setAlpha(255);p.setFilterBitmap(false);p.setDither(false);
+            c.drawBitmap(bitmap,null,new RectF(left,top,right,bottom),p);
+        }
+
         void drawMap(Canvas c){
             c.drawColor(0xff151c1b);
+            Bitmap terrain=texture("desert.png","desert");
+            if(terrain!=null){
+                for(int y=0;y<1800;y+=128)for(int x=0;x<2200;x+=128)drawTexture(c,terrain,x,y,x+128,y+128);
+            } else {
             p.setColor(0xff252f2b); for(int y=0;y<1800;y+=64)for(int x=0;x<2200;x+=64)c.drawRect(x,y,x+62,y+62,p);
             p.setColor(0xff303b34);p.setStrokeWidth(2);for(int x=0;x<2200;x+=64)c.drawLine(x,0,x,1800,p);for(int y=0;y<1800;y+=64)c.drawLine(0,y,2200,y,p);
             Random r=new Random(41);p.setColor(0xff3d463b);for(int i=0;i<90;i++){float x=r.nextInt(2100),y=r.nextInt(1700);c.drawCircle(x,y,5+r.nextInt(10),p);}
+            }
         }
         void drawBuilding(Canvas c,Building b){
-            float x=b.x,y=b.y; p.setColor(0x66000000);c.drawOval(x-42,y+25,x+42,y+43,p);
+            float x=b.x,y=b.y;
+            Bitmap sprite=b.name.contains("БАЗА")?texture("base_inside","base_left","base"):
+                b.type==1?texture("factory_m","factory"):b.type==2?texture("energy","power"):
+                b.type==3?texture("chemical","chem"):texture("factory_m","base_inside");
+            if(sprite!=null){
+                p.setColor(0x66000000);c.drawOval(x-43,y+28,x+43,y+44,p);
+                drawTexture(c,sprite,x-48,y-43,x+48,y+39);
+                p.setColor(0xffe4e9df);p.setTextSize(13);p.setTextAlign(Paint.Align.CENTER);c.drawText(b.name,x,y-48,p);
+                if(b.capture>0){p.setColor(0xff101514);c.drawRect(x-34,y+42,x+34,y+48,p);p.setColor(0xff58d89a);c.drawRect(x-34,y+42,x-34+68*b.capture,y+48,p);}
+                return;
+            } p.setColor(0x66000000);c.drawOval(x-42,y+25,x+42,y+43,p);
             p.setColor(b.owner==0?0xff496b76:b.owner==1?0xff794b45:0xff62645d);
             c.drawRoundRect(x-39,y-30,x+39,y+28,7,7,p);
             p.setColor(0xffaeb7ad);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(3);c.drawRect(x-30,y-21,x+30,y+19,p);p.setStyle(Paint.Style.FILL);
@@ -78,6 +126,14 @@ public final class MainActivity extends Activity {
             if(b.capture>0){p.setColor(0xff101514);c.drawRect(x-34,y+32,x+34,y+38,p);p.setColor(0xff58d89a);c.drawRect(x-34,y+32,x-34+68*b.capture,p);}
         }
         void drawUnit(Canvas c,Unit u){
+            Bitmap sprite=u.team==0?texture("chassis_green_1","body1","chassis_green"):texture("chassis_red","body2");
+            if(sprite!=null){
+                p.setColor(0x77000000);c.drawOval(u.x-18,u.y+13,u.x+18,u.y+22,p);
+                drawTexture(c,sprite,u.x-23,u.y-23,u.x+23,u.y+23);
+                if(selected.contains(u.id)){p.setColor(0xff71e6ff);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2);c.drawCircle(u.x,u.y,27,p);p.setStyle(Paint.Style.FILL);}
+                if(u.order!=null){p.setColor(0xffd6e5a0);p.setTextSize(10);c.drawText(u.order,u.x,u.y-28,p);}
+                return;
+            }
             p.setColor(0x77000000);c.drawOval(u.x-13,u.y+12,u.x+13,u.y+20,p);
             p.setColor(u.team==0?0xff66c9df:0xffe36b5e);c.drawCircle(u.x,u.y,13,p);
             p.setColor(0xff202927);c.drawCircle(u.x,u.y,6,p);
