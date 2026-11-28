@@ -127,6 +127,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
     Unit unit(int id){for(Unit u:units)if(u.id==id)return u;return null;}
     SideState side(Faction f){return sides.get(f);}
     void setStatus(String s){status=s;statusTicks=210;}
+    void centerOn(Unit u){cameraX=Math.max(0,Math.min(Balance.MAP_W-Balance.VIEW_W,(int)u.x-Balance.VIEW_W/2));cameraY=Math.max(0,Math.min(Balance.MAP_H-Balance.VIEW_H,(int)u.y-Balance.VIEW_H/2));}
 
     static void require(boolean ok,String msg){if(!ok)throw new IllegalStateException("TEST FAILED: "+msg);}
     static void runTests(){
