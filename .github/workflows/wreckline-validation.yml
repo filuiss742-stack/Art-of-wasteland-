@@ -1,0 +1,67 @@
+name: Wreckline validation
+
+on:
+  push:
+    branches: [analysis/reverse-engineering]
+    paths:
+      - 'game/src/Wreckline.java'
+      - '.github/workflows/wreckline-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: analysis/reverse-engineering
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install virtual display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb
+      - name: Compile
+        run: |
+          set -euo pipefail
+          mkdir -p build/classes analysis/verification
+          javac -encoding UTF-8 -Xlint:all -d build/classes game/src/Wreckline.java 2>&1 | tee analysis/verification/compile.log
+      - name: Run gameplay scenario tests
+        run: |
+          set -euo pipefail
+          java -Djava.awt.headless=true -cp build/classes Wreckline --test 2>&1 | tee analysis/verification/gameplay-tests.log
+      - name: Launch under Xvfb and capture real game window
+        run: |
+          set -euo pipefail
+          timeout 12s xvfb-run -a java -cp build/classes Wreckline --capture build/wreckline-screenshot.png
+          test -s build/wreckline-screenshot.png
+          file build/wreckline-screenshot.png | tee analysis/verification/screenshot-info.log
+          cp build/wreckline-screenshot.png analysis/verification/wreckline-screenshot.png
+      - name: Package runnable JAR
+        run: |
+          printf 'Main-Class: Wreckline\n' > build/MANIFEST.MF
+          jar cfm build/wreckline.jar build/MANIFEST.MF -C build/classes .
+      - name: Commit validation evidence to this branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add analysis/verification/
+          if ! git diff --cached --quiet; then
+            git commit -m "Record Wreckline validation and game screenshot"
+            git push origin HEAD:analysis/reverse-engineering
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wreckline-java-build-and-screenshot
+          path: |
+            build/wreckline.jar
+            build/wreckline-screenshot.png
+            analysis/verification/
