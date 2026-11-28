@@ -12,7 +12,7 @@ The class names below are the original obfuscated J2ME class names from the chec
 | Multi-unit combat simulation | Art of War 2 | `g` contains two-side arrays such as `byte[2][101][50]`, multiple 400-element arrays, and numerous routines called from the battlefield controller; `a.run()` drives the live canvas. | `Unit`, `nearestEnemy()`, `updateUnit()`, `applyDamage()`, `updateShots()`. |
 | Continuous base/production/economy layer | Wasteland | `c` is the large `GameCanvas` + `Runnable` controller and contains the map/entity/state logic; its decompiled data and resource strings identify factories, metal/chemical plants, power stations, production and capture. | `scrap`, `Deposit`, `Structure`, `updateWorker()`, `assemble()`. |
 | Modular vehicle identity | Wasteland | `c` contains the main simulation and unit state; `d` contains large static balance/geometry tables and the light/medium/heavy labels. Archive strings/resources explicitly reference robot bodies, tracks/wheels, armor, anti-gravity and weapon modules (machine gun, cannon, laser, rocket launcher). | `Chassis`, `Weapon`, `Armor`; each `Unit` has independent frame, weapon and armor durability. |
-| Salvage from battlefield wrecks | Wasteland is the source inspiration, but this exact loop is not asserted as a recovered original mechanic | Wasteland `c` owns battlefield/entity state; original resources and strings establish modular robot and production vocabulary. The exact "recover surviving components from a destroyed unit and reassemble them" rule is a new design synthesis. | `Wreck`, `destroyUnit()`, `salvageWreck()`, module stock arrays, `assemble()`. |
+| Constructed field repair cradle | New project design, informed by Wasteland's buildable production/utility structures | Wasteland `c` owns battlefield/entity state; original resources and strings establish modular robot and production vocabulary. The exact "recover surviving components from a destroyed unit and reassemble them" rule is a new design synthesis. | `Wreck`, `destroyUnit()`, `salvageWreck()`, module stock arrays, `assemble()`. |
 | Component-specific degradation | Original modular robot parts are the inspiration; the damage model is new | Wasteland `c` / `d` support modular units and balance data. No claim that the original has this exact component damage behavior. | `applyDamage()`: armor absorbs first; frame damage slows movement; weapon damage disables firing. |
 | Mission end conditions / objective state | Both | Wasteland `c` has mission/objective state and completion/failure handling. Art of War 2 `e` owns session/mission data and persistence state. | `checkEnd()`, `damageStructure()`; destroy enemy foundry or lose command structure. |
 | HUD, map and unit presentation | Art of War 2 | `a.paint(Graphics)` and `d` sprite/font/text drawing class. | `paintComponent()`, `drawHud()`, `drawUnit()`, `drawStructure()`. |
@@ -50,7 +50,8 @@ This links Wasteland's modular robot construction to Art of War 2's continuous m
 - Replaced generic hit points with chassis / weapon / armor durability.
 - Replaced passive unit production with finite component inventory.
 - Added physical wrecks and timed recovery by the recovery unit.
-- Added tactical movement, auto-engagement, structure damage and clear victory/defeat.
+- Added a buildable repair cradle (45 scrap) that restores armor, frame and weapon modules near the structure, consuming scrap.
+- Added tactical movement with grid pathfinding around blocked tiles, auto-engagement, structure damage and clear victory/defeat.
 - Kept the old `Ironwake.java` file as an archived technical reference; it is no longer the active game entry point.
 
 ## 4. Scope boundary
