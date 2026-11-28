@@ -25,25 +25,9 @@ jobs:
           python-version: "3.12"
       - name: Install Pillow
         run: python -m pip install -r tools/texture-enhancer-requirements.txt
-      - name: Extract original game archive
+      - name: Extract original game archive and packed sprite bundle
         run: |
-          mkdir -p build/original-textures
-          python - <<'PY'
-          from zipfile import ZipFile
-          from pathlib import Path
-          archive = Path("reference/wasteland-original.jar")
-          out = Path("build/original-textures")
-          with ZipFile(archive) as jar:
-              for item in jar.infolist():
-                  if item.is_dir():
-                      continue
-                  name = Path(item.filename)
-                  if name.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"}:
-                      target = out / name
-                      target.parent.mkdir(parents=True, exist_ok=True)
-                      target.write_bytes(jar.read(item))
-          print("Extracted image files:", sum(1 for p in out.rglob("*") if p.is_file()))
-          PY
+          python tools/extract_wasteland_assets.py reference/wasteland-original.jar reference/decompiled/c.java build/original-textures
       - name: Enhance all extracted textures
         run: |
           python tools/texture_enhancer.py build/original-textures build/enhanced-textures --scale 4 --method auto
