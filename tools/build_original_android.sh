@@ -84,6 +84,6 @@ PY
 cd "$J2ME_DIR"
 # Keep the standalone port buildable on the currently published Android SDK 36.
 sed -i "s/COMPILE_SDK = 37/COMPILE_SDK = 36/" build.gradle
-sed -i "s/acra-dialog:5.14.2/acra-dialog:5.13.0/" app/build.gradle
+sed -i "s/acra-dialog:5.14.2/acra-dialog:5.13.1/" app/build.gradle
 chmod +x ./gradlew
 ./gradlew --no-daemon :app:assembleMidletDebug
