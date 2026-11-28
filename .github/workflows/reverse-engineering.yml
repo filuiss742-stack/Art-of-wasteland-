@@ -1,0 +1,56 @@
+name: Reverse engineer legacy J2ME games
+on:
+  push:
+    branches: [analysis/reverse-engineering]
+    paths: [.github/workflows/reverse-engineering.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Java and tools
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Extract, disassemble and decompile
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p analysis-output/{wasteland,aow2}
+          curl -fL --retry 3 https://repo.maven.apache.org/maven2/org/benf/cfr/0.152/cfr-0.152.jar -o /tmp/cfr.jar
+          for spec in "wasteland_228479.jar wasteland" "s40.kiev.ua_3015_aow21_nokia_6131.jar aow2"; do
+            set -- $spec
+            jarfile="$1"; out="$2"
+            mkdir -p "/tmp/$out/classes" "analysis-output/$out"
+            unzip -q "$jarfile" -d "/tmp/$out/classes"
+            {
+              echo "# $jarfile"
+              echo
+              echo "## Archive inventory"
+              unzip -l "$jarfile"
+              echo
+              echo "## Class signatures and bytecode"
+              find "/tmp/$out/classes" -name '*.class' -print0 | while IFS= read -r -d '' c; do
+                echo
+                echo "### ${c#/tmp/$out/classes/}"
+                javap -classpath "/tmp/$out/classes" -p -c -constants "$c" 2>&1 || true
+              done
+              echo
+              echo "## Resource strings"
+              find "/tmp/$out/classes" -type f ! -name '*.class' -print0 | while IFS= read -r -d '' f; do
+                echo "### ${f#/tmp/$out/classes/}"
+                strings -n 3 "$f" | head -300 || true
+              done
+            } > "analysis-output/$out/javap-report.txt"
+            java -jar /tmp/cfr.jar "/tmp/$out/classes" --outputdir "analysis-output/$out/decompiled" --silent true
+          done
+      - name: Upload analysis
+        uses: actions/upload-artifact@v4
+        with:
+          name: legacy-j2me-analysis
+          path: analysis-output/
+          if-no-files-found: error
