@@ -22,6 +22,10 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
     final BufferedImage towerTexture=loadAsset("/assets/original/wasteland/graphics_file.dat.embedded-2.png");
     final BufferedImage vehicleStrip=loadAsset("/assets/original/wasteland/graphics_file.dat.embedded-3.png");
     final BufferedImage damagedVehicleStrip=loadAsset("/assets/original/wasteland/graphics_file.dat.embedded-5.png");
+    final BufferedImage terrainAtlas=loadAsset("/assets/original/aow2/i0.embedded-2.png");
+    final BufferedImage grassTile=terrainAtlas==null?null:terrainAtlas.getSubimage(0,0,56,42);
+    final BufferedImage dirtTile=terrainAtlas==null?null:terrainAtlas.getSubimage(56,0,56,42);
+    final BufferedImage scrubTile=terrainAtlas==null?null:terrainAtlas.getSubimage(112,0,58,42);
     final BufferedImage[] vehicleFrames=splitFrames(vehicleStrip,8);
     final BufferedImage[] enemyFrames=splitFrames(damagedVehicleStrip,8);
     final int[][] terrain=new int[R][C];
@@ -227,7 +231,13 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
     @Override protected void paintComponent(Graphics gg){
         super.paintComponent(gg);Graphics2D g=(Graphics2D)gg.create();g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
         g.setColor(BG);g.fillRect(0,0,getWidth(),getHeight());
-        for(int y=0;y<R;y++)for(int x=0;x<C;x++){int px=x*T,py=TOP+y*T;g.setColor(terrain[y][x]==1?new Color(54,62,62):new Color(31,43,43));g.fillRect(px,py,T,T);g.setColor(GRID);g.drawRect(px,py,T,T);}
+        for(int y=0;y<R;y++)for(int x=0;x<C;x++){
+            int px=x*T,py=TOP+y*T;
+            BufferedImage tile=terrain[y][x]==1?scrubTile:grassTile;
+            if(tile!=null)g.drawImage(tile,px,py,T,T,null);
+            else{g.setColor(terrain[y][x]==1?new Color(54,62,62):new Color(31,43,43));g.fillRect(px,py,T,T);}
+            g.setColor(new Color(15,25,24,85));g.drawRect(px,py,T,T);
+        }
         for(Deposit d:deposits)if(d.metal>0){g.setColor(new Color(120,190,172));g.fillOval((int)d.x-7,(int)d.y+TOP-7,14,14);}
         for(Structure b:structures)drawStructure(g,b,b.side==Side.ENEMY?new Color(160,66,54):b.name.equals("COMMAND")?new Color(53,125,157):b.name.equals("ASSEMBLY")?new Color(70,145,160):new Color(142,120,76));
         for(Wreck w:wrecks){g.setColor(new Color(181,143,83));g.fillRoundRect((int)w.x-12,(int)w.y+TOP-8,24,16,5,5);g.setColor(Color.WHITE);g.drawString("W",(int)w.x-4,(int)w.y+TOP+4);}
