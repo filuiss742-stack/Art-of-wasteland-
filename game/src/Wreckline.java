@@ -103,16 +103,16 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
         Unit worker=g.units.get(0);worker.x=g.deposits.get(0).x;worker.y=g.deposits.get(0).y;int before=g.scrap;for(int i=0;i<140;i++)g.updateWorker(worker);require(g.scrap>before,"metal extraction");
         int stock=g.weaponStock[1];g.scrap=200;g.assemble(Chassis.TRACKS,Weapon.CANNON,Armor.HEAVY);require(g.weaponStock[1]==stock-1,"modular construction");
         Unit enemy=g.units.stream().filter(u->u.side==Side.ENEMY).findFirst().orElseThrow();Unit shooter=g.units.stream().filter(u->u.side==Side.PLAYER&&!u.role.startsWith("RECOVERY")).findFirst().orElseThrow();enemy.x=shooter.x+55;enemy.y=shooter.y;double hpBeforeShot=enemy.armorHp;shooter.cd=0;g.updateUnit(shooter);require(!g.shots.isEmpty(),"weapon fires");for(int i=0;i<12;i++)g.updateShots();require(enemy.armorHp<hpBeforeShot,"projectile damages target");double oldArmor=enemy.armorHp;g.applyDamage(enemy,50);require(enemy.armorHp<oldArmor,"armor absorbs damage");double oldFrame=enemy.frameHp;enemy.armorHp=0;g.applyDamage(enemy,50);require(enemy.frameHp<oldFrame,"frame takes damage after armor");
-        enemy.frameHp=0;enemy.armorHp=100;enemy.weaponHp=40;g.destroyUnit(enemy);require(!g.wrecks.isEmpty(),"combat creates wreck");
-        Wreck wreck=g.wrecks.get(0);worker.x=wreck.x;worker.y=wreck.y;wreck.salvageClock=99;int oldModules=g.weaponStock[1]+g.armorStock[1];g.salvageWreck(worker,wreck);require(g.weaponStock[1]+g.armorStock[1]>oldModules,"wreck recovers components");
-        Wreckline victory=new Wreckline();victory.timer.stop();victory.enemyCore.hp=1;victory.damageStructure(victory.enemyCore,5);require(victory.won,"victory condition");
-        Wreckline defeat=new Wreckline();defeat.timer.stop();defeat.hq.hp=1;defeat.damageStructure(defeat.hq,5);require(defeat.lost,"defeat condition");
-        victory.restartState();require(!victory.won&&!victory.lost&&victory.units.size()==5,"restart state");
-        g.timer.stop();victory.timer.stop();defeat.timer.stop();
+        enemy.frameHp=10;enemy.armorHp=100;enemy.weaponHp=40;g.destroyUnit(enemy);require(!g.wrecks.isEmpty(),"combat creates wreck");
+        Wreck wreck=g.wrecks.get(0);worker.x=wreck.x-100;worker.y=wreck.y;for(int xx=(int)(worker.x/T);xx<=(int)(wreck.x/T);xx++)g.terrain[(int)(worker.y/T)][xx]=0;double workerBefore=worker.x;g.updateWorker(worker);require(worker.x>workerBefore,"recovery unit travels to wreck");worker.x=wreck.x;worker.y=wreck.y;wreck.salvageClock=99;int oldModules=g.chassisStock[0]+g.weaponStock[1]+g.armorStock[1];g.salvageWreck(worker,wreck);require(g.chassisStock[0]+g.weaponStock[1]+g.armorStock[1]>oldModules,"wreck recovers components");
+        g.enemyCore.hp=1;g.damageStructure(g.enemyCore,5);require(g.won,"full match victory condition");
+        Wreckline defeat=new Wreckline();defeat.timer.stop();defeat.hq.hp=1;defeat.damageStructure(defeat.hq,5);require(defeat.lost,"full match defeat condition");
+        g.restartState();require(!g.won&&!g.lost&&g.units.size()==5&&g.wrecks.isEmpty()&&g.scrap==115,"full match restart state");
+        g.timer.stop();defeat.timer.stop();
     }
     static void require(boolean ok,String what){if(!ok)throw new IllegalStateException("TEST FAILED: "+what);}
 
-    void restartState(){Wreckline n=new Wreckline();n.timer.stop();units.clear();units.addAll(n.units);wrecks.clear();deposits.clear();deposits.addAll(n.deposits);shots.clear();scrap=n.scrap;tick=0;won=lost=paused=false;selected=units.get(0);hq=n.hq;factory=n.factory;enemyCore=n.enemyCore;System.arraycopy(n.chassisStock,0,chassisStock,0,2);System.arraycopy(n.weaponStock,0,weaponStock,0,3);System.arraycopy(n.armorStock,0,armorStock,0,2);n.timer.stop();}
+    void restartState(){Wreckline n=new Wreckline();n.timer.stop();units.clear();units.addAll(n.units);wrecks.clear();deposits.clear();deposits.addAll(n.deposits);shots.clear();for(int y=0;y<R;y++)System.arraycopy(n.terrain[y],0,terrain[y],0,C);scrap=n.scrap;tick=0;won=lost=paused=false;selected=n.units.get(0);hq=n.hq;factory=n.factory;enemyCore=n.enemyCore;selectedChassis=selectedWeapon=selectedArmor=0;uWorkerClock[0]=0;message="Recover wreck modules. Rebuild your force from what survives.";messageTicks=300;System.arraycopy(n.chassisStock,0,chassisStock,0,2);System.arraycopy(n.weaponStock,0,weaponStock,0,3);System.arraycopy(n.armorStock,0,armorStock,0,2);n.timer.stop();}
     void issueMove(Unit u,double x,double y){if(u==null||u.side!=Side.PLAYER)return;u.tx=clamp(x,12,MAP_W-12);u.ty=clamp(y,12,MAP_H-12);u.moving=true;}
     void assemble(Chassis c,Weapon w,Armor a){
         int ci=c.ordinal(),wi=w.ordinal(),ai=a.ordinal();
