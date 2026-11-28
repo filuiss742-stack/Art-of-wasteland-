@@ -34,7 +34,7 @@ public final class MainActivity extends Activity {
 
     static final int MW=140,MH=100,MAX_ARMY=30;
     enum Side { HUMAN, ALIEN, NONE }
-    enum Type { HQ, BASE, FACTORY, LAB, TANK, SCAV }
+    enum Type { HQ, BASE, METAL_FACTORY, POWER_PLANT, CHEMICAL_PLANT, LAB, TANK, SCAV }
     static final class Building {
         int id,x,y,w,h,lx,ly,hp,max,progress,capSide=-1,queue,queueTime; Type type; Side owner;
         Building(int i,Type t,Side s,int x,int y,int w,int h,int hp,int lx,int ly){id=i;type=t;owner=s;this.x=x;this.y=y;this.w=w;this.h=h;this.hp=max=hp;this.lx=lx;this.ly=ly;}
@@ -46,7 +46,7 @@ public final class MainActivity extends Activity {
     }
     static final class Rubble {int x,y,progress;boolean gone;Rubble(int x,int y){this.x=x;this.y=y;}}
     static final class Shell {double x,y,tx,ty;int target,damage;Side owner;Shell(Unit a,Unit b,int dmg){x=a.x;y=a.y;tx=b.x;ty=b.y;target=b.id;owner=a.owner;damage=dmg;}}
-    static final class State {int credits=260,metal=35,research=0;boolean scavTech=false,heavy=false,labBroken=false,advancedResearch=false;}
+    static final class State {int credits=50,metal=50,energy=50,chemicals=30,research=0;boolean scavTech=false,heavy=false,labBroken=false,advancedResearch=false;}
     final class Battlefield extends View {
         boolean russian=true;
         String tr(String s){
@@ -142,13 +142,13 @@ public final class MainActivity extends Activity {
         final Paint p=new Paint(3);final Random rng=new Random(4021);
         final ArrayList<Building> buildings=new ArrayList<>();final ArrayList<Unit> units=new ArrayList<>();final ArrayList<Rubble> rubble=new ArrayList<>();final ArrayList<Shell> shells=new ArrayList<>();
         final State human=new State(),alien=new State();final int[][] terrain=new int[MH][MW];final boolean[][] seen=new boolean[MH][MW],visible=new boolean[MH][MW],seenAlien=new boolean[MH][MW],visibleAlien=new boolean[MH][MW];
-        Bitmap wastelandSheet,terrainAtlas,hqSprite,factorySprite,labSprite,baseSprite,aow2UiFrame,aow2UiIcons,rockAtlas,vegetationAtlas; Rect[] rockFrames={new Rect(0,0,40,40),new Rect(40,0,80,40),new Rect(80,0,120,40),new Rect(120,0,160,40),new Rect(0,40,40,80),new Rect(40,40,80,80),new Rect(80,40,120,80),new Rect(120,40,160,80)}; Rect[] vegetationFrames={new Rect(0,0,45,45),new Rect(45,0,90,45),new Rect(90,0,135,45),new Rect(135,0,180,45),new Rect(0,45,45,90),new Rect(45,45,90,90),new Rect(90,45,135,90),new Rect(135,45,180,90)}; Drawable coverArt; Rect[] unitFrames=new Rect[8];
+        Bitmap wastelandSheet,terrainAtlas,hqSprite,factorySprite,metalFactorySprite,powerPlantSprite,chemicalFactorySprite,labSprite,baseSprite,aow2UiFrame,aow2UiIcons,rockAtlas,vegetationAtlas; Rect[] rockFrames={new Rect(0,0,40,40),new Rect(40,0,80,40),new Rect(80,0,120,40),new Rect(120,0,160,40),new Rect(0,40,40,80),new Rect(40,40,80,80),new Rect(80,40,120,80),new Rect(120,40,160,80)}; Rect[] vegetationFrames={new Rect(0,0,45,45),new Rect(45,0,90,45),new Rect(90,0,135,45),new Rect(135,0,180,45),new Rect(0,45,45,90),new Rect(45,45,90,90),new Rect(90,45,135,90),new Rect(135,45,180,90)}; Drawable coverArt; Rect[] unitFrames=new Rect[8];
         int next=1,tick=0,camX=0,camY=0,selected=-1,musicCheck=0;final ArrayList<Integer> selectedGroup=new ArrayList<>();boolean intro=true,paused=false,settings=false,won=false,lost=false,musicOn=true,joystickRight=false,compactHud=true;boolean mapTouch=false;int viewCols=26,viewRows=14;boolean factoryMenu=false,labMenu=false;String message="Secure abandoned industry and keep at least one base.";int messageTicks=300;
         float tile=24,originX=0,originY=0,mapW=0,mapH=0,hudY=0,joyX=0,joyY=0,joyDX=0,joyDY=0;boolean joystick=false;int touchMode=0;float downX,downY,lastX,lastY;long downAt;int aiClock=0;
         Building humanHQ,alienHQ,humanLab,alienLab;
-        Battlefield(Context c){super(c);setLayerType(View.LAYER_TYPE_SOFTWARE,null);setFocusable(true);android.content.SharedPreferences prefs=c.getSharedPreferences("wreckline_settings",0);musicOn=prefs.getBoolean("music",true);musicVolume=prefs.getFloat("music_volume",.58f);joystickRight=prefs.getBoolean("joystick_right",false);compactHud=prefs.getBoolean("compact_hud_v2",false);russian=prefs.getString("language","ru").equals("ru");((MainActivity)c).musicEnabled=musicOn;try{wastelandSheet=BitmapFactory.decodeStream(getContext().getAssets().open("wasteland-graphics.png"));terrainAtlas=BitmapFactory.decodeStream(getContext().getAssets().open("aow2-terrain.png"));hqSprite=BitmapFactory.decodeStream(getContext().getAssets().open("original/wasteland/graphics_file.dat.embedded-1.png"));factorySprite=BitmapFactory.decodeStream(getContext().getAssets().open("original/wasteland/graphics_file.dat.embedded-18.png"));labSprite=BitmapFactory.decodeStream(getContext().getAssets().open("original/wasteland/graphics_file.dat.embedded-17.png"));baseSprite=BitmapFactory.decodeStream(getContext().getAssets().open("original/wasteland/graphics_file.dat.embedded-16.png"));aow2UiFrame=BitmapFactory.decodeStream(getContext().getAssets().open("original/aow2/i0.embedded-35.png"));aow2UiIcons=BitmapFactory.decodeStream(getContext().getAssets().open("original/aow2/i0.embedded-37.png"));rockAtlas=BitmapFactory.decodeStream(getContext().getAssets().open("original/aow2/i0.embedded-3.png"));vegetationAtlas=BitmapFactory.decodeStream(getContext().getAssets().open("original/aow2/i0.embedded-4.png"));coverArt=getContext().getDrawable(R.drawable.cover);if(wastelandSheet!=null){int cw=wastelandSheet.getWidth()/8;for(int i=0;i<8;i++)unitFrames[i]=new Rect(i*cw,0,(i+1)*cw,wastelandSheet.getHeight());}}catch(Exception ignored){}newGame();post(new Runnable(){public void run(){if(!won&&!lost&&!paused&&!intro)step();postDelayed(this,50);}});}
+        Battlefield(Context c){super(c);setLayerType(View.LAYER_TYPE_SOFTWARE,null);setFocusable(true);android.content.SharedPreferences prefs=c.getSharedPreferences("wreckline_settings",0);musicOn=prefs.getBoolean("music",true);musicVolume=prefs.getFloat("music_volume",.58f);joystickRight=prefs.getBoolean("joystick_right",false);compactHud=prefs.getBoolean("compact_hud_v2",false);russian=prefs.getString("language","ru").equals("ru");((MainActivity)c).musicEnabled=musicOn;try{wastelandSheet=BitmapFactory.decodeStream(getContext().getAssets().open("wasteland-graphics.png"));terrainAtlas=BitmapFactory.decodeStream(getContext().getAssets().open("aow2-terrain.png"));hqSprite=BitmapFactory.decodeStream(getContext().getAssets().open("original/wasteland/base.png"));baseSprite=hqSprite;metalFactorySprite=BitmapFactory.decodeStream(getContext().getAssets().open("original/wasteland/factory_m.png"));powerPlantSprite=BitmapFactory.decodeStream(getContext().getAssets().open("original/wasteland/factory_e.png"));chemicalFactorySprite=BitmapFactory.decodeStream(getContext().getAssets().open("original/wasteland/factory_h.png"));factorySprite=metalFactorySprite;aow2UiFrame=BitmapFactory.decodeStream(getContext().getAssets().open("original/aow2/i0.embedded-35.png"));aow2UiIcons=BitmapFactory.decodeStream(getContext().getAssets().open("original/aow2/i0.embedded-37.png"));rockAtlas=BitmapFactory.decodeStream(getContext().getAssets().open("original/aow2/i0.embedded-3.png"));vegetationAtlas=BitmapFactory.decodeStream(getContext().getAssets().open("original/aow2/i0.embedded-4.png"));coverArt=getContext().getDrawable(R.drawable.cover);if(wastelandSheet!=null){int cw=wastelandSheet.getWidth()/8;for(int i=0;i<8;i++)unitFrames[i]=new Rect(i*cw,0,(i+1)*cw,wastelandSheet.getHeight());}}catch(Exception ignored){}newGame();post(new Runnable(){public void run(){if(!won&&!lost&&!paused&&!intro)step();postDelayed(this,50);}});}
         void newGame(){
-            ((MainActivity)getContext()).stopMusic();buildings.clear();units.clear();rubble.clear();shells.clear();human.credits=260;human.metal=35;human.research=0;human.scavTech=false;human.heavy=false;human.labBroken=false;alien.credits=240;alien.metal=35;alien.research=0;alien.scavTech=false;alien.heavy=false;alien.labBroken=false;tick=0;next=1;won=lost=paused=settings=factoryMenu=labMenu=false;selected=-1;selectedGroup.clear();
+            ((MainActivity)getContext()).stopMusic();buildings.clear();units.clear();rubble.clear();shells.clear();human.credits=50;human.metal=50;human.energy=50;human.chemicals=30;human.research=0;human.scavTech=false;human.heavy=false;human.labBroken=false;alien.credits=50;alien.metal=50;alien.energy=50;alien.chemicals=30;alien.research=0;alien.scavTech=false;alien.heavy=false;alien.labBroken=false;tick=0;next=1;won=lost=paused=settings=factoryMenu=labMenu=false;selected=-1;selectedGroup.clear();
             // Authored Ashen Corridor map: fixed terrain layout, roads, ridges and POIs.
             // No per-session terrain or decoration randomization.
             for(int y=0;y<MH;y++)Arrays.fill(terrain[y],0);
@@ -164,20 +164,19 @@ public final class MainActivity extends Activity {
             for(int x=70;x<136;x++)for(int y=79;y<=81;y++)terrain[y][x]=4;
             for(int y=12;y<90;y++)for(int x=42;x<=44;x++)if(y%8<6)terrain[y][x]=4;
             humanHQ=addBuilding(Type.HQ,Side.HUMAN,4,62,8,8,1500,12,60);alienHQ=addBuilding(Type.HQ,Side.ALIEN,100,8,8,8,1500,102,16);
-            humanLab=addBuilding(Type.LAB,Side.HUMAN,12,62,4,4,500,14,66);alienLab=addBuilding(Type.LAB,Side.ALIEN,96,8,4,4,500,98,12);
+            humanLab=null;alienLab=null;
+            // Fixed Wasteland-style industrial layout: robot bases plus three distinct resource-factory classes.
             addBuilding(Type.BASE,Side.NONE,30,22,8,8,1100,34,30);addBuilding(Type.BASE,Side.NONE,72,48,8,8,1100,76,56);
             addBuilding(Type.BASE,Side.NONE,52,12,6,6,1000,54,18);addBuilding(Type.BASE,Side.NONE,54,64,6,6,1000,56,70);
             addBuilding(Type.BASE,Side.NONE,84,28,6,6,1000,86,34);addBuilding(Type.BASE,Side.NONE,24,48,6,6,1000,26,54);
-            addBuilding(Type.FACTORY,Side.NONE,18,34,6,6,440,20,40);addBuilding(Type.FACTORY,Side.NONE,86,42,6,6,440,88,48);
-            addBuilding(Type.FACTORY,Side.NONE,42,8,6,6,440,44,14);addBuilding(Type.FACTORY,Side.NONE,66,66,6,6,440,68,72);
-            addBuilding(Type.FACTORY,Side.NONE,90,14,6,6,440,92,20);addBuilding(Type.FACTORY,Side.NONE,14,48,6,6,440,16,54);
-            addBuilding(Type.LAB,Side.NONE,42,44,4,4,360,44,48);addBuilding(Type.LAB,Side.NONE,76,16,4,4,360,78,20);
+            addBuilding(Type.METAL_FACTORY,Side.NONE,18,34,6,6,440,20,40);addBuilding(Type.METAL_FACTORY,Side.NONE,86,42,6,6,440,88,48);
+            addBuilding(Type.POWER_PLANT,Side.NONE,42,8,6,6,440,44,14);addBuilding(Type.POWER_PLANT,Side.NONE,66,66,6,6,440,68,72);
+            addBuilding(Type.CHEMICAL_PLANT,Side.NONE,90,14,6,6,440,92,20);addBuilding(Type.CHEMICAL_PLANT,Side.NONE,14,48,6,6,440,16,54);
             addBuilding(Type.BASE,Side.NONE,8,34,6,6,900,10,40);addBuilding(Type.BASE,Side.NONE,96,60,6,6,900,98,66);
-            addBuilding(Type.BASE,Side.NONE,118,28,6,6,1000,120,34);addBuilding(Type.FACTORY,Side.NONE,122,44,6,6,440,124,50);
-            addBuilding(Type.BASE,Side.NONE,118,76,6,6,1000,120,82);addBuilding(Type.FACTORY,Side.NONE,126,88,6,6,440,128,94);
-            addBuilding(Type.BASE,Side.NONE,8,8,6,6,1000,10,14);addBuilding(Type.FACTORY,Side.NONE,24,10,6,6,440,26,16);
-            addBuilding(Type.BASE,Side.NONE,38,82,6,6,1000,40,88);addBuilding(Type.FACTORY,Side.NONE,76,88,6,6,440,78,94);
-            addBuilding(Type.LAB,Side.NONE,118,8,4,4,360,120,12);addBuilding(Type.LAB,Side.NONE,10,86,4,4,360,12,90);
+            addBuilding(Type.BASE,Side.NONE,118,28,6,6,1000,120,34);addBuilding(Type.METAL_FACTORY,Side.NONE,122,44,6,6,440,124,50);
+            addBuilding(Type.BASE,Side.NONE,118,76,6,6,1000,120,82);addBuilding(Type.POWER_PLANT,Side.NONE,126,88,6,6,440,128,94);
+            addBuilding(Type.BASE,Side.NONE,8,8,6,6,1000,10,14);addBuilding(Type.CHEMICAL_PLANT,Side.NONE,24,10,6,6,440,26,16);
+            addBuilding(Type.BASE,Side.NONE,38,82,6,6,1000,40,88);addBuilding(Type.METAL_FACTORY,Side.NONE,76,88,6,6,440,78,94);
             for(Building b:buildings)terrain[b.ly][b.lx]=4;
             int[][] wrecks={{15,15},{21,19},{39,17},{46,27},{62,22},{69,31},{94,34},{104,39},{12,45},{34,57},{48,63},{62,51},{79,69},{91,54},{101,72},{27,68},{37,39},{57,8},{73,8},{83,24},{7,20},{108,53},{58,75},{18,73},{43,31},{68,43},{88,7},{99,26},{30,10},{6,53},{109,67},{51,34},{74,37},{23,30},{41,70},{95,46},{63,15},{14,28},{81,58},{105,18}};
             for(int[] q:wrecks)if(free(q[0],q[1]))rubble.add(new Rubble(q[0],q[1]));
@@ -190,7 +189,7 @@ public final class MainActivity extends Activity {
         State state(Side s){return s==Side.HUMAN?human:alien;}
         int army(Side s){int n=0;for(Unit u:units)if(u.owner==s)n++;return n;}
         int bases(Side s){int n=0;for(Building b:buildings)if(b.base()&&b.owner==s&&b.hp>0)n++;return n;}
-        boolean labOnline(Side s){Building h=s==Side.HUMAN?humanHQ:alienHQ,l=s==Side.HUMAN?humanLab:alienLab;return h.owner==s&&h.hp>0&&l.owner==s&&l.hp>0&&!state(s).labBroken;}
+        boolean labOnline(Side s){return false;}
         void reveal(){for(int y=0;y<MH;y++){Arrays.fill(visible[y],false);Arrays.fill(visibleAlien[y],false);}for(Unit u:units)if(u.owner==Side.HUMAN)revealAt(u.x,u.y,u.type==Type.SCAV?6:8,visible,seen);else if(u.owner==Side.ALIEN)revealAt(u.x,u.y,u.type==Type.SCAV?6:8,visibleAlien,seenAlien);for(Building b:buildings)if(b.owner==Side.HUMAN&&b.hp>0)revealAt(b.x+b.w/2f,b.y+b.h/2f,3,visible,seen);else if(b.owner==Side.ALIEN&&b.hp>0)revealAt(b.x+b.w/2f,b.y+b.h/2f,3,visibleAlien,seenAlien);}
         void revealAt(double x,double y,int r,boolean[][] vis,boolean[][] exp){for(int yy=Math.max(0,(int)y-r);yy<=Math.min(MH-1,(int)y+r);yy++)for(int xx=Math.max(0,(int)x-r);xx<=Math.min(MW-1,(int)x+r);xx++)if(Math.hypot(xx-x,yy-y)<=r){vis[yy][xx]=true;exp[yy][xx]=true;}}
         boolean isVisible(double x,double y){return x>=0&&y>=0&&x<MW&&y<MH&&visible[(int)y][(int)x];}
@@ -202,7 +201,7 @@ public final class MainActivity extends Activity {
         void step(){
             tick++;if(messageTicks>0)messageTicks--;reveal();
             if(++musicCheck>=20){musicCheck=0;boolean combat=!shells.isEmpty();for(Unit a:units)if(a.owner==Side.HUMAN&&a.type==Type.TANK)for(Unit b:units)if(b.owner==Side.ALIEN&&Math.hypot(a.x-b.x,a.y-b.y)<7)combat=true;((MainActivity)getContext()).playMusic(combat?"music/06_siege_protocol_assault.mp3":"music/05_ashen_corridor_strategy.mp3");}
-            if(tick%20==0)for(Building b:buildings)if(b.type==Type.FACTORY&&b.owner!=Side.NONE&&b.hp>0){State s=state(b.owner);s.credits+=5;s.metal+=2;}
+            if(tick%3600==0)for(Building b:buildings)if(b.owner!=Side.NONE&&b.hp>0){State s=state(b.owner);if(b.type==Type.METAL_FACTORY)s.metal++;else if(b.type==Type.POWER_PLANT)s.energy++;else if(b.type==Type.CHEMICAL_PLANT)s.chemicals++;}
             for(Building b:buildings)if(b.base()&&b.owner!=Side.NONE&&b.hp>0&&b.queue>0){if(++b.queueTime>200){if(army(b.owner)<MAX_ARMY){Unit u=addUnit(b.owner,b.queue==1?Type.TANK:Type.SCAV,b.owner==Side.HUMAN?b.x+b.w+1:b.x-2,b.y+b.h/2);if(b.owner==Side.HUMAN&&human.heavy&&u.type==Type.TANK)u.hp=u.max;}b.queue=b.queueTime=0;}}
             for(Side s:new Side[]{Side.HUMAN,Side.ALIEN}){State st=state(s);if(labOnline(s)&&st.research>0&&--st.research==0){if(st.advancedResearch)st.heavy=true;else st.scavTech=true;say(s+" research complete.");}}
             for(Unit u:new ArrayList<>(units)){
@@ -222,7 +221,7 @@ public final class MainActivity extends Activity {
         boolean isVisibleFor(Side s,double x,double y){return s==Side.HUMAN?isVisible(x,y):(x>=0&&y>=0&&x<MW&&y<MH&&visibleAlien[(int)y][(int)x]);}
         void aiThink(){if(++aiClock<28)return;aiClock=0;Building prod=null;for(Building b:buildings)if(b.base()&&b.owner==Side.ALIEN&&b.hp>0&&(prod==null||b.queue==0))prod=b;if(prod==null){for(Building b:buildings)if(b.base()&&b.owner==Side.NONE&&isVisibleFor(Side.ALIEN,b.x,b.y)){sendCapture(Side.ALIEN,b);break;}return;}if(alien.labBroken&&alienHQ.owner==Side.ALIEN&&alien.credits>=220&&alien.metal>=55){alien.credits-=220;alien.metal-=55;alien.labBroken=false;alienLab.hp=alienLab.max;return;}if(labOnline(Side.ALIEN)&&alien.research==0){if(!alien.scavTech&&alien.credits>=110&&alien.metal>=28){alien.credits-=110;alien.metal-=28;alien.research=300;alien.advancedResearch=false;}else if(alien.scavTech&&!alien.heavy&&alien.credits>=170&&alien.metal>=55){alien.credits-=170;alien.metal-=55;alien.research=300;alien.advancedResearch=true;}}if(prod.queue==0&&army(Side.ALIEN)<MAX_ARMY){State s=alien;boolean hasScav=false;for(Unit q:units)if(q.owner==Side.ALIEN&&q.type==Type.SCAV)hasScav=true;if(s.scavTech&&!hasScav&&s.credits>=75&&s.metal>=8){s.credits-=75;s.metal-=8;prod.queue=2;}else if(s.credits>=95&&s.metal>=12){s.credits-=95;s.metal-=12;prod.queue=1;}}for(Unit u:units)if(u.owner==Side.ALIEN&&u.type==Type.TANK){Unit e=nearest(u);if(e!=null){orderUnit(u,(int)e.x,(int)e.y,null);}else{Building objective=null;for(Building q:buildings)if(q.owner==Side.NONE&&q.type!=Type.LAB&&isVisibleFor(Side.ALIEN,q.x,q.y)&&(objective==null||(q.base()&&!objective.base()))){objective=q;}if(objective==null)for(Building q:buildings)if(q.owner==Side.HUMAN&&q.base()&&isVisibleFor(Side.ALIEN,q.x,q.y)){objective=q;break;}if(objective!=null){orderUnit(u,objective.lx,objective.ly,null);}}}}
         void sendCapture(Side s,Building b){Unit best=null;for(Unit u:units)if(u.owner==s&&u.type==Type.TANK&&(best==null||Math.hypot(u.x-b.lx,u.y-b.ly)<Math.hypot(best.x-b.lx,best.y-b.ly)))best=u;if(best!=null){orderUnit(best,b.lx,b.ly,null);}}
-        void queueTank(){Building b=production(Side.HUMAN);if(b==null||b.queue!=0||army(Side.HUMAN)>=MAX_ARMY||human.credits<95||human.metal<12){say("Cannot queue tank: need a free base, credits and materials.");return;}human.credits-=95;human.metal-=12;b.queue=1;b.queueTime=0;say("Tank production queued.");}
+        void queueTank(){Building b=production(Side.HUMAN);if(b==null||b.queue!=0||army(Side.HUMAN)>=MAX_ARMY||human.metal<12||human.energy<10||human.chemicals<3){say("Robot assembly unavailable: need a base and all three Wasteland resources.");return;}human.metal-=12;human.energy-=10;human.chemicals-=3;b.queue=1;b.queueTime=0;say("Robot assembled from chassis, weapon and electronics parts.");}
         Building production(Side s){for(Building b:buildings)if(b.base()&&b.owner==s&&b.hp>0&&b.queue==0)return b;return null;}
         void queueScav(){Building b=production(Side.HUMAN);if(!human.scavTech||b==null||human.credits<75||human.metal<8){say("Scavenger technology or resources unavailable.");return;}human.credits-=75;human.metal-=8;b.queue=2;b.queueTime=0;say("Scavenger production queued.");}
         void research(boolean advanced){if(!labOnline(Side.HUMAN)||human.research>0){say("Laboratory offline or busy.");return;}int c=advanced?170:110,m=advanced?55:28;if(human.credits<c||human.metal<m){say("Insufficient research resources.");return;}human.credits-=c;human.metal-=m;human.research=300;human.advancedResearch=advanced;say("Research started.");}
@@ -267,7 +266,7 @@ public final class MainActivity extends Activity {
                 if(!isVisible(b.x,b.y)&&!seen[b.y][b.x])continue;
                 float x=screenX(b.x),y=screenY(b.y),bw=b.w*tile/2f,bh=b.h*tile/2f;
                 p.setColor(0x99000000);c.drawOval(x+tile*.04f,y+bh*.78f,x+bw+tile*.15f,y+bh+tile*.2f,p);
-                Bitmap art=b.type==Type.HQ?hqSprite:b.type==Type.FACTORY?factorySprite:b.type==Type.LAB?labSprite:baseSprite;
+                Bitmap art=b.type==Type.HQ||b.type==Type.BASE?hqSprite:b.type==Type.METAL_FACTORY?metalFactorySprite:b.type==Type.POWER_PLANT?powerPlantSprite:b.type==Type.CHEMICAL_PLANT?chemicalFactorySprite:baseSprite;
                 c.save();c.rotate(-30f,x+bw*.5f,y+bh*.5f);
                 p.setColor(b.owner==Side.HUMAN?0xff367e91:b.owner==Side.ALIEN?0xff873d38:0xff766d5b);c.drawRoundRect(x-2,y-2,x+bw+2,y+bh+2,6,6,p);
                 if(art!=null){RectF dst=new RectF(x+bw*.13f,y+bh*.13f,x+bw*.87f,y+bh*.87f);c.drawBitmap(art,null,dst,p);}
@@ -276,7 +275,7 @@ public final class MainActivity extends Activity {
                 // Ownership pennant: green player, red enemy, no pennant for neutral sites.
                 if(b.owner!=Side.NONE){float mx=x+bw*.5f,my=y+tile*.02f;p.setColor(b.owner==Side.HUMAN?0xff36df78:0xffef5148);c.drawRoundRect(mx-tile*.20f,my,mx+tile*.20f,my+tile*.15f,3,3,p);p.setColor(0xff15191a);p.setStyle(Paint.Style.STROKE);c.drawRoundRect(mx-tile*.20f,my,mx+tile*.20f,my+tile*.15f,3,3,p);p.setStyle(Paint.Style.FILL);}
                 p.setColor(Color.WHITE);p.setTextSize(Math.max(12,tile*.22f));p.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD));
-                c.drawText(b.type==Type.HQ?"HQ":b.type==Type.BASE?tr("BASE"):b.type==Type.LAB?tr("LAB"):tr("FACT"),x+tile*.08f,y+bh*.98f,p);p.setTypeface(Typeface.DEFAULT);
+                c.drawText(b.type==Type.HQ||b.type==Type.BASE?tr("BASE"):b.type==Type.METAL_FACTORY?tr("METAL"):b.type==Type.POWER_PLANT?tr("POWER"):b.type==Type.CHEMICAL_PLANT?tr("CHEM"):tr("SITE"),x+tile*.08f,y+bh*.98f,p);p.setTypeface(Typeface.DEFAULT);
                 float lx=screenX(b.lx),ly=screenY(b.ly);p.setColor(b.owner==Side.HUMAN?0xff36df78:b.owner==Side.ALIEN?0xffef5148:0xffffd66b);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2.5f);c.drawRoundRect(lx+2,ly+2,lx+tile/2f-2,ly+tile/2f-2,4,4,p);p.setStyle(Paint.Style.FILL);p.setStrokeWidth(1);
                 if(b.progress>0){p.setColor(0xff111111);c.drawRect(lx,ly-7,lx+tile*.5f,ly-2,p);p.setColor(b.capSide==Side.HUMAN.ordinal()?0xff36df78:0xffef5148);c.drawRect(lx,ly-7,lx+tile*.5f*b.progress/(b.base()?420:150),ly-2,p);}
             }
@@ -295,8 +294,8 @@ public final class MainActivity extends Activity {
         void drawHud(Canvas c){
             float w=getWidth();if(aow2UiFrame!=null){p.setAlpha(245);c.drawBitmap(aow2UiFrame,new Rect(0,0,132,30),new RectF(0,0,w,58),p);p.setAlpha(255);}else{p.setColor(0xee17252b);c.drawRect(0,0,w,58,p);}
             p.setColor(0xff30444b);c.drawRect(0,57,w,60,p);p.setColor(Color.WHITE);p.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD));p.setTextSize(19);
-            c.drawText("¢ "+human.credits+"     "+tr("METAL")+": "+human.metal+"     "+tr("ARMY")+": "+army(Side.HUMAN)+"/"+MAX_ARMY,14,24,p);
-            p.setTextSize(15);c.drawText("HQ "+(humanHQ.owner==Side.HUMAN?tr("ONLINE"):tr("CAPTURED"))+"     LAB "+(labOnline(Side.HUMAN)?tr("ONLINE"):human.labBroken?tr("DAMAGED"):tr("LOCKED")),14,47,p);
+            c.drawText(tr("METAL")+": "+human.metal+"   "+tr("ENERGY")+": "+human.energy+"   "+tr("CHEMICALS")+": "+human.chemicals+"   "+tr("ARMY")+": "+army(Side.HUMAN)+"/"+MAX_ARMY,14,24,p);
+            p.setTextSize(15);c.drawText(tr("ROBOT BASE")+": "+(humanHQ.owner==Side.HUMAN?tr("ONLINE"):tr("CAPTURED"))+"   "+tr("INDUSTRY")+": "+(int)buildings.stream().filter(b->b.owner==Side.HUMAN&&(b.type==Type.METAL_FACTORY||b.type==Type.POWER_PLANT||b.type==Type.CHEMICAL_PLANT)).count(),14,47,p);
             p.setColor(0xffffd58a);p.setTextSize(14);c.drawText(messageTicks>0?message:tr("Select a unit • tap ground to move • drag to pan"),w*.52f,24,p);p.setTypeface(Typeface.DEFAULT);
         }
         void button(Canvas c,float x,float y,float w,float h,String text,boolean active){
@@ -307,7 +306,7 @@ public final class MainActivity extends Activity {
             c.drawText(tr(text),x+Math.min(38,w*.34f),y+h*.62f,p);p.setTypeface(Typeface.DEFAULT);
         }
         void drawControls(Canvas c){
-            float w=getWidth(),h=getHeight(),bw=Math.min(compactHud?122:140,w*.13f),bh=compactHud?52:60,gap=8,by=h-bh-14;String[] labels={"FACTORY","LAB","MENU","RESET"};
+            float w=getWidth(),h=getHeight(),bw=Math.min(compactHud?122:140,w*.13f),bh=compactHud?52:60,gap=8,by=h-bh-14;String[] labels={"BASE","INFO","MENU","RESET"};
             for(int i=0;i<labels.length;i++){float bx=joystickRight?18+i*(bw+gap):w-(labels.length-i)*(bw+gap);button(c,bx,by,bw,bh,labels[i],i==0?factoryMenu:i==1?labMenu:true);}
             float r=compactHud?48:56,cx=joystickRight?w-r-14:r+14,cy=h-r-14;p.setColor(0x88506d78);c.drawCircle(cx,cy,r,p);p.setColor(0xffd2e3e8);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(3);c.drawCircle(cx,cy,r,p);p.setStyle(Paint.Style.FILL);p.setStrokeWidth(1);p.setColor(0xff8eb8c6);c.drawCircle(cx+joyDX*r*.55f,cy+joyDY*r*.55f,r*.38f,p);
         }
@@ -315,20 +314,20 @@ public final class MainActivity extends Activity {
             float w=getWidth(),h=getHeight(),bw=Math.min(compactHud?122:140,w*.13f),bh=compactHud?52:60,gap=8,by=h-bh-14;if(y<by-8||y>by+bh+8)return -1;
             for(int i=0;i<4;i++){float bx=joystickRight?18+i*(bw+gap):w-(4-i)*(bw+gap);if(x>=bx&&x<=bx+bw)return i;}return -1;
         }
-        void doButton(int i){switch(i){case 0:factoryMenu=true;labMenu=false;break;case 1:labMenu=true;factoryMenu=false;break;case 2:paused=true;settings=false;factoryMenu=labMenu=false;break;case 3:newGame();break;}}
+        void doButton(int i){switch(i){case 0:factoryMenu=true;labMenu=false;break;case 1:factoryMenu=false;labMenu=false;say("Wasteland industry: capture metal, power and chemical plants.");break;case 2:paused=true;settings=false;factoryMenu=labMenu=false;break;case 3:newGame();break;}}
         void drawCommandPanel(Canvas c){
             float w=getWidth(),h=getHeight(),l=w*.29f,r=w*.71f,t=h*.20f,b=h*.78f;
             p.setColor(0xc900080d);c.drawRect(0,64,w,h-76,p);
             if(aow2UiFrame!=null){p.setAlpha(255);c.drawBitmap(aow2UiFrame,new Rect(0,0,132,30),new RectF(l,t,r,b),p);}else{p.setColor(0xff263b43);c.drawRoundRect(l,t,r,b,14,14,p);}
-            p.setColor(0xff9bd5e4);p.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD));p.setTextSize(24);c.drawText(factoryMenu?tr("VEHICLE PRODUCTION"):tr("LABORATORY"),l+24,t+38,p);
-            String[] rows=factoryMenu?new String[]{tr("TANK  •  95¢ / 12 METAL"),tr("SCAVENGER  •  75¢ / 8 METAL"),tr("CLOSE")}:new String[]{tr("SALVAGE ROBOT  •  110¢ / 28 METAL"),tr("HEAVY ARMOR  •  170¢ / 55 METAL"),tr("REPAIR LAB  •  220¢ / 55 METAL"),tr("CLOSE")};
+            p.setColor(0xff9bd5e4);p.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD));p.setTextSize(24);c.drawText(factoryMenu?tr("BASE ASSEMBLY SHOP"):tr("INDUSTRY"),l+24,t+38,p);
+            String[] rows=factoryMenu?new String[]{tr("ASSEMBLE ROBOT  •  12 METAL / 10 ENERGY / 3 CHEM"),tr("RECON ROBOT  •  8 METAL / 8 ENERGY / 2 CHEM"),tr("CLOSE")}:new String[]{tr("SALVAGE ROBOT  •  110¢ / 28 METAL"),tr("HEAVY ARMOR  •  170¢ / 55 METAL"),tr("REPAIR LAB  •  220¢ / 55 METAL"),tr("CLOSE")};
             p.setTextSize(18);for(int i=0;i<rows.length;i++){float yy=t+62+i*48;p.setColor(0xff29434d);c.drawRoundRect(l+16,yy,r-16,yy+40,8,8,p);p.setColor(Color.WHITE);c.drawText(rows[i],l+30,yy+27,p);}
             p.setTypeface(Typeface.DEFAULT);
         }
         void handleCommandPanelTouch(float x,float y){
             float w=getWidth(),h=getHeight(),l=w*.29f,r=w*.71f,t=h*.20f;
             if(x<l||x>r||y<t+52){factoryMenu=labMenu=false;return;}
-            int row=(int)((y-(t+62))/48f);if(factoryMenu){if(row==0)queueTank();else if(row==1)queueScav();factoryMenu=false;}
+            int row=(int)((y-(t+62))/48f);if(factoryMenu){if(row==0)queueTank();else if(row==1)say("Recon chassis blueprint is reserved for the next assembly step.");factoryMenu=false;}
             else if(labMenu){if(row==0)research(false);else if(row==1)research(true);else if(row==2)repair();labMenu=false;}
             else labMenu=false;
         }
