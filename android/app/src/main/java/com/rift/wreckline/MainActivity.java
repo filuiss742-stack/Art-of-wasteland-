@@ -240,7 +240,7 @@ public final class MainActivity extends Activity {
             }
             for(Shell sh:new ArrayList<>(shells)){double dx=sh.tx-sh.x,dy=sh.ty-sh.y,d=Math.hypot(dx,dy);if(d<.25){Unit target=unit(sh.target);if(target!=null){int dmg=sh.damage;for(Rubble r:rubble)if(!r.gone&&Math.abs(target.x-r.x)<1.4&&Math.abs(target.y-r.y)<1.4)dmg=(int)(dmg*.65f);target.hp-=Math.max(1,dmg-target.armor);}shells.remove(sh);}else{sh.x+=dx/d*.24;sh.y+=dy/d*.24;}}
             units.removeIf(u->u.hp<=0);
-            for(Building b:buildings)if(b.hp>0&&b.type!=Type.LAB){Unit captor=null;boolean contest=false;for(Unit u:units)if(u.type==Type.TANK&&Math.abs(u.x-(b.lx+.5))<.9&&Math.abs(u.y-(b.ly+.5))<.9){if(captor==null)captor=u;else if(captor.owner!=u.owner)contest=true;}if(captor==null||contest||captor.owner==b.owner){b.progress=0;b.capSide=-1;}else{if(b.capSide!=-1&&b.capSide!=captor.owner.ordinal())b.progress=0;b.capSide=captor.owner.ordinal();int need=b.base()?420:150;if(++b.progress>=need){Side old=b.owner;b.owner=captor.owner;b.progress=0;b.capSide=-1;say(b.base()?"Base network captured.":"Factory captured.");}}}
+            for(Building b:buildings)if(b.hp>0&&b.type!=Type.LAB){Unit captor=null;boolean contest=false;for(Unit u:units)if(u.type==Type.TANK&&Math.abs(u.x-(b.lx+.5))<.9&&Math.abs(u.y-(b.ly+.5))<.9){if(captor==null)captor=u;else if(captor.owner!=u.owner)contest=true;}if(captor==null||contest||captor.owner==b.owner){b.progress=0;b.capSide=-1;}else{if(b.capSide!=-1&&b.capSide!=captor.owner.ordinal())b.progress=0;b.capSide=captor.owner.ordinal();int need=b.base()?12000:6000;if(++b.progress>=need){Side old=b.owner;b.owner=captor.owner;b.progress=0;b.capSide=-1;say(b.base()?"Base network captured.":"Factory captured.");}}}
             aiThink();
             if(bases(Side.HUMAN)==0){lost=true;say("Last command base lost. Alien signal transmitted.");}else if(bases(Side.ALIEN)==0){won=true;say("Alien network destroyed. No signal was sent.");}
             invalidate();
@@ -306,7 +306,7 @@ public final class MainActivity extends Activity {
                 p.setColor(Color.WHITE);p.setTextSize(Math.max(12,tile*.22f));p.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD));
                 c.drawText(b.type==Type.HQ||b.type==Type.BASE?tr("BASE"):b.type==Type.METAL_FACTORY?tr("METAL"):b.type==Type.POWER_PLANT?tr("POWER"):b.type==Type.CHEMICAL_PLANT?tr("CHEM"):tr("SITE"),x+tile*.08f,y+bh*.98f,p);p.setTypeface(Typeface.DEFAULT);
                 float lx=screenX(b.lx),ly=screenY(b.ly);p.setColor(b.owner==Side.HUMAN?0xff36df78:b.owner==Side.ALIEN?0xffef5148:0xffffd66b);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2.5f);c.drawRoundRect(lx+2,ly+2,lx+tile/2f-2,ly+tile/2f-2,4,4,p);p.setStyle(Paint.Style.FILL);p.setStrokeWidth(1);
-                if(b.progress>0){p.setColor(0xff111111);c.drawRect(lx,ly-7,lx+tile*.5f,ly-2,p);p.setColor(b.capSide==Side.HUMAN.ordinal()?0xff36df78:0xffef5148);c.drawRect(lx,ly-7,lx+tile*.5f*b.progress/(b.base()?420:150),ly-2,p);}
+                if(b.progress>0){p.setColor(0xff111111);c.drawRect(lx,ly-7,lx+tile*.5f,ly-2,p);p.setColor(b.capSide==Side.HUMAN.ordinal()?0xff36df78:0xffef5148);c.drawRect(lx,ly-7,lx+tile*.5f*b.progress/(b.base()?12000:6000),ly-2,p);}
             }
             for(Unit u:units){
                 if(u.owner==Side.ALIEN&&!isVisible(u.x,u.y))continue;
