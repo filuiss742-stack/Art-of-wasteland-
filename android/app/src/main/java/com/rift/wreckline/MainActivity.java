@@ -251,7 +251,7 @@ public final class MainActivity extends Activity {
                 p.setColor(0x99000000);c.drawOval(x+tile*.04f,y+bh*.78f,x+bw+tile*.15f,y+bh+tile*.2f,p);
                 p.setColor(b.owner==Side.HUMAN?0xff367e91:b.owner==Side.ALIEN?0xff873d38:0xff766d5b);c.drawRoundRect(x-2,y-2,x+bw+2,y+bh+2,6,6,p);
                 Bitmap art=b.type==Type.HQ?hqSprite:b.type==Type.FACTORY?factorySprite:b.type==Type.LAB?labSprite:baseSprite;
-                if(art!=null){RectF dst=new RectF(x+bw*.10f,y+bh*.04f,x+bw*.90f,y+bh*.86f);c.drawBitmap(art,null,dst,p);}
+                if(art!=null){RectF dst=new RectF(x+bw*.13f,y+bh*.13f,x+bw*.87f,y+bh*.87f);c.save();c.rotate(-30f,x+bw*.5f,y+bh*.5f);c.drawBitmap(art,null,dst,p);c.restore();}
                 else{p.setColor(0xff59656a);c.drawRoundRect(x+bw*.1f,y+bh*.1f,x+bw*.9f,y+bh*.85f,5,5,p);}
                 // Ownership pennant: green player, red enemy, no pennant for neutral sites.
                 if(b.owner!=Side.NONE){float mx=x+bw*.5f,my=y+tile*.02f;p.setColor(b.owner==Side.HUMAN?0xff36df78:0xffef5148);c.drawRoundRect(mx-tile*.20f,my,mx+tile*.20f,my+tile*.15f,3,3,p);p.setColor(0xff15191a);p.setStyle(Paint.Style.STROKE);c.drawRoundRect(mx-tile*.20f,my,mx+tile*.20f,my+tile*.15f,3,3,p);p.setStyle(Paint.Style.FILL);}
