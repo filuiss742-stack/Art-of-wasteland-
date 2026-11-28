@@ -23,11 +23,11 @@ def main():
                 direct.append(str(dest))
     text=args.decompiled_source.read_text(encoding="utf-8",errors="replace")
     index_names={}
-    for m in re.finditer(r'this\\.a\\[(\\d+)\\]\\s*=\\s*Image\\.createImage\\(\\(String\\)"/graphics/([^\"]+)"\\)',text):
+    for m in re.finditer(r'this[.]a[(](\d+)[)]\s*=\s*Image[.]createImage[(][(]String[)]"/graphics/([^"]+)"[)]',text):
         index_names[int(m.group(1))]=Path(m.group(2)).name
     # d.T is the exact image-index lookup table used by the original loader.
     d_source=args.decompiled_source.with_name("d.java").read_text(encoding="utf-8",errors="replace")
-    match=re.search(r'static final short\\[\\] T = new short\\[\\]\\{([^}]+)\\}',d_source)
+    match=re.search(r'static final short[[]] T = new short[[]]{([^}]+)}',d_source)
     if not match:
         raise SystemExit("Could not locate d.T image index table; refusing to guess bundle ordering.")
     indices=[int(x.strip()) for x in match.group(1).split(",")]
