@@ -100,7 +100,7 @@ public final class Ironwake extends JPanel implements ActionListener, KeyListene
         if(tick%900==0){wave++;message="Enemy pressure increasing — wave "+wave;messageTime=180;}
         spawnClock++;
         int relays=ownedRelays();
-        int spawnDelay=Math.max(170,520-relays*95-(wave-1)*24);
+        int spawnDelay=Math.max(170,520+relays*95-(wave-1)*24);
         if(spawnClock>=spawnDelay){spawnClock=0;spawnEnemy();}
         for(Unit u:new ArrayList<>(units))if(u.alive())updateUnit(u);
         updateBuildings();updateRelays();updateBullets();units.removeIf(u->!u.alive());
@@ -217,7 +217,7 @@ public final class Ironwake extends JPanel implements ActionListener, KeyListene
         int sx=W+16;g.setColor(PANEL);g.fillRect(W,0,SIDE,getHeight());g.setColor(new Color(72,93,108));g.drawLine(W,0,W,getHeight());
         g.setFont(new Font("Dialog",Font.BOLD,16));g.setColor(new Color(190,224,238));g.drawString("COMMAND DECK",sx,31);
         g.setFont(new Font("Dialog",Font.BOLD,12));g.setColor(new Color(255,211,143));g.drawString("BUILD  (click a tile)",sx,60);
-        String[] builds={"1  Generator     60","2  Extractor      45","3  Barracks       95","4  Turret           70","5  Relay             85"};
+        String[] builds={"1  Generator     60","2  Extractor      45","3  Barracks       95","4  Turret           70","5  Repair bay       85"};
         for(int i=0;i<builds.length;i++){g.setColor(buildMode==i+1?new Color(120,215,255):new Color(181,198,208));g.drawString(builds[i],sx,83+i*22);}
         g.setColor(new Color(255,211,143));g.drawString("PRODUCTION",sx,220);
         String[] prod={"Q  Scout            40","G  Gunner         58","E  Heavy           105","SPACE  EMP pulse (25 power)"};
