@@ -16,13 +16,16 @@ import java.util.*;
 public final class MainActivity extends Activity {
     private MediaPlayer musicPlayer;
     private String currentMusic="";
+    private boolean musicEnabled=true;
+    private float musicVolume=.58f;
     void playMusic(String asset){
+        if(!musicEnabled){stopMusic();return;}
         if(asset.equals(currentMusic)&&musicPlayer!=null&&musicPlayer.isPlaying())return;
         stopMusic();
         try(InputStream in=getAssets().open(asset)){
             File target=new File(getCacheDir(),asset.substring(asset.lastIndexOf('/')+1));
             try(FileOutputStream out=new FileOutputStream(target)){byte[] buf=new byte[16384];int n;while((n=in.read(buf))!=-1)out.write(buf,0,n);}
-            musicPlayer=new MediaPlayer();musicPlayer.setDataSource(target.getAbsolutePath());musicPlayer.setLooping(true);musicPlayer.setVolume(.58f,.58f);musicPlayer.prepare();musicPlayer.start();currentMusic=asset;
+            musicPlayer=new MediaPlayer();musicPlayer.setDataSource(target.getAbsolutePath());musicPlayer.setLooping(true);musicPlayer.setVolume(musicVolume,musicVolume);musicPlayer.prepare();musicPlayer.start();currentMusic=asset;
         }catch(Exception e){stopMusic();}
     }
     void stopMusic(){if(musicPlayer!=null){try{musicPlayer.stop();}catch(Exception ignored){}musicPlayer.release();musicPlayer=null;}currentMusic="";}
@@ -54,7 +57,7 @@ public final class MainActivity extends Activity {
         Building humanHQ,alienHQ,humanLab,alienLab;
         Battlefield(Context c){super(c);setLayerType(View.LAYER_TYPE_SOFTWARE,null);setFocusable(true);android.content.SharedPreferences prefs=c.getSharedPreferences("wreckline_settings",0);musicOn=prefs.getBoolean("music",true);joystickRight=prefs.getBoolean("joystick_right",false);compactHud=prefs.getBoolean("compact_hud",true);((MainActivity)c).musicEnabled=musicOn;try{wastelandSheet=BitmapFactory.decodeStream(getContext().getAssets().open("wasteland-graphics.png"));terrainAtlas=BitmapFactory.decodeStream(getContext().getAssets().open("aow2-terrain.png"));hqSprite=BitmapFactory.decodeStream(getContext().getAssets().open("original/wasteland/graphics_file.dat.embedded-1.png"));factorySprite=BitmapFactory.decodeStream(getContext().getAssets().open("original/wasteland/graphics_file.dat.embedded-18.png"));labSprite=BitmapFactory.decodeStream(getContext().getAssets().open("original/wasteland/graphics_file.dat.embedded-17.png"));baseSprite=BitmapFactory.decodeStream(getContext().getAssets().open("original/wasteland/graphics_file.dat.embedded-16.png"));coverArt=getContext().getDrawable(R.drawable.cover);if(wastelandSheet!=null){int cw=wastelandSheet.getWidth()/8;for(int i=0;i<8;i++)unitFrames[i]=new Rect(i*cw,0,(i+1)*cw,wastelandSheet.getHeight());}}catch(Exception ignored){}newGame();post(new Runnable(){public void run(){if(!won&&!lost&&!paused&&!intro)step();postDelayed(this,50);}});}
         void newGame(){
-            ((MainActivity)getContext()).stopMusic();buildings.clear();units.clear();rubble.clear();shells.clear();human.credits=260;human.metal=35;human.research=0;human.scavTech=false;human.heavy=false;human.labBroken=false;alien.credits=240;alien.metal=35;alien.research=0;alien.scavTech=false;alien.heavy=false;alien.labBroken=false;tick=0;next=1;won=lost=paused=false;selected=-1;
+            ((MainActivity)getContext()).stopMusic();buildings.clear();units.clear();rubble.clear();shells.clear();human.credits=260;human.metal=35;human.research=0;human.scavTech=false;human.heavy=false;human.labBroken=false;alien.credits=240;alien.metal=35;alien.research=0;alien.scavTech=false;alien.heavy=false;alien.labBroken=false;tick=0;next=1;won=lost=paused=settings=false;selected=-1;
             for(int y=0;y<MH;y++)for(int x=0;x<MW;x++)terrain[y][x]=rng.nextFloat()<.06?1:0;
             for(int x=0;x<MW;x++)for(int y=18;y<22;y++)terrain[y][x]=0;
             humanHQ=addBuilding(Type.HQ,Side.HUMAN,2,31,4,4,1500,6,30);alienHQ=addBuilding(Type.HQ,Side.ALIEN,50,4,4,4,1500,51,8);
@@ -128,7 +131,7 @@ public final class MainActivity extends Activity {
         int buttonAt(float x,float y){float w=getWidth(),h=getHeight(),bw=Math.min(68,w*.095f),bh=compactHud?34:42,gap=4,by=h-(compactHud?70:84);if(y<by-5||y>by+bh+5)return -1;for(int i=0;i<7;i++){float bx=w-(7-i)*(bw+gap);if(x>=bx&&x<=bx+bw)return i;}return -1;}
         void doButton(int i){switch(i){case 0:queueTank();break;case 1:queueScav();break;case 2:research(false);break;case 3:research(true);break;case 4:repair();break;case 5:paused=true;settings=false;break;case 6:newGame();break;}}
         @Override public boolean onTouchEvent(android.view.MotionEvent e){float x=e.getX(),y=e.getY();int a=e.getActionMasked();if(a==MotionEvent.ACTION_DOWN){downX=lastX=x;downY=lastY=y;downAt=System.currentTimeMillis();if(settings){handleSettingsTouch(x,y);invalidate();return true;}if(paused){if(isResumeHit(x,y)){paused=false;invalidate();return true;}if(isSettingsHit(x,y)){settings=true;invalidate();return true;}if(isRestartHit(x,y)){newGame();invalidate();return true;}return true;}int b=buttonAt(x,y);if(intro){if(isCampaignStartHit(x,y)){intro=false;((MainActivity)getContext()).playMusic("music/05_ashen_corridor_strategy.mp3");say("MISSION 01: Secure both factories and abandoned bases. Protect your HQ.");}invalidate();return true;}if(won||lost){newGame();invalidate();return true;}if(b>=0){touchMode=10+b;return true;}if((!joystickRight&&x<100)||(joystickRight&&x>getWidth()-100)){if(y>getHeight()-110){joystick=true;joyX=x;joyY=y;updateJoy(x,y);return true;}}touchMode=1;return true;}
-            if(a==MotionEvent.ACTION_POINTER_DOWN){if(x<170&&y>getHeight()-145){joystick=true;updateJoy(x,y);}return true;}
+            if(a==MotionEvent.ACTION_POINTER_DOWN){if((!joystickRight&&x<100)||(joystickRight&&x>getWidth()-100)){if(y>getHeight()-110){joystick=true;updateJoy(x,y);}}return true;}
             if(a==MotionEvent.ACTION_MOVE){if(joystick){updateJoy(x,y);if(!paused)joystickOrder(joyDX,joyDY);}else if(touchMode==1&&Math.hypot(x-downX,y-downY)>18){float dx=x-lastX,dy=y-lastY;camX=Math.max(0,Math.min(MW-viewCols*2,camX-(int)(dx/(tile/2))));camY=Math.max(0,Math.min(MH-viewRows*2,camY-(int)(dy/(tile/2))));}lastX=x;lastY=y;invalidate();return true;}
             if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_POINTER_UP){if(touchMode>=10){doButton(touchMode-10);}else if(!joystick&&touchMode==1&&Math.hypot(x-downX,y-downY)<18&&!paused){int gx=camX+(int)((x-originX)/(tile/2)),gy=camY+(int)((y-originY)/(tile/2));if(gx>=0&&gy>=0&&gx<MW&&gy<MH){boolean own=false;for(Unit u:units)if(u.owner==Side.HUMAN&&Math.hypot(u.x-(gx+.5),u.y-(gy+.5))<.85){select(gx,gy);own=true;break;}if(!own){if(selected>=0)moveSelected(gx,gy);else select(gx,gy);}}}joystick=false;joyDX=joyDY=0;touchMode=0;invalidate();return true;}return true;}
         boolean isResumeHit(float x,float y){return x>=getWidth()*.36f&&x<=getWidth()*.64f&&y>=getHeight()*.55f&&y<=getHeight()*.72f;}
