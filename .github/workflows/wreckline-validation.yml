@@ -1,6 +1,11 @@
 name: Wreckline validation # Android localization build retry
 
 on:
+  pull_request:
+    branches: [analysis/reverse-engineering]
+    paths:
+      - 'android/**'
+      - '.github/workflows/wreckline-validation.yml'
   push:
     branches: [analysis/reverse-engineering, feature/android-global-overhaul]
     paths:
