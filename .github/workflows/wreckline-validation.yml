@@ -1,4 +1,4 @@
-name: Wreckline validation # Android localization build
+name: Wreckline validation # Android localization build retry
 
 on:
   push:
