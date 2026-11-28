@@ -99,6 +99,7 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
         Wreckline g=new Wreckline();g.timer.stop();
         require(g.units.size()==5&&g.deposits.size()==4&&g.hq.hp>0,"start state");
         Unit mover=g.units.get(0);double x=mover.x;g.issueMove(mover, x+100,mover.y);for(int i=0;i<80;i++)g.updateUnit(mover);require(mover.x>x,"unit movement");
+        g.terrain[(int)(mover.y/T)][(int)(mover.x/T)+1]=1;int[] path=g.nextPathTile(mover,(int)(mover.x/T)+3,(int)(mover.y/T));require(path!=null,"pathfinding around blocked tile");
         Unit worker=g.units.get(0);worker.x=g.deposits.get(0).x;worker.y=g.deposits.get(0).y;int before=g.scrap;for(int i=0;i<140;i++)g.updateWorker(worker);require(g.scrap>before,"metal extraction");
         int stock=g.weaponStock[1];g.scrap=200;g.assemble(Chassis.TRACKS,Weapon.CANNON,Armor.HEAVY);require(g.weaponStock[1]==stock-1,"modular construction");
         Unit enemy=g.units.stream().filter(u->u.side==Side.ENEMY).findFirst().orElseThrow();double oldArmor=enemy.armorHp;g.applyDamage(enemy,50);require(enemy.armorHp<oldArmor,"armor absorbs damage");double oldFrame=enemy.frameHp;enemy.armorHp=0;g.applyDamage(enemy,50);require(enemy.frameHp<oldFrame,"frame takes damage after armor");
@@ -140,7 +141,7 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
     }
     void updateWorker(Unit u){
         Wreck wreck=nearestWreck(u.x,u.y);
-        if(wreck!=null&&distance(u.x,u.y,wreck.x,wreck.y)<48){salvageWreck(u,wreck);return;}
+        if(wreck!=null){if(distance(u.x,u.y,wreck.x,wreck.y)<48)salvageWreck(u,wreck);else moveToward(u,wreck.x,wreck.y);return;}
         Deposit d=nearestDeposit(u.x,u.y);
         if(d==null)return;
         if(distance(u.x,u.y,d.x,d.y)<32){if(++uWorkerClock[0]>=85){int amount=Math.min(10,d.metal);d.metal-=amount;scrap+=amount;uWorkerClock[0]=0;message="Metal recovered +"+amount;messageTicks=50;}}
@@ -149,7 +150,22 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
     final int[] uWorkerClock={0};
     Wreck nearestWreck(double x,double y){Wreck best=null;double d=Double.MAX_VALUE;for(Wreck w:wrecks)if(!w.empty()&&distance(x,y,w.x,w.y)<d){d=distance(x,y,w.x,w.y);best=w;}return best;}
     Deposit nearestDeposit(double x,double y){Deposit best=null;double d=Double.MAX_VALUE;for(Deposit n:deposits)if(n.metal>0&&distance(x,y,n.x,n.y)<d){d=distance(x,y,n.x,n.y);best=n;}return best;}
-    void moveToward(Unit u,double x,double y){double dx=x-u.x,dy=y-u.y,d=Math.hypot(dx,dy);if(d>3)move(u,dx/d*u.speed,dy/d*u.speed);}
+    void moveToward(Unit u,double x,double y){
+        double dx=x-u.x,dy=y-u.y,d=Math.hypot(dx,dy);if(d<=3)return;
+        double nx=u.x+dx/d*u.speed,ny=u.y+dy/d*u.speed;
+        if(terrain[(int)(ny/T)][(int)(nx/T)]==1){int[] step=nextPathTile(u,(int)(x/T),(int)(y/T));if(step==null)return;double tx=(step[0]+.5)*T,ty=(step[1]+.5)*T;dx=tx-u.x;dy=ty-u.y;d=Math.hypot(dx,dy);if(d>0)move(u,dx/d*u.speed,dy/d*u.speed);}
+        else move(u,dx/d*u.speed,dy/d*u.speed);
+    }
+    int[] nextPathTile(Unit u,int goalX,int goalY){
+        int sx=Math.max(0,Math.min(C-1,(int)(u.x/T))),sy=Math.max(0,Math.min(R-1,(int)(u.y/T)));
+        goalX=Math.max(0,Math.min(C-1,goalX));goalY=Math.max(0,Math.min(R-1,goalY));
+        if(terrain[goalY][goalX]==1){int bx=-1,by=-1,bd=Integer.MAX_VALUE;for(int yy=0;yy<R;yy++)for(int xx=0;xx<C;xx++)if(terrain[yy][xx]==0){int d=Math.abs(xx-goalX)+Math.abs(yy-goalY);if(d<bd){bd=d;bx=xx;by=yy;}}goalX=bx;goalY=by;}
+        int[][] prev=new int[R][C];for(int[] row:prev)Arrays.fill(row,-1);
+        int[] qx=new int[C*R],qy=new int[C*R];int head=0,tail=0;qx[tail]=sx;qy[tail++]=sy;prev[sy][sx]=sy*C+sx;
+        int[] ox={1,-1,0,0},oy={0,0,1,-1};
+        while(head<tail){int x0=qx[head],y0=qy[head++];if(x0==goalX&&y0==goalY)break;for(int i=0;i<4;i++){int xx=x0+ox[i],yy=y0+oy[i];if(xx<0||yy<0||xx>=C||yy>=R||terrain[yy][xx]==1||prev[yy][xx]!=-1)continue;prev[yy][xx]=y0*C+x0;qx[tail]=xx;qy[tail++]=yy;}}
+        if(prev[goalY][goalX]==-1)return null;int x=goalX,y=goalY;while(prev[y][x]!=y*C+x){int p=prev[y][x],px=p%C,py=p/C;if(px==sx&&py==sy)break;x=px;y=py;}return new int[]{x,y};
+    }
     void move(Unit u,double dx,double dy){double nx=clamp(u.x+dx,10,MAP_W-10),ny=clamp(u.y+dy,10,MAP_H-10);if(terrain[(int)(ny/T)][(int)(nx/T)]==0){u.x=nx;u.y=ny;}}
     Unit nearestEnemy(Unit u){Unit best=null;double d=Double.MAX_VALUE;for(Unit v:units)if(v.side!=u.side&&distance(u.x,u.y,v.x,v.y)<d){d=distance(u.x,u.y,v.x,v.y);best=v;}return best;}
     void updateUnit(Unit u){
