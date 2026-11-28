@@ -27,6 +27,7 @@ public final class WastelandControls extends VirtualKeyboard {
     }
 
     @Override public void setTarget(Canvas canvas) {
+        super.setTarget(canvas);
         game = canvas;
     }
 
