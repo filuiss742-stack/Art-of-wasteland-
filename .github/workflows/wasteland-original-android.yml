@@ -1,4 +1,5 @@
 name: Wasteland original MIDlet Android port
+# CI build revision: ACRA 5.13.1 / Android SDK 36
 
 on:
   workflow_dispatch:
