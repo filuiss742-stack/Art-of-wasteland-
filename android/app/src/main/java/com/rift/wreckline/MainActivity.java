@@ -147,7 +147,7 @@ public final class MainActivity extends Activity {
                 case "TANK  •  95¢ / 12 METAL":return "ТАНК • 95¢ / 12 МЕТАЛЛА";
                 case "SCAVENGER  •  75¢ / 8 METAL":return "СБОРЩИК • 75¢ / 8 МЕТАЛЛА";
                 case "CLOSE":return "ЗАКРЫТЬ";
-                case "METAL":return "МЕТАЛЛ";
+                
                 case "ARMY":return "АРМИЯ";
                 case "LAB":return "ЛАБ";
                 case "FACT":return "ЗАВОД";
@@ -162,7 +162,7 @@ public final class MainActivity extends Activity {
                 case "TANK":return "ТАНК";
                 case "SCAV":return "СБОР";
                 case "TECH":return "ТЕХН.";
-                case "HEAVY":return "ТЯЖ.";
+                
                 case "FIX":return "РЕМ.";
                 case "MENU":return "МЕНЮ";
                 case "RESET":return "СБРОС";
