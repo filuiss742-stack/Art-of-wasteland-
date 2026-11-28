@@ -1,36 +1,47 @@
-# WRECKLINE: FIELD ASSEMBLY
+# WRECKLINE RTS
 
-Java 17 real-time tactics prototype. The game is built around component-level vehicle damage and recovering surviving modules from battlefield wrecks.
+A Java 17 desktop real-time strategy prototype. The first release is a large-map player-versus-AI match built around Wasteland-style modular combat machines and Art of War 2-scale real-time map play.
 
-## Run
+## Build and run
+
+Requires JDK 17 or newer.
 
 ```sh
 mkdir -p build/classes
-javac -encoding UTF-8 -d build/classes game/src/Wreckline.java
-java -cp build/classes Wreckline
+python3 tools/extract_original_assets.py
+mkdir -p build/classes/assets/original
+cp -R build/assets/original/. build/classes/assets/original/
+javac -encoding UTF-8 -Xlint:all -d build/classes game/src/Wreckline.java game/src/WrecklineRTS.java
+printf 'Main-Class: WrecklineRTS\n' > build/MANIFEST.MF
+jar cfm build/wreckline-rts.jar build/MANIFEST.MF -C build/classes .
+java -jar build/wreckline-rts.jar
 ```
+
+If original resources are unavailable, the game has procedural fallback rendering; the asset extraction script expects the two original JAR files in the repository root.
 
 ## Controls
 
-- WASD: move selected unit.
 - Left click: select a friendly unit.
-- Right click: move selected unit.
-- 1/2: select chassis (tracks / hover).
-- 3/4/5: select weapon (machine gun / cannon / rocket).
-- 6/7: select armor (light / heavy).
-- B: assemble a vehicle from the selected modules (28 scrap).
-- C, then left click: construct a repair cradle (45 scrap); nearby units recover armor, frame and weapon integrity using scrap.
+- Right click: move selected unit; move combat units to a building's yellow capture lane to capture it.
+- Arrow keys: pan the large map.
+- 1: queue tank at HQ.
+- 2: queue scavenger (after research).
+- 3: research scavenger.
+- 4: research advanced cannon module.
+- 5: repair a disabled laboratory.
+- 6: install advanced cannon on the selected tank (after research).
+- B: enter expensive factory construction mode; left click a free tile area.
 - P: pause.
-- R: restart after victory or defeat.
+- R: restart after victory/defeat.
 
-## Central loop
+## Match rules
 
-Assemble vehicles from finite chassis, weapon and armor stocks. Fight in real time. Armor absorbs damage; a damaged chassis slows down; a destroyed weapon cannot fire. Destroyed vehicles leave wrecks. The recovery unit physically travels to wrecks and dismantles surviving modules; those parts return to the assembly stock and shape the next force you can build.
-
-Workers also recover metal from deposits. Destroy the enemy foundry to win; lose the command structure and the match is over.
+Capture both abandoned factories to establish the economy. Factories produce credits and industrial materials. HQ production spends both resources and is constrained by the army cap. The laboratory is the only research building per side; capturing/destroying it pauses research until expensive repair. Research unlocks scavengers and the heavy cannon module. Scavengers clear ruins: intact ruins block movement and provide cover; clearing them removes the cover for both factions and grants resources. Capture the enemy HQ's dedicated lane to win; losing your own HQ lane means defeat.
 
 ## Tests
 
-`java -Djava.awt.headless=true -cp build/classes Wreckline --test`
+```sh
+java -Djava.awt.headless=true -cp build/classes WrecklineRTS --test
+```
 
-The GitHub Actions workflow additionally launches the actual Swing window under Xvfb, captures a screenshot, and stores test logs and screenshot evidence under `analysis/verification/`.
+The GitHub Actions workflow compiles both the preserved earlier prototype and the RTS, runs both test suites, launches the actual RTS window under Xvfb, captures a screenshot, and uploads the runnable JAR plus evidence.
