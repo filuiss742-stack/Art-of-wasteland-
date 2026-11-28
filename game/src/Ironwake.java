@@ -35,7 +35,7 @@ public final class Ironwake extends JPanel implements ActionListener, KeyListene
 
     enum Team { BLUE, RED }
     enum Kind { HERO, WORKER, SCOUT, GUNNER, HEAVY, RAIDER, BRUTE }
-    enum Structure { HQ, CORE, GENERATOR, EXTRACTOR, BARRACKS, TURRET, RELAY }
+    enum Structure { HQ, CORE, GENERATOR, EXTRACTOR, BARRACKS, TURRET, REPAIR_BAY }
     static final class Unit {
         Kind kind; Team team; double x,y,hp,maxHp,speed,range,damage,cooldown,cd;
         double tx,ty; boolean moving=false; int mineClock=0; boolean selected=false;
@@ -81,7 +81,7 @@ public final class Ironwake extends JPanel implements ActionListener, KeyListene
     static void selfTest(){
         Ironwake g=new Ironwake();g.timer.stop();
         if(g.units.size()<4||g.relays.size()!=3||g.hq.hp<=0)throw new IllegalStateException("Initial world invalid");
-        g.scrap=100;g.buildMode=1;g.placeBuilding(9,12);
+        g.scrap=100;g.terrain[12][9]=0;g.buildMode=1;g.placeBuilding(9,12);
         if(g.buildings.stream().noneMatch(b->b.type==Structure.GENERATOR&&b.x==9&&b.y==12))throw new IllegalStateException("Building placement failed");
         g.captureRelaysForTest();if(g.relays.stream().anyMatch(r->r.owner!=1))throw new IllegalStateException("Relay ownership failed");
         g.hero.hp=0;g.checkEndState();if(!g.lost)throw new IllegalStateException("Hero defeat condition failed");
@@ -114,11 +114,11 @@ public final class Ironwake extends JPanel implements ActionListener, KeyListene
     void updateUnit(Unit u){
         if(u.kind==Kind.HERO){double dx=(keys[KeyEvent.VK_D]?1:0)-(keys[KeyEvent.VK_A]?1:0),dy=(keys[KeyEvent.VK_S]?1:0)-(keys[KeyEvent.VK_W]?1:0);if(dx!=0||dy!=0){double l=Math.hypot(dx,dy);move(u,dx/l*u.speed,dy/l*u.speed);}}
         if(u.moving&&u.kind!=Kind.HERO){double dx=u.tx-u.x,dy=u.ty-u.y,d=Math.hypot(dx,dy);if(d<2){u.moving=false;}else move(u,dx/d*Math.min(u.speed,d),dy/d*Math.min(u.speed,d));}
+        if(u.cd>0)u.cd--;
         if(u.kind==Kind.WORKER){updateWorker(u);return;}
         Unit target=nearestEnemy(u);
         if(target!=null&&distance(u.x,u.y,target.x,target.y)<=u.range){fire(u,target.x,target.y);return;}
         if(u.team==Team.BLUE&&distance(u.x,u.y,enemyCore.cx(),enemyCore.cy())<u.range+50&&target==null){if(u.cd<=0){enemyCore.hp-=u.damage;u.cd=u.cooldown;}}
-        if(u.cd>0)u.cd--;
         if(u.team==Team.RED){double tx=hq.cx(),ty=hq.cy();Unit near=nearestBlue(u);if(near!=null&&distance(u.x,u.y,near.x,near.y)<155){tx=near.x;ty=near.y;}moveToward(u,tx,ty);if(distance(u.x,u.y,hq.cx(),hq.cy())<105&&u.cd<=0){hq.hp-=u.damage;u.cd=u.cooldown;}}
         if(u.team==Team.BLUE&&u.kind!=Kind.HERO&&target!=null&&distance(u.x,u.y,target.x,target.y)>u.range*.85)moveToward(u,target.x,target.y);
     }
@@ -139,6 +139,7 @@ public final class Ironwake extends JPanel implements ActionListener, KeyListene
     void updateBuildings(){
         for(Building b:buildings)if(b.team==Team.BLUE&&b.hp>0){
             if(b.type==Structure.GENERATOR){power=Math.min(powerCap,power+.035);}
+            if(b.type==Structure.REPAIR_BAY){for(Unit u:units)if(u.team==Team.BLUE&&distance(b.cx(),b.cy(),u.x,u.y)<88)u.hp=Math.min(u.maxHp,u.hp+.055);}
             if(b.type==Structure.TURRET){b.cd--;Unit target=null;double d=Double.MAX_VALUE;for(Unit u:units)if(u.team==Team.RED){double nd=distance(b.cx(),b.cy(),u.x,u.y);if(nd<150&&nd<d){d=nd;target=u;}}if(target!=null&&b.cd<=0){bullets.add(new Bullet(b.cx(),b.cy(),target.x,target.y,7,17,Team.BLUE));b.cd=42;}}
         }
     }
@@ -155,7 +156,7 @@ public final class Ironwake extends JPanel implements ActionListener, KeyListene
 
     void placeBuilding(int gx,int gy){
         Structure type;int cost;double hp;
-        switch(buildMode){case 1:type=Structure.GENERATOR;cost=60;hp=230;break;case 2:type=Structure.EXTRACTOR;cost=45;hp=170;break;case 3:type=Structure.BARRACKS;cost=95;hp=280;break;case 4:type=Structure.TURRET;cost=70;hp=240;break;case 5:type=Structure.RELAY;cost=85;hp=210;break;default:return;}
+        switch(buildMode){case 1:type=Structure.GENERATOR;cost=60;hp=230;break;case 2:type=Structure.EXTRACTOR;cost=45;hp=170;break;case 3:type=Structure.BARRACKS;cost=95;hp=280;break;case 4:type=Structure.TURRET;cost=70;hp=240;break;case 5:type=Structure.REPAIR_BAY;cost=85;hp=210;break;default:return;}
         int bw=type==Structure.BARRACKS?2:1,bh=1;
         if(scrap<cost){message="Not enough scrap.";messageTime=90;return;}
         if(gx<0||gy<0||gx+bw>COLS||gy+bh>ROWS||terrain[gy][gx]==1){message="Cannot build there.";messageTime=90;return;}
@@ -192,7 +193,7 @@ public final class Ironwake extends JPanel implements ActionListener, KeyListene
         int x=b.x*TILE,y=b.y*TILE+HUD,w=b.w*TILE,h=b.h*TILE;
         Color c=b.team==Team.BLUE?new Color(44,117,157):new Color(150,63,53);
         g.setColor(c);g.fillRoundRect(x+3,y+3,w-6,h-6,8,8);g.setColor(c.brighter());g.setStroke(new BasicStroke(2));g.drawRoundRect(x+3,y+3,w-6,h-6,8,8);
-        g.setColor(Color.WHITE);String s=switch(b.type){case HQ->"HQ";case CORE->"CORE";case GENERATOR->"P";case EXTRACTOR->"S";case BARRACKS->"B";case TURRET->"T";case RELAY->"R";};g.drawString(s,x+w/2-10,y+h/2+5);
+        g.setColor(Color.WHITE);String s=switch(b.type){case HQ->"HQ";case CORE->"CORE";case GENERATOR->"P";case EXTRACTOR->"S";case BARRACKS->"B";case TURRET->"T";case REPAIR_BAY->"+";};g.drawString(s,x+w/2-10,y+h/2+5);
         g.setColor(new Color(20,20,20));g.fillRect(x,y-7,w,4);g.setColor(new Color(95,210,130));g.fillRect(x,y-7,(int)(w*Math.max(0,b.hp/b.maxHp)),4);
     }
     void drawUnit(Graphics2D g,Unit u){
@@ -217,7 +218,7 @@ public final class Ironwake extends JPanel implements ActionListener, KeyListene
         String[] builds={"1  Generator     60","2  Extractor      45","3  Barracks       95","4  Turret           70","5  Relay             85"};
         for(int i=0;i<builds.length;i++){g.setColor(buildMode==i+1?new Color(120,215,255):new Color(181,198,208));g.drawString(builds[i],sx,83+i*22);}
         g.setColor(new Color(255,211,143));g.drawString("PRODUCTION",sx,220);
-        String[] prod={"Q  Scout            40","W  Gunner         58","E  Heavy           105","SPACE  EMP pulse (25 power)"};
+        String[] prod={"Q  Scout            40","G  Gunner         58","E  Heavy           105","SPACE  EMP pulse (25 power)"};
         for(int i=0;i<prod.length;i++){g.setColor(new Color(181,198,208));g.drawString(prod[i],sx,244+i*22);}
         g.setColor(new Color(255,211,143));g.drawString("MISSION",sx,354);
         g.setFont(new Font("Dialog",Font.PLAIN,12));g.setColor(new Color(181,198,208));
@@ -229,7 +230,7 @@ public final class Ironwake extends JPanel implements ActionListener, KeyListene
     }
     void drawWrapped(Graphics2D g,String s,int x,int y,int max,int step){FontMetrics fm=g.getFontMetrics();StringBuilder line=new StringBuilder();for(String word:s.split(" ")){if(fm.stringWidth(line+" "+word)>max){g.drawString(line.toString(),x,y);y+=step;line.setLength(0);}if(line.length()>0)line.append(' ');line.append(word);}g.drawString(line.toString(),x,y);}
     void restart(){timer.stop();Ironwake n=new Ironwake();JFrame f=(JFrame)SwingUtilities.getWindowAncestor(this);f.setContentPane(n);f.pack();n.requestFocusInWindow();}
-    @Override public void keyPressed(KeyEvent e){int k=e.getKeyCode();if(k<keys.length)keys[k]=true;if(k==KeyEvent.VK_P)paused=!paused;if(k==KeyEvent.VK_R&&(won||lost))restart();if(k==KeyEvent.VK_SPACE&&!paused&&!won&&!lost)activatePulse();if(k>=KeyEvent.VK_1&&k<=KeyEvent.VK_5){buildMode=k-KeyEvent.VK_0;message="Choose a free tile for the selected structure.";messageTime=100;}if(k==KeyEvent.VK_Q)train(Kind.SCOUT);if(k==KeyEvent.VK_W&&e.getKeyCode()==KeyEvent.VK_W)train(Kind.GUNNER);if(k==KeyEvent.VK_E)train(Kind.HEAVY);}
+    @Override public void keyPressed(KeyEvent e){int k=e.getKeyCode();if(k<keys.length)keys[k]=true;if(k==KeyEvent.VK_P)paused=!paused;if(k==KeyEvent.VK_R&&(won||lost))restart();if(k==KeyEvent.VK_SPACE&&!paused&&!won&&!lost)activatePulse();if(k>=KeyEvent.VK_1&&k<=KeyEvent.VK_5){buildMode=k-KeyEvent.VK_0;message="Choose a free tile for the selected structure.";messageTime=100;}if(k==KeyEvent.VK_Q)train(Kind.SCOUT);if(k==KeyEvent.VK_G)train(Kind.GUNNER);if(k==KeyEvent.VK_E)train(Kind.HEAVY);}
     @Override public void keyReleased(KeyEvent e){int k=e.getKeyCode();if(k<keys.length)keys[k]=false;}
     @Override public void keyTyped(KeyEvent e){}
     @Override public void mousePressed(MouseEvent e){requestFocusInWindow();int x=e.getX(),y=e.getY();if(x>=W||y<HUD)return;double wx=x,wy=y-HUD;if(SwingUtilities.isRightMouseButton(e)){issueMove(wx,wy);return;}if(buildMode>0){placeBuilding(x/TILE,(y-HUD)/TILE);return;}Unit hit=null;for(Unit u:units)if(u.team==Team.BLUE&&distance(u.x,u.y,wx,wy)<18){hit=u;break;}select(hit);if(hit==null)message="Select a squad or right-click to issue a move order.";messageTime=80;}
