@@ -92,6 +92,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
     String status="Explore the battlefield. Capture abandoned industry to grow your war machine.";
     int statusTicks=260,aiClock=0;
     int playerHQ=-1,aiHQ=-1,playerLab=-1,aiLab=-1;
+    boolean intro=true;
     Unit selected;
     final int[] keyState=new int[512];
 
@@ -141,7 +142,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         captor.x=neutralBase.laneX+.5;captor.y=neutralBase.laneY+.5;
         for(int i=0;i<Balance.BASE_CAPTURE_TICKS+1;i++)g.captureTick(neutralBase);
         require(neutralBase.owner==Faction.PLAYER,"abandoned base capture");
-        Building neutralFactory=g.buildings.stream().filter(b->b.kind==Kind.FACTORY&&b.owner==Faction.NEUTRAL).findFirst().orElseThrow();
+        Building neutralFactory=g.buildings.stream().filter(b->b.kind==Kind.FACTORY&&b.owner==Faction.NEUTRAL&&visibleTo(Faction.AI,b.x,b.y)).findFirst().orElseThrow();
         captor.x=neutralFactory.laneX+.5;captor.y=neutralFactory.laneY+.5;
         for(int i=0;i<Balance.CAPTURE_TICKS+1;i++)g.captureTick(neutralFactory);
         require(neutralFactory.owner==Faction.PLAYER,"factory capture");
@@ -216,10 +217,10 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         if(claimant==b.owner){b.captureProgress=0;b.captureBy=-1;return;}
         if(b.captureBy!=-1&&b.captureBy!=claimant.ordinal())b.captureProgress=0;
         b.captureBy=claimant.ordinal();b.captureProgress++;
-        int need=b.kind==Kind.HQ?Balance.HQ_CAPTURE_TICKS:b.kind==Kind.BASE?Balance.BASE_CAPTURE_TICKS:Balance.CAPTURE_TICKS;
+        int need=captureDuration(b);
         if(b.captureProgress>=need){Faction old=b.owner;b.owner=claimant;b.captureProgress=0;b.captureBy=-1;
             if(b.kind==Kind.LAB){SideState prev=side(old);prev.labDamaged=true;prev.researchTicks=0;side(claimant).labDamaged=false;}
-            if(b.base())setStatus(claimant+" captured a base. Network control transferred.");
+            if(b.base()){if(b.kind==Kind.HQ&&controlledBases(old)>0)setStatus(old+" main base lost. Command transferred to a reserve base.");else setStatus(claimant+" captured a base. Network control transferred.");}
             else setStatus(claimant+" captured "+b.kind+" from "+old+".");
         }
     }
@@ -238,7 +239,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
     }
     int queueBuildTime(Building b){return b.queue==1?Balance.TANK_BUILD_TICKS:Balance.SCAV_BUILD_TICKS;}
     int countArmy(Faction f){int n=0;for(Unit u:units)if(u.owner==f)n++;return n;}
-    Building productionBase(Faction f){return buildings.stream().filter(b->b.base()&&b.owner==f&&b.active()).min(Comparator.comparingInt(b->b.queue==0?0:1)).orElse(null);}
+    Building productionBase(Faction f){return buildings.stream().filter(b->b.base()&&b.owner==f&&b.active()).min(Comparator.comparingInt(b->b.queue==0?1:0)).orElse(null);}
     boolean queueUnit(Faction f,Kind kind){
         Building hq=productionBase(f);SideState s=side(f);
         if(hq==null||hq.queue!=0||countArmy(f)>=Balance.ARMY_CAP)return false;
@@ -303,7 +304,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         Unit target=nearestEnemy(u);
         if(target==null&&u.targetBuildingId>0){
             Building b=building(u.targetBuildingId);
-            if(b==null||!b.active()||b.owner==u.owner||b.kind==Kind.HQ){u.targetBuildingId=-1;}
+            if(b==null||!b.active()||b.owner==u.owner||b.base()){u.targetBuildingId=-1;}
             else{double bx=b.x+b.w/2.0,by=b.y+b.h/2.0,d=Math.hypot(bx-u.x,by-u.y);
                 if(d<=Balance.TANK_RANGE){if(u.cooldown==0){damageBuilding(b,u.weapon==Weapon.HEAVY_CANNON?Balance.ADV_DAMAGE:Balance.TANK_DAMAGE);u.cooldown=Balance.FIRE_COOLDOWN;}}
                 else orderMove(u,(int)bx,(int)by);
@@ -320,13 +321,13 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
     }
     void aiThink(){
         aiClock++;if(aiClock<Balance.AI_THINK_TICKS)return;aiClock=0;SideState s=side(Faction.AI);Building h=productionBase(Faction.AI);
-        if(h==null){Building neutral=buildings.stream().filter(b->b.base()&&b.owner==Faction.NEUTRAL).min(Comparator.comparingDouble(b->Math.hypot(b.x-45,b.y-8))).orElse(null);if(neutral!=null)assignCapture(Faction.AI,neutral);return;}
+        if(h==null){Building neutral=buildings.stream().filter(b->b.base()&&b.owner==Faction.NEUTRAL&&visibleTo(Faction.AI,b.x,b.y)).min(Comparator.comparingDouble(b->Math.hypot(b.x-45,b.y-8))).orElse(null);if(neutral!=null)assignCapture(Faction.AI,neutral);return;}
         if(s.labDamaged&&building(aiHQ).owner==Faction.AI){if(s.credits>=Balance.LAB_REPAIR_CREDITS&&s.materials>=Balance.LAB_REPAIR_MATERIALS)repairLab(Faction.AI);return;}
         if(labAccessible(Faction.AI)&&!s.scavengerUnlocked&&s.credits>=Balance.RESEARCH_CREDITS&&s.materials>=Balance.RESEARCH_MATERIALS)startResearch(Faction.AI,false);
         long owned=buildings.stream().filter(b->b.kind==Kind.FACTORY&&b.owner==Faction.AI&&b.active()).count();
         if(owned<1){Building n=buildings.stream().filter(b->b.kind==Kind.FACTORY&&b.owner==Faction.NEUTRAL).min(Comparator.comparingDouble(b->Math.hypot(b.x-h.x,b.y-h.y))).orElse(null);if(n!=null)assignCapture(Faction.AI,n);else if(countArmy(Faction.AI)<Balance.ARMY_CAP)queueUnit(Faction.AI,Kind.TANK);}
         else if(countArmy(Faction.AI)<Balance.ARMY_CAP&&h.queue==0){if(s.scavengerUnlocked&&units.stream().noneMatch(u->u.owner==Faction.AI&&u.kind==Kind.SCAVENGER))queueUnit(Faction.AI,Kind.SCAVENGER);else queueUnit(Faction.AI,Kind.TANK);}
-        for(Unit u:units)if(u.owner==Faction.AI&&u.kind==Kind.TANK){Unit enemy=nearestEnemy(u);if(enemy!=null)orderAIMove(u,(int)enemy.x,(int)enemy.y);else{Building n=buildings.stream().filter(b->b.owner!=Faction.AI&&b.base()).min(Comparator.comparingDouble(b->Math.hypot(b.x-u.x,b.y-u.y))).orElse(null);if(n!=null)assignCapture(Faction.AI,n);}}
+        for(Unit u:units)if(u.owner==Faction.AI&&u.kind==Kind.TANK){Unit enemy=nearestEnemy(u);if(enemy!=null)orderAIMove(u,(int)enemy.x,(int)enemy.y);else{Building n=buildings.stream().filter(b->b.owner!=Faction.AI&&b.base()&&visibleTo(Faction.AI,b.x,b.y)).min(Comparator.comparingDouble(b->Math.hypot(b.x-u.x,b.y-u.y))).orElse(null);if(n!=null)assignCapture(Faction.AI,n);}}
         Unit scav=units.stream().filter(u->u.owner==Faction.AI&&u.kind==Kind.SCAVENGER).findFirst().orElse(null);if(scav!=null){Ruin r=ruins.stream().filter(q->!q.cleared&&visibleTo(Faction.AI,q.x,q.y)).min(Comparator.comparingDouble(q->Math.hypot(q.x-scav.x,q.y-scav.y))).orElse(null);if(r!=null)orderAIMove(scav,r.x,r.y);}
     }
     void assignCapture(Faction f,Building b){Unit u=units.stream().filter(q->q.owner==f&&q.combat()).min(Comparator.comparingDouble(q->Math.hypot(q.x-b.laneX,q.y-b.laneY))).orElse(null);if(u!=null){u.tx=b.laneX;u.ty=b.laneY;u.moving=true;}}
@@ -340,6 +341,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         for(Building b:buildings)captureTick(b);
         projectileTick();aiThink();checkEnd();
     }
+    int captureDuration(Building b){return b.kind==Kind.HQ?Balance.HQ_CAPTURE_TICKS:b.kind==Kind.BASE?Balance.BASE_CAPTURE_TICKS:Balance.CAPTURE_TICKS;}
     int controlledBases(Faction f){int n=0;for(Building b:buildings)if(b.base()&&b.active()&&b.owner==f)n++;return n;}
     void checkEnd(){if(controlledBases(Faction.PLAYER)==0){lost=true;setStatus("All command bases lost. The alien signal has been transmitted.");}else if(controlledBases(Faction.AI)==0){won=true;setStatus("All alien bases neutralized. The signal will never be sent.");}}
 
@@ -347,11 +349,11 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
     int worldY(int sy){return cameraY+(sy-Balance.HUD)/Balance.TILE;}
     void selectAt(int x,int y){selected=null;for(Unit u:units)if(u.owner==Faction.PLAYER&&Math.abs(u.x-(x+.5))<.8&&Math.abs(u.y-(y+.5))<.8){selected=u;selected.selected=true;selectedId=u.id;return;}selectedId=-1;}
     void cameraPan(){int dx=(keyState[KeyEvent.VK_RIGHT]>0?1:0)-(keyState[KeyEvent.VK_LEFT]>0?1:0),dy=(keyState[KeyEvent.VK_DOWN]>0?1:0)-(keyState[KeyEvent.VK_UP]>0?1:0);cameraX=Math.max(0,Math.min(Balance.MAP_W-Balance.VIEW_W,cameraX+dx));cameraY=Math.max(0,Math.min(Balance.MAP_H-Balance.VIEW_H,cameraY+dy));}
-    @Override public void actionPerformed(ActionEvent e){if(!paused&&!won&&!lost)tickWorld();cameraPan();repaint();}
+    @Override public void actionPerformed(ActionEvent e){if(!intro&&!paused&&!won&&!lost)tickWorld();cameraPan();repaint();}
 
     @Override protected void paintComponent(Graphics gg){
         super.paintComponent(gg);Graphics2D g=(Graphics2D)gg.create();g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
-        g.setColor(DARK);g.fillRect(0,0,getWidth(),getHeight());drawMap(g);drawHud(g);if(paused||won||lost){g.setColor(new Color(0,0,0,190));g.fillRect(0,Balance.HUD,getWidth(),getHeight()-Balance.HUD);g.setFont(new Font("Dialog",Font.BOLD,32));g.setColor(won?new Color(130,235,170):lost?new Color(255,130,110):Color.WHITE);g.drawString(won?"ENEMY HQ CAPTURED":lost?"COMMAND HQ LOST":"PAUSED",190,330);g.setFont(new Font("Dialog",Font.PLAIN,15));g.setColor(Color.WHITE);g.drawString("Press R to restart",280,360);}g.dispose();
+        g.setColor(DARK);g.fillRect(0,0,getWidth(),getHeight());drawMap(g);drawHud(g);if(intro){g.setColor(new Color(0,0,0,225));g.fillRect(70,130,getWidth()-140,390);g.setColor(new Color(125,210,235));g.setFont(new Font("Dialog",Font.BOLD,25));g.drawString("RIFT // EMERGENCY NETWORK",110,180);g.setColor(Color.WHITE);g.setFont(new Font("Dialog",Font.PLAIN,16));g.drawString("The alien fleet has nearly erased humanity.",110,225);g.drawString("Rift's new AI breached the alien command network,",110,255);g.drawString("turned their machines against them and disabled their ships.",110,280);g.drawString("The invaders severed the network while retaking one base.",110,320);g.drawString("Reconnect abandoned facilities. Keep at least one base alive.",110,350);g.drawString("The aliens need every Earth base to transmit a signal home.",110,380);g.setColor(new Color(255,220,130));g.drawString("Press any key or click to begin — the briefing can be skipped.",110,455);}if(paused||won||lost){g.setColor(new Color(0,0,0,190));g.fillRect(0,Balance.HUD,getWidth(),getHeight()-Balance.HUD);g.setFont(new Font("Dialog",Font.BOLD,32));g.setColor(won?new Color(130,235,170):lost?new Color(255,130,110):Color.WHITE);g.drawString(won?"ALIEN NETWORK DESTROYED":lost?"LAST COMMAND BASE LOST":"PAUSED",150,330);g.setFont(new Font("Dialog",Font.PLAIN,15));g.setColor(Color.WHITE);g.drawString(won?"The alien network is broken. No signal was sent.":lost?"The last base fell. The aliens control Rift's AI and send their signal.":"Press R to restart",95,360);g.drawString("Press R to restart",280,395);}g.dispose();
     }
     void drawMap(Graphics2D g){
         for(int sy=0;sy<Balance.VIEW_H;sy++)for(int sx=0;sx<Balance.VIEW_W;sx++){int x=cameraX+sx,y=cameraY+sy,px=sx*Balance.TILE,py=Balance.HUD+sy*Balance.TILE;if(!exploredPlayer[y][x]){g.setColor(Color.BLACK);g.fillRect(px,py,Balance.TILE,Balance.TILE);continue;}
@@ -361,7 +363,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
             if(!visiblePlayer[y][x]){g.setColor(new Color(0,0,0,155));g.fillRect(px,py,Balance.TILE,Balance.TILE);}
         }
         for(Building b:buildings){if(!visiblePlayer[Math.max(0,Math.min(Balance.MAP_H-1,b.y))][Math.max(0,Math.min(Balance.MAP_W-1,b.x))]&&!exploredPlayer[b.y][b.x])continue;int x=(b.x-cameraX)*Balance.TILE,y=Balance.HUD+(b.y-cameraY)*Balance.TILE,w=b.w*Balance.TILE,h=b.h*Balance.TILE;g.setColor(b.owner==Faction.PLAYER?PLAYER:b.owner==Faction.AI?ENEMY:NEUTRAL);g.fillRoundRect(x,y,w,h,6,6);g.setColor(Color.WHITE);g.drawRoundRect(x,y,w,h,6,6);g.setColor(Color.BLACK);g.fillRect(x,y-5,w,3);g.setColor(new Color(100,220,140));g.fillRect(x,y-5,(int)(w*(double)b.hp/b.maxHp),3);
-            int lx=(b.laneX-cameraX)*Balance.TILE,ly=Balance.HUD+(b.laneY-cameraY)*Balance.TILE;g.setColor(new Color(250,220,120));g.drawRect(lx+3,ly+3,Balance.TILE-6,Balance.TILE-6);if(b.captureProgress>0){g.setColor(Color.WHITE);g.fillRect(lx,ly-4,(int)(Balance.TILE*(double)b.captureProgress/(b.main()?Balance.HQ_CAPTURE_TICKS:Balance.CAPTURE_TICKS)),3);}
+            int lx=(b.laneX-cameraX)*Balance.TILE,ly=Balance.HUD+(b.laneY-cameraY)*Balance.TILE;g.setColor(new Color(250,220,120));g.drawRect(lx+3,ly+3,Balance.TILE-6,Balance.TILE-6);if(b.captureProgress>0){g.setColor(Color.WHITE);g.fillRect(lx,ly-4,(int)(Balance.TILE*(double)b.captureProgress/captureDuration(b)),3);}
         }
         for(Unit u:units){if(u.owner==Faction.AI&&!visiblePlayer[(int)u.y][(int)u.x])continue;int x=(int)((u.x-cameraX)*Balance.TILE),y=Balance.HUD+(int)((u.y-cameraY)*Balance.TILE);if(x<0||y<Balance.HUD||x>Balance.VIEW_W*Balance.TILE||y>Balance.HUD+Balance.VIEW_H*Balance.TILE)continue;
             if(wastelandFrames.length>0){BufferedImage sprite=wastelandFrames[(u.kind==Kind.SCAVENGER?5:1)];g.drawImage(sprite,x-10,y-10,20,20,null);}else{g.setColor(u.owner==Faction.PLAYER?PLAYER:ENEMY);g.fillOval(x-8,y-8,16,16);}
@@ -384,10 +386,10 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         g.setColor(new Color(110,145,160));g.drawString("Large battlefield 56 x 40",sx,480);g.drawString("AI uses local vision only",sx,500);
     }
 
-    @Override public void keyPressed(KeyEvent e){int k=e.getKeyCode();if(k>=0&&k<keyState.length)keyState[k]=1;if(k==KeyEvent.VK_P)paused=!paused;if(k==KeyEvent.VK_R&&(won||lost))newGame();if(k==KeyEvent.VK_1)queueUnit(Faction.PLAYER,Kind.TANK);if(k==KeyEvent.VK_2)queueUnit(Faction.PLAYER,Kind.SCAVENGER);if(k==KeyEvent.VK_3)startResearch(Faction.PLAYER,false);if(k==KeyEvent.VK_4)startResearch(Faction.PLAYER,true);if(k==KeyEvent.VK_5)repairLab(Faction.PLAYER);if(k==KeyEvent.VK_6&&selected!=null)installAdvancedWeapon(selected);if(k==KeyEvent.VK_B)buildMode=!buildMode;}
+    @Override public void keyPressed(KeyEvent e){if(intro){intro=false;repaint();return;}int k=e.getKeyCode();if(k>=0&&k<keyState.length)keyState[k]=1;if(k==KeyEvent.VK_P)paused=!paused;if(k==KeyEvent.VK_R&&(won||lost))newGame();if(k==KeyEvent.VK_1)queueUnit(Faction.PLAYER,Kind.TANK);if(k==KeyEvent.VK_2)queueUnit(Faction.PLAYER,Kind.SCAVENGER);if(k==KeyEvent.VK_3)startResearch(Faction.PLAYER,false);if(k==KeyEvent.VK_4)startResearch(Faction.PLAYER,true);if(k==KeyEvent.VK_5)repairLab(Faction.PLAYER);if(k==KeyEvent.VK_6&&selected!=null)installAdvancedWeapon(selected);if(k==KeyEvent.VK_B)buildMode=!buildMode;}
     @Override public void keyReleased(KeyEvent e){int k=e.getKeyCode();if(k>=0&&k<keyState.length)keyState[k]=0;}
     @Override public void keyTyped(KeyEvent e){}
-    @Override public void mousePressed(MouseEvent e){requestFocusInWindow();if(e.getX()>=Balance.VIEW_W*Balance.TILE||e.getY()<Balance.HUD)return;int x=worldX(e.getX()),y=worldY(e.getY());if(x<0||y<0||x>=Balance.MAP_W||y>=Balance.MAP_H)return;if(e.getButton()==MouseEvent.BUTTON1){if(buildMode){if(buildFactory(Faction.PLAYER,x,y))setStatus("Factory foundation placed.");else setStatus("Cannot build here or insufficient resources.");buildMode=false;}else selectAt(x,y);}else if(e.getButton()==MouseEvent.BUTTON3){if(selected!=null){Building target=buildings.stream().filter(b->b.owner==Faction.AI&&b.kind!=Kind.HQ&&visibleTo(Faction.PLAYER,b.x,b.y)&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h).findFirst().orElse(null);if(target!=null&&selected.combat()){selected.targetBuildingId=target.id;orderMove(selected,target.x,target.y);}else orderMove(selected,x,y);}else{Building b=buildings.stream().filter(q->q.kind==Kind.FACTORY&&q.owner==Faction.NEUTRAL).min(Comparator.comparingDouble(q->Math.hypot(q.laneX-x,q.laneY-y))).orElse(null);if(b!=null)assignCapture(Faction.PLAYER,b);}}}
+    @Override public void mousePressed(MouseEvent e){requestFocusInWindow();if(intro){intro=false;repaint();return;}if(e.getX()>=Balance.VIEW_W*Balance.TILE||e.getY()<Balance.HUD)return;int x=worldX(e.getX()),y=worldY(e.getY());if(x<0||y<0||x>=Balance.MAP_W||y>=Balance.MAP_H)return;if(e.getButton()==MouseEvent.BUTTON1){if(buildMode){if(buildFactory(Faction.PLAYER,x,y))setStatus("Factory foundation placed.");else setStatus("Cannot build here or insufficient resources.");buildMode=false;}else selectAt(x,y);}else if(e.getButton()==MouseEvent.BUTTON3){if(selected!=null){Building target=buildings.stream().filter(b->b.owner==Faction.AI&&b.kind!=Kind.HQ&&visibleTo(Faction.PLAYER,b.x,b.y)&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h).findFirst().orElse(null);if(target!=null&&selected.combat()){selected.targetBuildingId=target.id;orderMove(selected,target.x,target.y);}else orderMove(selected,x,y);}else{Building b=buildings.stream().filter(q->q.kind==Kind.FACTORY&&q.owner==Faction.NEUTRAL).min(Comparator.comparingDouble(q->Math.hypot(q.laneX-x,q.laneY-y))).orElse(null);if(b!=null)assignCapture(Faction.PLAYER,b);}}}
     @Override public void mouseMoved(MouseEvent e){mouseX=e.getX();mouseY=e.getY();}
     @Override public void mouseDragged(MouseEvent e){mouseMoved(e);}
     @Override public void mouseClicked(MouseEvent e){}
