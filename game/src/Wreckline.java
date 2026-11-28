@@ -51,7 +51,7 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
             cooldown=w==Weapon.MACHINE_GUN?19:w==Weapon.CANNON?54:42;
             tx=x;ty=y;
         }
-        boolean alive(){return frameHp>0;}
+        boolean alive(){return frameHp>frameMax*.08;}
         double health(){return frameHp+weaponHp+armorHp;}
     }
     static final class Structure {
@@ -61,7 +61,7 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
     }
     static final class Wreck {
         double x,y;Chassis chassis;Weapon weapon;Armor armor;boolean hasFrame,hasWeapon,hasArmor;int salvageClock=0;
-        Wreck(Unit u){x=u.x;y=u.y;chassis=u.chassis;weapon=u.weapon;armor=u.armor;hasFrame=u.frameHp>u.frameMax*.18;hasWeapon=u.weaponHp>u.weaponMax*.22;hasArmor=u.armorHp>u.armorMax*.18;}
+        Wreck(Unit u){x=u.x;y=u.y;chassis=u.chassis;weapon=u.weapon;armor=u.armor;hasFrame=u.frameHp>0;hasWeapon=u.weaponHp>u.weaponMax*.22;hasArmor=u.armorHp>u.armorMax*.18;}
         boolean empty(){return !hasFrame&&!hasWeapon&&!hasArmor;}
     }
     static final class Deposit {double x,y;int metal;Deposit(double x,double y,int m){this.x=x;this.y=y;metal=m;}}
