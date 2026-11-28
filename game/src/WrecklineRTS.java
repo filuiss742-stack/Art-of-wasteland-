@@ -118,7 +118,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         for(int i=0;i<42;i++){int x=8+random.nextInt(40),y=7+random.nextInt(27);if(clearForRuin(x,y))ruins.add(new Ruin(nextId++,x,y));}
         addUnit(Faction.PLAYER,Kind.TANK,8,31);addUnit(Faction.PLAYER,Kind.TANK,9,34);addUnit(Faction.PLAYER,Kind.BUILDER,7,29);
         addUnit(Faction.AI,Kind.TANK,47,7);addUnit(Faction.AI,Kind.TANK,46,10);addUnit(Faction.AI,Kind.BUILDER,48,9);
-        reveal(Faction.PLAYER);reveal(Faction.AI);cameraX=0;cameraY=Balance.MAP_H-Balance.VIEW_H;centerOn(units.get(0));
+        reveal(Faction.PLAYER);reveal(Faction.AI);cameraX=0;cameraY=Balance.MAP_H-Balance.VIEW_H;selected=units.get(0);selected.selected=true;centerOn(units.get(0));
         setStatus("Command online. Secure the two abandoned factories and establish material flow.");
     }
     boolean clearForRuin(int x,int y){if(x<3||y<3||x>Balance.MAP_W-4||y>Balance.MAP_H-4)return false;for(Building b:buildings)if(x>=b.x-2&&x<=b.x+b.w+2&&y>=b.y-2&&y<=b.y+b.h+2)return false;for(Ruin r:ruins)if(Math.abs(r.x-x)+Math.abs(r.y-y)<3)return false;return true;}
@@ -148,6 +148,8 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         require(g.side(Faction.PLAYER).credits>credits,"factory production");
         g.side(Faction.PLAYER).scavengerUnlocked=true;g.side(Faction.PLAYER).credits=500;g.side(Faction.PLAYER).materials=200;g.startResearch(Faction.PLAYER,true);for(int i=0;i<Balance.RESEARCH_TICKS+2;i++)g.researchTick(Faction.PLAYER);
         require(g.side(Faction.PLAYER).advancedUnlocked,"research completion");
+        Building lab=g.building(g.playerLab);g.damageBuilding(lab,9999);require(g.side(Faction.PLAYER).labDamaged,"laboratory destruction pauses research");
+        g.side(Faction.PLAYER).credits=500;g.side(Faction.PLAYER).materials=100;g.repairLab(Faction.PLAYER);require(!g.side(Faction.PLAYER).labDamaged&&lab.hp==lab.maxHp,"laboratory repair");
         Unit upgraded=g.units.stream().filter(u->u.owner==Faction.PLAYER&&u.combat()).findFirst().orElseThrow();
         require(g.installAdvancedWeapon(upgraded),"advanced component installation");
         require(upgraded.weapon==Weapon.HEAVY_CANNON,"advanced weapon equipped");
@@ -172,7 +174,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
     }
     void factoryIncomeTick(Building b){if(b.owner==Faction.NEUTRAL||!b.active())return;SideState s=side(b.owner);s.credits+=Balance.FACTORY_CREDITS_PER_SEC;s.materials+=Balance.FACTORY_MATERIALS_PER_SEC;}
     void captureTick(Building b){
-        if(!b.active())return;Faction claimant=null;boolean contested=false;
+        if(!b.active()||b.kind==Kind.LAB)return;Faction claimant=null;boolean contested=false;
         for(Unit u:units)if(u.alive()&&u.combat()&&Math.abs(u.x-(b.laneX+.5))<1.0&&Math.abs(u.y-(b.laneY+.5))<1.0){if(claimant==null)claimant=u.owner;else if(claimant!=u.owner)contested=true;}
         if(claimant==null||contested){b.captureProgress=0;b.captureBy=-1;return;}
         if(claimant==b.owner){b.captureProgress=0;b.captureBy=-1;return;}
@@ -217,6 +219,10 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         if(u==null||u.owner!=Faction.PLAYER||!u.combat()||!side(u.owner).advancedUnlocked)return false;
         SideState s=side(u.owner);if(s.credits<35||s.materials<14)return false;
         s.credits-=35;s.materials-=14;u.weapon=Weapon.HEAVY_CANNON;setStatus("Heavy cannon module installed.");return true;
+    }
+    void damageBuilding(Building b,int amount){
+        if(b==null||!b.active())return;b.hp=Math.max(0,b.hp-amount);
+        if(b.hp==0&&b.kind==Kind.LAB){SideState s=side(b.owner);s.labDamaged=true;s.researchTicks=0;setStatus(b.owner+" laboratory destroyed. Research suspended.");}
     }
     void repairLab(Faction f){
         SideState s=side(f);if(!s.labDamaged||s.credits<Balance.LAB_REPAIR_CREDITS||s.materials<Balance.LAB_REPAIR_MATERIALS)return;
