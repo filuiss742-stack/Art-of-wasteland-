@@ -17,7 +17,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         static final int FACTORY_CREDITS_PER_SEC=5, FACTORY_MATERIALS_PER_SEC=2;
         static final int TANK_CREDITS=95, TANK_MATERIALS=12, TANK_BUILD_TICKS=210;
         static final int SCAV_CREDITS=75, SCAV_MATERIALS=8, SCAV_BUILD_TICKS=170;
-        static final int ARMY_CAP=14, CAPTURE_TICKS=150, HQ_CAPTURE_TICKS=540;
+        static final int ARMY_CAP=14, CAPTURE_TICKS=150, BASE_CAPTURE_TICKS=420, HQ_CAPTURE_TICKS=540;
         static final int RESEARCH_CREDITS=110, RESEARCH_MATERIALS=28, RESEARCH_TICKS=300;
         static final int ADV_RESEARCH_CREDITS=170, ADV_RESEARCH_MATERIALS=55;
         static final int RUIN_CREDITS=45, RUIN_MATERIALS=8, RUIN_CLEAR_TICKS=160;
@@ -30,7 +30,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         private Balance(){}
     }
     enum Faction { PLAYER, AI, NEUTRAL }
-    enum Kind { HQ, FACTORY, LAB, BUILDER, TANK, SCAVENGER }
+    enum Kind { HQ, BASE, FACTORY, LAB, BUILDER, TANK, SCAVENGER }
     enum Weapon { AUTOCANNON, HEAVY_CANNON }
     static final Color PLAYER=new Color(76,174,210), ENEMY=new Color(205,86,67), NEUTRAL=new Color(157,145,115);
     static final Color DARK=new Color(15,21,25), PANEL=new Color(27,37,43), TEXT=new Color(218,229,232);
@@ -45,6 +45,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
             this.id=id;this.kind=kind;this.owner=owner;this.x=x;this.y=y;this.w=w;this.h=h;this.hp=this.maxHp=hp;this.laneX=laneX;this.laneY=laneY;
         }
         boolean main(){return kind==Kind.HQ;}
+        boolean base(){return kind==Kind.HQ||kind==Kind.BASE;}
         boolean active(){return !destroyed&&hp>0;}
     }
     static final class Unit {
@@ -113,8 +114,10 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         Building pl=new Building(nextId++,Kind.LAB,Faction.PLAYER,6,31,2,2,500,7,33);
         Building el=new Building(nextId++,Kind.LAB,Faction.AI,48,4,2,2,500,49,6);
         buildings.add(p);buildings.add(e);buildings.add(pl);buildings.add(el);playerHQ=p.id;aiHQ=e.id;playerLab=pl.id;aiLab=el.id;
-        buildings.add(new Building(nextId++,Kind.FACTORY,Faction.NEUTRAL,17,12,3,3,440,18,15));
-        buildings.add(new Building(nextId++,Kind.FACTORY,Faction.NEUTRAL,36,25,3,3,440,37,28));
+        buildings.add(new Building(nextId++,Kind.BASE,Faction.NEUTRAL,16,11,4,4,1100,17,15));
+        buildings.add(new Building(nextId++,Kind.BASE,Faction.NEUTRAL,36,24,4,4,1100,37,28));
+        buildings.add(new Building(nextId++,Kind.FACTORY,Faction.NEUTRAL,10,17,3,3,440,11,20));
+        buildings.add(new Building(nextId++,Kind.FACTORY,Faction.NEUTRAL,43,17,3,3,440,44,20));
         for(int i=0;i<42;i++){int x=8+random.nextInt(40),y=7+random.nextInt(27);if(clearForRuin(x,y))ruins.add(new Ruin(nextId++,x,y));}
         addUnit(Faction.PLAYER,Kind.TANK,8,31);addUnit(Faction.PLAYER,Kind.TANK,9,34);addUnit(Faction.PLAYER,Kind.BUILDER,7,29);
         addUnit(Faction.AI,Kind.TANK,47,7);addUnit(Faction.AI,Kind.TANK,46,10);addUnit(Faction.AI,Kind.BUILDER,48,9);
@@ -132,44 +135,76 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
     static void require(boolean ok,String msg){if(!ok)throw new IllegalStateException("TEST FAILED: "+msg);}
     static void runTests(){
         WrecklineRTS g=new WrecklineRTS();g.timer.stop();
-        Building neutral=g.buildings.stream().filter(b->b.owner==Faction.NEUTRAL).findFirst().orElseThrow();
+        SideState ps=g.side(Faction.PLAYER);ps.credits=5000;ps.materials=1000;
+        Building neutralBase=g.buildings.stream().filter(b->b.kind==Kind.BASE&&b.owner==Faction.NEUTRAL).findFirst().orElseThrow();
         Unit captor=g.units.stream().filter(u->u.owner==Faction.PLAYER&&u.combat()).findFirst().orElseThrow();
-        captor.x=neutral.laneX+.5;captor.y=neutral.laneY+.5;for(int i=0;i<Balance.CAPTURE_TICKS+2;i++)g.captureTick(neutral);
-        require(neutral.owner==Faction.PLAYER,"ordinary building capture");
-        SideState ps=g.side(Faction.PLAYER);ps.credits=1000;ps.materials=200;
-        Building phq=g.building(g.playerHQ);require(g.queueUnit(Faction.PLAYER,Kind.TANK),"tank production queue");
-        int armyBefore=g.countArmy(Faction.PLAYER);for(int i=0;i<Balance.TANK_BUILD_TICKS+2;i++)g.productionTick(phq);
+        captor.x=neutralBase.laneX+.5;captor.y=neutralBase.laneY+.5;
+        for(int i=0;i<Balance.BASE_CAPTURE_TICKS+1;i++)g.captureTick(neutralBase);
+        require(neutralBase.owner==Faction.PLAYER,"abandoned base capture");
+        Building neutralFactory=g.buildings.stream().filter(b->b.kind==Kind.FACTORY&&b.owner==Faction.NEUTRAL).findFirst().orElseThrow();
+        captor.x=neutralFactory.laneX+.5;captor.y=neutralFactory.laneY+.5;
+        for(int i=0;i<Balance.CAPTURE_TICKS+1;i++)g.captureTick(neutralFactory);
+        require(neutralFactory.owner==Faction.PLAYER,"factory capture");
+        require(g.queueUnit(Faction.PLAYER,Kind.TANK),"tank production queue");
+        int armyBefore=g.countArmy(Faction.PLAYER);for(int i=0;i<Balance.TANK_BUILD_TICKS+2;i++)g.productionTick(g.productionBase(Faction.PLAYER));
         require(g.countArmy(Faction.PLAYER)==armyBefore+1,"production completion");
-        Building contested=g.buildings.stream().filter(b->b.owner==Faction.NEUTRAL).findFirst().orElseThrow();
+        Building contested=g.buildings.stream().filter(b->b.kind==Kind.FACTORY&&b.owner==Faction.NEUTRAL).findFirst().orElseThrow();
         captor.x=contested.laneX+.5;captor.y=contested.laneY+.5;for(int i=0;i<40;i++)g.captureTick(contested);
-        captor.x+=5;g.captureTick(contested);require(contested.owner==Faction.NEUTRAL&&contested.captureProgress==0,"capture interrupted by leaving lane");
-        Building fac=g.buildings.stream().filter(b->b.kind==Kind.FACTORY&&b.owner==Faction.PLAYER).findFirst().orElseThrow();
-        int credits=g.side(Faction.PLAYER).credits;for(int i=0;i<Balance.FACTORY_CREDITS_PER_SEC*2;i++)g.factoryIncomeTick(fac);
-        require(g.side(Faction.PLAYER).credits>credits,"factory production");
-        g.side(Faction.PLAYER).scavengerUnlocked=true;g.side(Faction.PLAYER).credits=500;g.side(Faction.PLAYER).materials=200;g.startResearch(Faction.PLAYER,true);for(int i=0;i<Balance.RESEARCH_TICKS+2;i++)g.researchTick(Faction.PLAYER);
-        require(g.side(Faction.PLAYER).advancedUnlocked,"research completion");
-        Building lab=g.building(g.playerLab);g.damageBuilding(lab,9999);require(g.side(Faction.PLAYER).labDamaged,"laboratory destruction pauses research");
-        g.side(Faction.PLAYER).credits=500;g.side(Faction.PLAYER).materials=100;g.repairLab(Faction.PLAYER);require(!g.side(Faction.PLAYER).labDamaged&&lab.hp==lab.maxHp,"laboratory repair");
+        captor.x+=5;g.captureTick(contested);require(contested.owner==Faction.NEUTRAL&&contested.captureProgress==0,"capture interruption");
+        int credits=ps.credits;for(int i=0;i<8;i++)g.factoryIncomeTick(neutralFactory);require(ps.credits>credits,"factory income");
+        require(g.labAccessible(Faction.PLAYER),"player lab initially accessible");
+        ps.credits=5000;ps.materials=1000;g.startResearch(Faction.PLAYER,false);int progress=ps.researchTicks;
+        Building playerMain=g.building(g.playerHQ);playerMain.owner=Faction.AI;g.researchTick(Faction.PLAYER);
+        require(ps.researchTicks==progress,"research pauses while main base lost");
+        require(!g.labAccessible(Faction.PLAYER),"lab unavailable while main base enemy controlled");
+        g.startResearch(Faction.PLAYER,true);require(ps.researchTicks==progress,"cannot start research without main base");
+        g.checkEnd();require(!g.lost,"main base loss with backup does not end match");
+        playerMain.owner=Faction.PLAYER;require(g.labAccessible(Faction.PLAYER),"lab access restored with main base");
+        g.researchTick(Faction.PLAYER);require(ps.researchTicks==progress-1,"research resumes after main base return");
+        g.damageBuilding(g.building(g.playerLab),99999);require(!g.labAccessible(Faction.PLAYER),"destroyed lab inaccessible");
+        int pausedProgress=ps.researchTicks;g.researchTick(Faction.PLAYER);require(ps.researchTicks==pausedProgress,"destroyed lab pauses research");
+        ps.credits=5000;ps.materials=1000;g.repairLab(Faction.PLAYER);require(g.labAccessible(Faction.PLAYER),"repaired lab accessible");
+        g.startResearch(Faction.PLAYER,true);for(int i=0;i<Balance.RESEARCH_TICKS+2;i++)g.researchTick(Faction.PLAYER);
+        require(ps.advancedUnlocked,"advanced research completes");
         Unit upgraded=g.units.stream().filter(u->u.owner==Faction.PLAYER&&u.combat()).findFirst().orElseThrow();
-        require(g.installAdvancedWeapon(upgraded),"advanced component installation");
-        require(upgraded.weapon==Weapon.HEAVY_CANNON,"advanced weapon equipped");
-        Ruin ruin=g.ruins.get(0);Unit scav=g.addUnit(Faction.PLAYER,Kind.SCAVENGER,ruin.x,ruin.y);int cash=g.side(Faction.PLAYER).credits;for(int i=0;i<Balance.RUIN_CLEAR_TICKS+2;i++)g.clearRuinTick(scav,ruin);
-        require(ruin.cleared&&g.side(Faction.PLAYER).credits>cash,"ruin clearing and reward");
-        WrecklineRTS victory=new WrecklineRTS();victory.timer.stop();Building enemy=victory.building(victory.aiHQ);Unit hero=victory.units.stream().filter(u->u.owner==Faction.PLAYER&&u.combat()).findFirst().orElseThrow();hero.x=enemy.laneX+.5;hero.y=enemy.laneY+.5;for(int i=0;i<Balance.HQ_CAPTURE_TICKS+2;i++)victory.captureTick(enemy);victory.checkEnd();require(victory.won,"HQ capture victory");
-        WrecklineRTS defeat=new WrecklineRTS();defeat.timer.stop();Building hq=defeat.building(defeat.playerHQ);Unit foe=defeat.units.stream().filter(u->u.owner==Faction.AI&&u.combat()).findFirst().orElseThrow();foe.x=hq.laneX+.5;foe.y=hq.laneY+.5;for(int i=0;i<Balance.HQ_CAPTURE_TICKS+2;i++)defeat.captureTick(hq);defeat.checkEnd();require(defeat.lost,"HQ capture defeat");
-        victory.newGame();require(!victory.won&&!victory.lost&&victory.units.size()==6&&victory.buildings.size()==6,"restart");
+        require(g.installAdvancedWeapon(upgraded)&&upgraded.weapon==Weapon.HEAVY_CANNON,"component installation");
+        ps.scavengerUnlocked=true;Ruin ruin=g.ruins.get(0);Unit scav=g.addUnit(Faction.PLAYER,Kind.SCAVENGER,ruin.x,ruin.y);credits=ps.credits;
+        for(int i=0;i<Balance.RUIN_CLEAR_TICKS+2;i++)g.clearRuinTick(scav,ruin);
+        require(ruin.cleared&&ps.credits>credits,"scavenger clears ruins and recovers resources");
+        for(Faction f:List.of(Faction.PLAYER,Faction.AI)){
+            Faction enemy=f==Faction.PLAYER?Faction.AI:Faction.PLAYER;
+            WrecklineRTS scenario=new WrecklineRTS();scenario.timer.stop();SideState side=scenario.side(f);
+            Building main=scenario.building(f==Faction.PLAYER?scenario.playerHQ:scenario.aiHQ);
+            Building reserve=scenario.buildings.stream().filter(b->b.kind==Kind.BASE&&b.owner==Faction.NEUTRAL).findFirst().orElseThrow();reserve.owner=f;
+            main.owner=enemy;scenario.checkEnd();require(!scenario.won&&!scenario.lost,"main base loss with reserve survives for "+f);
+            require(!scenario.labAccessible(f),"lab locked after main base loss for "+f);
+            main.owner=f;require(scenario.labAccessible(f),"lab returns after main base recovery for "+f);
+            scenario.damageBuilding(scenario.building(f==Faction.PLAYER?scenario.playerLab:scenario.aiLab),9999);
+            require(!scenario.labAccessible(f),"destroyed lab remains unavailable for "+f);
+            side.credits=5000;side.materials=1000;scenario.repairLab(f);require(scenario.labAccessible(f),"repair restores lab for "+f);
+            reserve.owner=enemy;main.owner=f;scenario.checkEnd();require(!scenario.won&&!scenario.lost,"one base remains so match continues for "+f);
+            main.owner=enemy;scenario.checkEnd();require(f==Faction.PLAYER?scenario.lost:scenario.won,"last base loss ends match for "+f);
+            scenario.timer.stop();
+        }
+        WrecklineRTS victory=new WrecklineRTS();victory.timer.stop();
+        for(Building b:victory.buildings)if(b.base()&&b.owner==Faction.AI)b.owner=Faction.PLAYER;
+        victory.checkEnd();require(victory.won,"victory when all alien bases are controlled");
+        WrecklineRTS defeat=new WrecklineRTS();defeat.timer.stop();
+        for(Building b:defeat.buildings)if(b.base()&&b.owner==Faction.PLAYER)b.owner=Faction.AI;
+        defeat.checkEnd();require(defeat.lost,"defeat when all player bases are controlled by enemy");
+        victory.newGame();require(!victory.won&&!victory.lost&&victory.units.size()==6&&victory.controlledBases(Faction.PLAYER)==1,"restart");
         g.timer.stop();victory.timer.stop();defeat.timer.stop();System.out.println("WRECKLINE_RTS_ALL_TESTS_PASSED");
     }
 
     void startResearch(Faction f,boolean advanced){
         SideState s=side(f);Building lab=building(f==Faction.PLAYER?playerLab:aiLab);
-        if(lab==null||!lab.active()||s.researchTicks>0||s.labDamaged)return;
+        if(!labAccessible(f)||lab==null||s.researchTicks>0)return;
         int c=advanced?Balance.ADV_RESEARCH_CREDITS:Balance.RESEARCH_CREDITS,m=advanced?Balance.ADV_RESEARCH_MATERIALS:Balance.RESEARCH_MATERIALS;
         if(s.credits<c||s.materials<m)return;s.credits-=c;s.materials-=m;s.researchTicks=Balance.RESEARCH_TICKS;s.researchingAdvanced=advanced;
     }
     void researchTick(Faction f){
         SideState s=side(f);Building lab=building(f==Faction.PLAYER?playerLab:aiLab);
-        if(lab==null||!lab.active()||s.labDamaged)return;
+        if(!labAccessible(f)||lab==null)return;
         if(s.researchTicks>0&&--s.researchTicks==0){if(s.researchingAdvanced)s.advancedUnlocked=true;else s.scavengerUnlocked=true;setStatus(f+" research completed.");}
     }
     void factoryIncomeTick(Building b){if(b.owner==Faction.NEUTRAL||!b.active())return;SideState s=side(b.owner);s.credits+=Balance.FACTORY_CREDITS_PER_SEC;s.materials+=Balance.FACTORY_MATERIALS_PER_SEC;}
@@ -180,11 +215,11 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         if(claimant==b.owner){b.captureProgress=0;b.captureBy=-1;return;}
         if(b.captureBy!=-1&&b.captureBy!=claimant.ordinal())b.captureProgress=0;
         b.captureBy=claimant.ordinal();b.captureProgress++;
-        int need=b.main()?Balance.HQ_CAPTURE_TICKS:Balance.CAPTURE_TICKS;
+        int need=b.kind==Kind.HQ?Balance.HQ_CAPTURE_TICKS:b.kind==Kind.BASE?Balance.BASE_CAPTURE_TICKS:Balance.CAPTURE_TICKS;
         if(b.captureProgress>=need){Faction old=b.owner;b.owner=claimant;b.captureProgress=0;b.captureBy=-1;
             if(b.kind==Kind.LAB){SideState prev=side(old);prev.labDamaged=true;prev.researchTicks=0;side(claimant).labDamaged=false;}
-            if(b.id==playerHQ)lost=true;if(b.id==aiHQ)won=true;
-            setStatus(claimant+" captured "+b.kind+" from "+old+".");
+            if(b.base())setStatus(claimant+" captured a base. Network control transferred.");
+            else setStatus(claimant+" captured "+b.kind+" from "+old+".");
         }
     }
     void clearRuinTick(Unit u,Ruin r){
@@ -193,7 +228,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         r.clearProgress++;if(r.clearProgress>=Balance.RUIN_CLEAR_TICKS){r.cleared=true;SideState s=side(u.owner);s.credits+=Balance.RUIN_CREDITS;s.materials+=Balance.RUIN_MATERIALS;setStatus("Ruin cleared. Cover removed; resources recovered.");}
     }
     void productionTick(Building b){
-        if(!b.active()||b.kind!=Kind.HQ||b.queue==0)return;
+        if(!b.active()||!b.base()||b.queue==0)return;
         b.queueTicks++;if(b.queueTicks<queueBuildTime(b))return;
         SideState s=side(b.owner);Kind k=b.queue==1?Kind.TANK:Kind.SCAVENGER;
         int x=b.owner==Faction.PLAYER?b.x+b.w+1:b.x-2,y=b.y+b.h/2;
@@ -202,9 +237,10 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
     }
     int queueBuildTime(Building b){return b.queue==1?Balance.TANK_BUILD_TICKS:Balance.SCAV_BUILD_TICKS;}
     int countArmy(Faction f){int n=0;for(Unit u:units)if(u.owner==f)n++;return n;}
+    Building productionBase(Faction f){return buildings.stream().filter(b->b.base()&&b.owner==f&&b.active()).min(Comparator.comparingInt(b->b.queue==0?0:1)).orElse(null);}
     boolean queueUnit(Faction f,Kind kind){
-        Building hq=building(f==Faction.PLAYER?playerHQ:aiHQ);SideState s=side(f);
-        if(hq==null||!hq.active()||hq.queue!=0||countArmy(f)>=Balance.ARMY_CAP)return false;
+        Building hq=productionBase(f);SideState s=side(f);
+        if(hq==null||hq.queue!=0||countArmy(f)>=Balance.ARMY_CAP)return false;
         if(kind==Kind.SCAVENGER&&!s.scavengerUnlocked)return false;
         int c=kind==Kind.SCAVENGER?Balance.SCAV_CREDITS:Balance.TANK_CREDITS,m=kind==Kind.SCAVENGER?Balance.SCAV_MATERIALS:Balance.TANK_MATERIALS;
         if(s.credits<c||s.materials<m)return false;s.credits-=c;s.materials-=m;hq.queue=kind==Kind.TANK?1:2;hq.queueTicks=0;return true;
@@ -225,7 +261,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         if(b.hp==0&&b.kind==Kind.LAB){SideState s=side(b.owner);s.labDamaged=true;s.researchTicks=0;setStatus(b.owner+" laboratory destroyed. Research suspended.");}
     }
     void repairLab(Faction f){
-        SideState s=side(f);if(!s.labDamaged||s.credits<Balance.LAB_REPAIR_CREDITS||s.materials<Balance.LAB_REPAIR_MATERIALS)return;
+        SideState s=side(f);Building hq=building(f==Faction.PLAYER?playerHQ:aiHQ);if(hq==null||hq.owner!=f||!hq.active()||!s.labDamaged||s.credits<Balance.LAB_REPAIR_CREDITS||s.materials<Balance.LAB_REPAIR_MATERIALS)return;
         s.credits-=Balance.LAB_REPAIR_CREDITS;s.materials-=Balance.LAB_REPAIR_MATERIALS;s.labDamaged=false;
         Building lab=building(f==Faction.PLAYER?playerLab:aiLab);if(lab!=null){lab.hp=lab.maxHp;lab.owner=f;}setStatus("Laboratory restored. Research can resume.");
     }
@@ -274,7 +310,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
             }
         }
         if(target!=null){double d=Math.hypot(target.x-u.x,target.y-u.y);if(d<=Balance.TANK_RANGE){if(u.cooldown==0){projectiles.add(new Projectile(u.x,u.y,target.x,target.y,u.weapon==Weapon.HEAVY_CANNON?Balance.ADV_DAMAGE:Balance.TANK_DAMAGE,u.owner,target.id));u.cooldown=Balance.FIRE_COOLDOWN;}}else if(u.owner==Faction.AI)orderAIMove(u,(int)target.x,(int)target.y);return;}
-        if(u.owner==Faction.AI){Building h=building(playerHQ);if(h!=null&&visibleTo(Faction.AI,h.x,h.y))orderAIMove(u,h.laneX,h.laneY);}
+        if(u.owner==Faction.AI){Building h=buildings.stream().filter(b->b.base()&&b.owner==Faction.PLAYER&&visibleTo(Faction.AI,b.x,b.y)).min(Comparator.comparingDouble(b->Math.hypot(b.x-u.x,b.y-u.y))).orElse(null);if(h!=null)orderAIMove(u,h.laneX,h.laneY);}
     }
     void orderAIMove(Unit u,int x,int y){if(!u.moving||Math.abs(u.tx-x)+Math.abs(u.ty-y)>2){u.tx=x;u.ty=y;u.moving=true;}}
     void projectileTick(){
@@ -282,14 +318,14 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         units.removeIf(u->!u.alive());
     }
     void aiThink(){
-        aiClock++;if(aiClock<Balance.AI_THINK_TICKS)return;aiClock=0;SideState s=side(Faction.AI);Building h=building(aiHQ);
-        if(h==null)return;
-        if(s.labDamaged){if(s.credits>=Balance.LAB_REPAIR_CREDITS&&s.materials>=Balance.LAB_REPAIR_MATERIALS)repairLab(Faction.AI);return;}
-        if(!s.scavengerUnlocked&&s.credits>=Balance.RESEARCH_CREDITS&&s.materials>=Balance.RESEARCH_MATERIALS)startResearch(Faction.AI,false);
+        aiClock++;if(aiClock<Balance.AI_THINK_TICKS)return;aiClock=0;SideState s=side(Faction.AI);Building h=productionBase(Faction.AI);
+        if(h==null){Building neutral=buildings.stream().filter(b->b.base()&&b.owner==Faction.NEUTRAL).min(Comparator.comparingDouble(b->Math.hypot(b.x-45,b.y-8))).orElse(null);if(neutral!=null)assignCapture(Faction.AI,neutral);return;}
+        if(s.labDamaged&&building(aiHQ).owner==Faction.AI){if(s.credits>=Balance.LAB_REPAIR_CREDITS&&s.materials>=Balance.LAB_REPAIR_MATERIALS)repairLab(Faction.AI);return;}
+        if(labAccessible(Faction.AI)&&!s.scavengerUnlocked&&s.credits>=Balance.RESEARCH_CREDITS&&s.materials>=Balance.RESEARCH_MATERIALS)startResearch(Faction.AI,false);
         long owned=buildings.stream().filter(b->b.kind==Kind.FACTORY&&b.owner==Faction.AI&&b.active()).count();
         if(owned<1){Building n=buildings.stream().filter(b->b.kind==Kind.FACTORY&&b.owner==Faction.NEUTRAL).min(Comparator.comparingDouble(b->Math.hypot(b.x-h.x,b.y-h.y))).orElse(null);if(n!=null)assignCapture(Faction.AI,n);else if(countArmy(Faction.AI)<Balance.ARMY_CAP)queueUnit(Faction.AI,Kind.TANK);}
         else if(countArmy(Faction.AI)<Balance.ARMY_CAP&&h.queue==0){if(s.scavengerUnlocked&&units.stream().noneMatch(u->u.owner==Faction.AI&&u.kind==Kind.SCAVENGER))queueUnit(Faction.AI,Kind.SCAVENGER);else queueUnit(Faction.AI,Kind.TANK);}
-        for(Unit u:units)if(u.owner==Faction.AI&&u.kind==Kind.TANK){Unit enemy=nearestEnemy(u);if(enemy!=null)orderAIMove(u,(int)enemy.x,(int)enemy.y);else{Building n=buildings.stream().filter(b->b.owner!=Faction.AI&&b.kind==Kind.FACTORY).min(Comparator.comparingDouble(b->Math.hypot(b.x-u.x,b.y-u.y))).orElse(null);if(n!=null)assignCapture(Faction.AI,n);}}
+        for(Unit u:units)if(u.owner==Faction.AI&&u.kind==Kind.TANK){Unit enemy=nearestEnemy(u);if(enemy!=null)orderAIMove(u,(int)enemy.x,(int)enemy.y);else{Building n=buildings.stream().filter(b->b.owner!=Faction.AI&&b.base()).min(Comparator.comparingDouble(b->Math.hypot(b.x-u.x,b.y-u.y))).orElse(null);if(n!=null)assignCapture(Faction.AI,n);}}
         Unit scav=units.stream().filter(u->u.owner==Faction.AI&&u.kind==Kind.SCAVENGER).findFirst().orElse(null);if(scav!=null){Ruin r=ruins.stream().filter(q->!q.cleared&&visibleTo(Faction.AI,q.x,q.y)).min(Comparator.comparingDouble(q->Math.hypot(q.x-scav.x,q.y-scav.y))).orElse(null);if(r!=null)orderAIMove(scav,r.x,r.y);}
     }
     void assignCapture(Faction f,Building b){Unit u=units.stream().filter(q->q.owner==f&&q.combat()).min(Comparator.comparingDouble(q->Math.hypot(q.x-b.laneX,q.y-b.laneY))).orElse(null);if(u!=null){u.tx=b.laneX;u.ty=b.laneY;u.moving=true;}}
@@ -303,7 +339,8 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         for(Building b:buildings)captureTick(b);
         projectileTick();aiThink();checkEnd();
     }
-    void checkEnd(){if(building(playerHQ)==null||building(playerHQ).owner==Faction.AI)lost=true;if(building(aiHQ)==null||building(aiHQ).owner==Faction.PLAYER)won=true;}
+    int controlledBases(Faction f){int n=0;for(Building b:buildings)if(b.base()&&b.active()&&b.owner==f)n++;return n;}
+    void checkEnd(){if(controlledBases(Faction.PLAYER)==0){lost=true;setStatus("All command bases lost. The alien signal has been transmitted.");}else if(controlledBases(Faction.AI)==0){won=true;setStatus("All alien bases neutralized. The signal will never be sent.");}}
 
     int worldX(int sx){return cameraX+sx/Balance.TILE;}
     int worldY(int sy){return cameraY+(sy-Balance.HUD)/Balance.TILE;}
@@ -338,8 +375,8 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         g.setFont(new Font("Dialog",Font.PLAIN,11));g.setColor(new Color(165,185,192));g.drawString("LMB select • RMB move / capture lane • arrows pan • 1 tank • 2 scavenger • 3 research • 4 advanced research • 5 repair lab • 6 upgrade tank • B build factory • P pause • R restart",12,45);
         g.setColor(new Color(230,205,145));g.drawString(statusTicks>0?status:"Capture industry. HQ capture lanes decide the match.",12,62);
         int sx=Balance.VIEW_W*Balance.TILE+14;g.setColor(PANEL);g.fillRect(Balance.VIEW_W*Balance.TILE,0,Balance.SIDE,getHeight());g.setColor(TEXT);g.setFont(new Font("Dialog",Font.BOLD,16));g.drawString("COMMAND",sx,24);
-        g.setFont(new Font("Dialog",Font.PLAIN,12));g.drawString("Laboratory: "+(p.labDamaged?"DAMAGED":"ONLINE"),sx,50);g.drawString("Scavenger tech: "+(p.scavengerUnlocked?"READY":"LOCKED"),sx,70);g.drawString("Advanced weapon: "+(p.advancedUnlocked?"READY":"LOCKED"),sx,90);
-        g.drawString("Production:",sx,128);Building h=building(playerHQ);g.drawString(h==null?"HQ LOST":h.queue==0?"Queue empty":(h.queue==1?"Tank":"Scavenger")+" "+h.queueTicks+"/"+(h.queue==1?Balance.TANK_BUILD_TICKS:Balance.SCAV_BUILD_TICKS),sx,148);
+        g.setFont(new Font("Dialog",Font.PLAIN,12));g.drawString("Laboratory: "+(!labAccessible(Faction.PLAYER)?"OFFLINE":p.labDamaged?"DAMAGED":"ONLINE"),sx,50);g.drawString("Scavenger tech: "+(p.scavengerUnlocked?"READY":"LOCKED"),sx,70);g.drawString("Advanced weapon: "+(p.advancedUnlocked?"READY":"LOCKED"),sx,90);
+        g.drawString("Production:",sx,128);Building h=productionBase(Faction.PLAYER);g.drawString(h==null?"NO BASE":h.queue==0?"Queue empty":(h.queue==1?"Tank":"Scavenger")+" "+h.queueTicks+"/"+(h.queue==1?Balance.TANK_BUILD_TICKS:Balance.SCAV_BUILD_TICKS),sx,148);
         g.drawString("Selected: "+(selected==null?"none":selected.kind+" #"+selected.id),sx,185);if(selected!=null)g.drawString("HP "+selected.hp+"/"+selected.maxHp,sx,205);
         g.setColor(new Color(180,200,208));g.drawString("Keys:",sx,245);g.drawString("1  Queue tank",sx,265);g.drawString("2  Queue scavenger",sx,285);g.drawString("3  Research scavenger",sx,305);g.drawString("4  Research cannon",sx,325);g.drawString("5  Repair lab",sx,345);g.drawString("6  Upgrade selected tank",sx,365);g.drawString("B  Build factory (expensive)",sx,385);
         g.drawString("Factories: "+buildings.stream().filter(b->b.kind==Kind.FACTORY&&b.owner==Faction.PLAYER).count(),sx,410);g.drawString("Ruins: cover until cleared",sx,430);
