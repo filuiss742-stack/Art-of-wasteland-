@@ -27,6 +27,20 @@ jobs:
           python tools/extract_wasteland_assets.py reference/wasteland-original.jar reference/decompiled/c.java build/original-textures
           python tools/texture_enhancer.py build/original-textures build/enhanced-textures --scale 2 --method auto
           python tools/package_android_textures.py build/enhanced-textures app/src/main/assets/wasteland
+      - name: Install enhanced original launcher icon
+        env:
+          ICON_URL: "https://dnznrvs05pmza.cloudfront.net/gemini/gemini-3-pro-image/images/8e6a9c92-1bfd-4632-a19f-9385b4ef8d0e/a2281d1c-574b-4dc5-bef7-2ad5c4cf0073/_input_is_the_ORIGINAL_Wasteland_Phase_One_game_launcher_ico.png?_jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJrZXlIYXNoIjoiMTZkZDlkY2ZiODIyOWJjOCIsImJ1Y2tldCI6InJ1bndheS10YXNrLWFydGlmYWN0cyIsInN0YWdlIjoicHJvZCIsImV4cCI6MTc5NjAwMzQwN30.qbOsRzgepY3OFv2m37K4uTA6gzgFUe7EsgPE9JCEmpc"
+        run: |
+          mkdir -p app/src/main/res/drawable-nodpi
+          curl --fail --location "$ICON_URL" --output /tmp/wasteland-icon.png
+          python - <<'PY'
+          from PIL import Image
+          source = Image.open('/tmp/wasteland-icon.png').convert('RGB')
+          if source.width != source.height:
+              raise SystemExit(f'Launcher icon must be square, got {source.size}')
+          source.resize((512, 512), Image.Resampling.LANCZOS).save('app/src/main/res/drawable-nodpi/ic_launcher.png', optimize=True)
+          print(f'Installed enhanced Wasteland icon: {source.size} -> 512x512')
+          PY
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
