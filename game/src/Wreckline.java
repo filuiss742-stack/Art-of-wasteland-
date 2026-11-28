@@ -18,6 +18,12 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
     static final Color BG=new Color(13,18,22),PANEL=new Color(25,34,40),GRID=new Color(43,56,61);
     final javax.swing.Timer timer=new javax.swing.Timer(33,this);
     final Random random=new Random(8128);
+    final BufferedImage hqTexture=loadAsset("/assets/original/wasteland/graphics_file.dat.embedded-1.png");
+    final BufferedImage towerTexture=loadAsset("/assets/original/wasteland/graphics_file.dat.embedded-2.png");
+    final BufferedImage vehicleStrip=loadAsset("/assets/original/wasteland/graphics_file.dat.embedded-3.png");
+    final BufferedImage damagedVehicleStrip=loadAsset("/assets/original/wasteland/graphics_file.dat.embedded-5.png");
+    final BufferedImage[] vehicleFrames=splitFrames(vehicleStrip,8);
+    final BufferedImage[] enemyFrames=splitFrames(damagedVehicleStrip,8);
     final int[][] terrain=new int[R][C];
     final ArrayList<Unit> units=new ArrayList<>();
     final ArrayList<Structure> structures=new ArrayList<>();
@@ -67,6 +73,17 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
     }
     static final class Deposit {double x,y;int metal;Deposit(double x,double y,int m){this.x=x;this.y=y;metal=m;}}
     static final class Shot {double x,y,tx,ty,speed,damage;Side side;Shot(double x,double y,double tx,double ty,double sp,double d,Side s){this.x=x;this.y=y;this.tx=tx;this.ty=ty;speed=sp;damage=d;side=s;}}
+
+    static BufferedImage loadAsset(String path){
+        try(java.io.InputStream in=Wreckline.class.getResourceAsStream(path)){return in==null?null:ImageIO.read(in);}
+        catch(Exception ignored){return null;}
+    }
+    static BufferedImage[] splitFrames(BufferedImage sheet,int count){
+        if(sheet==null)return new BufferedImage[0];
+        BufferedImage[] frames=new BufferedImage[count];int cell=sheet.getWidth()/count;
+        for(int i=0;i<count;i++)frames[i]=sheet.getSubimage(i*cell,0,i==count-1?sheet.getWidth()-i*cell:cell,sheet.getHeight());
+        return frames;
+    }
 
     public Wreckline(){
         setPreferredSize(new Dimension(MAP_W+SIDE,MAP_H+TOP));setFocusable(true);
@@ -220,15 +237,36 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
         if(paused||won||lost){g.setColor(new Color(0,0,0,190));g.fillRect(0,0,MAP_W+SIDE,MAP_H+TOP);g.setFont(new Font("Dialog",Font.BOLD,34));g.setColor(won?new Color(130,235,170):lost?new Color(255,130,110):Color.WHITE);g.drawString(won?"FOUNDRY DISABLED":lost?"COMMAND LOST":"PAUSED",240,340);g.setFont(new Font("Dialog",Font.PLAIN,15));g.setColor(Color.WHITE);g.drawString("Press R to restart",310,375);}
         g.dispose();
     }
-    void drawStructure(Graphics2D g,Structure b,Color c){int x=b.x*T,y=b.y*T+TOP,w=b.w*T,h=b.h*T;g.setColor(c);g.fillRoundRect(x,y,w,h,10,10);g.setColor(c.brighter());g.drawRoundRect(x,y,w,h,10,10);g.setColor(Color.WHITE);g.drawString(b.name,x+6,y+h/2);g.setColor(Color.DARK_GRAY);g.fillRect(x,y-7,w,4);g.setColor(new Color(94,215,139));g.fillRect(x,y-7,(int)(w*Math.max(0,b.hp/b.maxHp)),4);}
+    void drawStructure(Graphics2D g,Structure b,Color c){
+        int x=b.x*T,y=b.y*T+TOP,w=b.w*T,h=b.h*T;
+        BufferedImage texture=b.name.equals("COMMAND")||b.name.equals("ENEMY FOUNDRY")?hqTexture:towerTexture;
+        if(texture!=null){
+            if(b.side==Side.ENEMY){Graphics2D q=(Graphics2D)g.create();q.translate(x+w,y);q.scale(-1,1);q.drawImage(texture,0,0,w,h,null);q.dispose();}
+            else g.drawImage(texture,x,y,w,h,null);
+            g.setColor(new Color(c.getRed(),c.getGreen(),c.getBlue(),55));g.fillRoundRect(x,y,w,h,8,8);
+        }else{g.setColor(c);g.fillRoundRect(x,y,w,h,10,10);g.setColor(c.brighter());g.drawRoundRect(x,y,w,h,10,10);}
+        g.setColor(Color.WHITE);g.setFont(new Font("Dialog",Font.BOLD,10));g.drawString(b.name,x+4,y+h-5);
+        g.setColor(Color.DARK_GRAY);g.fillRect(x,y-7,w,4);g.setColor(new Color(94,215,139));g.fillRect(x,y-7,(int)(w*Math.max(0,b.hp/b.maxHp)),4);
+    }
+
     void drawUnit(Graphics2D g,Unit u){
-        int x=(int)u.x,y=(int)u.y+TOP;int r=u.chassis==Chassis.TRACKS?13:10;Color c=u.side==Side.PLAYER?new Color(65,171,215):new Color(220,88,67);
+        int x=(int)u.x,y=(int)u.y+TOP;int r=u.chassis==Chassis.TRACKS?13:10;
         if(u==selected){g.setColor(new Color(130,220,255,70));g.fillOval(x-r-7,y-r-7,(r+7)*2,(r+7)*2);}
-        g.setColor(c);if(u.chassis==Chassis.TRACKS)g.fillRoundRect(x-r,y-r,r*2,r*2,5,5);else{int[] xs={x,x+r,x,x-r},ys={y-r,y,y+r,y};g.fillPolygon(xs,ys,4);}
-        g.setColor(u.weaponHp>0?Color.WHITE:Color.GRAY);g.drawLine(x,y,x+ (u.weapon==Weapon.ROCKET?12:8),y-4);
+        BufferedImage[] frames=u.side==Side.PLAYER?vehicleFrames:enemyFrames;
+        int frame=(u.chassis==Chassis.HOVER?4:0)+(u.weapon.ordinal()%4);
+        if(frames.length>0){
+            BufferedImage sprite=frames[Math.min(frame,frames.length-1)];
+            g.drawImage(sprite,x-18,y-15,36,30,null);
+            if(u.side==Side.ENEMY){g.setColor(new Color(210,48,38,65));g.fillOval(x-15,y-11,30,22);}
+            if(u.weaponHp<=0){g.setColor(new Color(20,20,20,150));g.fillOval(x-5,y-5,10,10);}
+        }else{
+            g.setColor(u.side==Side.PLAYER?new Color(65,171,215):new Color(220,88,67));
+            if(u.chassis==Chassis.TRACKS)g.fillRoundRect(x-r,y-r,r*2,r*2,5,5);else{int[] xs={x,x+r,x,x-r},ys={y-r,y,y+r,y};g.fillPolygon(xs,ys,4);}
+        }
         g.setColor(Color.BLACK);g.fillRect(x-r,y-r-7,r*2,3);g.setColor(new Color(91,215,139));g.fillRect(x-r,y-r-7,(int)(r*2*Math.max(0,u.frameHp/u.frameMax)),3);
         g.setColor(new Color(240,190,110));g.fillRect(x-r,y-r-3,(int)(r*2*Math.max(0,u.weaponHp/u.weaponMax)),2);
     }
+
     void drawHud(Graphics2D g){
         g.setColor(PANEL);g.fillRect(0,0,MAP_W+SIDE,TOP);g.setColor(new Color(185,220,232));g.setFont(new Font("Dialog",Font.BOLD,20));g.drawString("WRECKLINE",16,27);
         g.setFont(new Font("Dialog",Font.PLAIN,11));g.setColor(new Color(145,170,181));g.drawString("FIELD ASSEMBLY / COMPONENT WARFARE",16,45);
