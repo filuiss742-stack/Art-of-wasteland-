@@ -35,6 +35,9 @@ public final class MainActivity extends Activity {
 
         Battlefield(Activity a) {
             super(a); density=getResources().getDisplayMetrics().density;
+            // drawHud() calls set()/contains() on each button during the very first frame.
+            // Allocate every RectF before the View can be drawn or receive touch events.
+            for (int i=0; i<buttons.length; i++) buttons[i]=new RectF();
             setLayerType(View.LAYER_TYPE_SOFTWARE,null);
             loadTextures();
             units.add(new Unit(0,180,220)); units.add(new Unit(1,225,250)); units.add(new Unit(2,165,285));
