@@ -8,6 +8,7 @@ on:
       - 'game/src/WrecklineRTS.java'
       - 'game/DESIGN.md'
       - 'game/README.md'
+      - 'android/**'
       - '.github/workflows/wreckline-validation.yml'
   workflow_dispatch:
 
@@ -35,6 +36,9 @@ jobs:
           python3 tools/extract_original_assets.py | tee analysis/verification/original-assets.log
           mkdir -p build/classes/assets/original
           cp -R build/assets/original/. build/classes/assets/original/
+          mkdir -p android/app/src/main/assets
+          cp build/assets/original/wasteland/graphics_file.dat.embedded-3.png android/app/src/main/assets/wasteland-graphics.png
+          cp build/assets/original/aow2/i0.embedded-2.png android/app/src/main/assets/aow2-terrain.png
       - name: Compile
         run: |
           set -euo pipefail
@@ -52,6 +56,12 @@ jobs:
           test -s build/wreckline-screenshot.png
           file build/wreckline-screenshot.png | tee analysis/verification/screenshot-info.log
           cp build/wreckline-screenshot.png analysis/verification/wreckline-screenshot.png
+      - name: Build Android APK
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Assemble Android APK
+        run: gradle -p android --no-daemon :app:assembleDebug
       - name: Package runnable JAR
         run: |
           printf 'Main-Class: WrecklineRTS\n' > build/MANIFEST.MF
@@ -75,4 +85,5 @@ jobs:
             build/wreckline.jar
             build/wreckline-screenshot.png
             build/assets/original/
+            android/app/build/outputs/apk/debug/app-debug.apk
             analysis/verification/
