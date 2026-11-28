@@ -45,6 +45,7 @@ if "wasteland-original.jar" not in text:
 
 loader = root / "app/src/main/java/javax/microedition/shell/MicroLoader.java"
 text = loader.read_text()
+text = text.replace("import javax.microedition.lcdui.keyboard.VirtualKeyboard;", "import javax.microedition.lcdui.keyboard.VirtualKeyboard;\\nimport javax.microedition.lcdui.keyboard.WastelandControls;")
 old = """\t\tthis.params = ProfilesManager.loadConfig(config);
 \t\tif (params == null) {
 \t\t\treturn false;
@@ -61,7 +62,7 @@ new = """\t\tthis.params = ProfilesManager.loadConfig(config);
 \t\t\tparams.forceFullscreen = true;
 \t\t\tparams.showKeyboard = true;
 \t\t\tparams.touchInput = true;
-\t\t\tparams.vkType = VirtualKeyboard.TYPE_ARROWS;
+\t\t\tparams.vkType = 6;
 \t\t\tif (!ProfilesManager.saveConfig(params)) throw new IOException("Can't save default Wasteland profile");
 \t\t}"""
 if old not in text:
