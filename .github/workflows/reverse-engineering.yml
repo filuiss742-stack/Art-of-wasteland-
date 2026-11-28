@@ -2,8 +2,10 @@ name: Reverse engineer legacy J2ME games
 
 on:
   push:
-    branches:
-      - analysis/reverse-engineering
+    branches: [analysis/reverse-engineering]
+    paths:
+      - .github/workflows/reverse-engineering.yml
+      - '*.jar'
   workflow_dispatch:
 
 permissions:
@@ -13,20 +15,17 @@ jobs:
   inspect:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout analysis branch
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           ref: analysis/reverse-engineering
           fetch-depth: 0
 
-      - name: Set up Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Download CFR
-        shell: bash
         run: |
           set -euo pipefail
           curl --fail --location --retry 4 --retry-all-errors \
@@ -34,99 +33,90 @@ jobs:
             --output /tmp/cfr-0.152.jar
           java -jar /tmp/cfr-0.152.jar --version
 
-      - name: Extract, disassemble and decompile both games
+      - name: Extract, javap and decompile
         shell: bash
         run: |
           set -uo pipefail
           mkdir -p analysis/results analysis/logs
+          : > analysis/logs/processing-errors.log
           overall=0
           for spec in "wasteland_228479.jar wasteland" "s40.kiev.ua_3015_aow21_nokia_6131.jar aow2"; do
             read -r jarfile out <<< "$spec"
-            report="analysis/results/${out}-report.txt"
-            classes="/tmp/${out}-classes"
-            mkdir -p "$classes" "analysis/results/${out}/decompiled"
-            {
-              echo "# $jarfile"
-              echo "Generated: $(date -u +%FT%TZ)"
-              echo
-              echo "## Archive inventory (jar tf)"
-              jar tf "$jarfile" 2>&1
+            root="analysis/results/$out"
+            classes="/tmp/$out-classes"
+            mkdir -p "$root/javap" "$root/decompiled" "$classes"
+            if [[ ! -f "$jarfile" ]]; then
+              echo "Missing JAR: $jarfile" | tee -a analysis/logs/processing-errors.log
+              overall=1
+              continue
+            fi
+
+            jar tf "$jarfile" > "$root/archive-inventory.log" 2>&1
+            rc=$?
+            if [[ $rc -ne 0 ]]; then
+              echo "jar tf failed for $jarfile: $rc" | tee -a analysis/logs/processing-errors.log
+              overall=1
+            fi
+
+            (cd "$classes" && jar xf "$GITHUB_WORKSPACE/$jarfile") > "$root/extraction.log" 2>&1
+            rc=$?
+            if [[ $rc -ne 0 ]]; then
+              echo "jar xf failed for $jarfile ($rc); trying unzip" >> "$root/extraction.log"
+              (cd "$classes" && unzip -oq "$GITHUB_WORKSPACE/$jarfile") >> "$root/extraction.log" 2>&1
               rc=$?
-              if [[ $rc -ne 0 ]]; then echo "ERROR: jar tf exit=$rc"; overall=1; fi
-              echo
-              echo "## Extraction (jar xf, then unzip fallback)"
-              (cd "$classes" && jar xf "$GITHUB_WORKSPACE/$jarfile") 2>&1
-              rc=$?
-              if [[ $rc -ne 0 ]]; then
-                echo "jar xf failed (exit=$rc); trying unzip"
-                (cd "$classes" && unzip -oq "$GITHUB_WORKSPACE/$jarfile") 2>&1
-                rc=$?
+            fi
+            if [[ $rc -ne 0 ]]; then
+              echo "Extraction failed for $jarfile (jar/unzip exit $rc)" | tee -a analysis/logs/processing-errors.log
+              overall=1
+            fi
+
+            find "$classes" -name '*.class' -print0 | while IFS= read -r -d '' classfile; do
+              rel="${classfile#"$classes"/}"
+              classname="${rel%.class}"
+              classname="${classname//\//.}"
+              safe="${classname//./_}"
+              javap -classpath "$classes" -c -p -constants "$classname" \
+                > "$root/javap/$safe.javap.log" 2>&1
+              jrc=$?
+              if [[ $jrc -ne 0 ]]; then
+                echo "javap failed: $jarfile :: $classname (exit $jrc)" \
+                  >> "$GITHUB_WORKSPACE/analysis/logs/processing-errors.log"
               fi
-              if [[ $rc -ne 0 ]]; then
-                echo "ERROR: both jar xf and unzip failed (last exit=$rc)"
-                overall=1
-              else
-                echo "Extraction succeeded."
-              fi
-              echo
-              echo "## Class list and javap -c -p"
-              while IFS= read -r -d '' classfile; do
-                rel="${classfile#"$classes"/}"
-                classname="${rel%.class}"
-                classname="${classname//\//.}"
-                echo
-                echo "### $classname"
-                javap -classpath "$classes" -c -p -constants "$classname" 2>&1
-                rc=$?
-                if [[ $rc -ne 0 ]]; then
-                  echo "ERROR: javap failed for $classname (exit=$rc)"
-                  overall=1
-                fi
-              done < <(find "$classes" -name '*.class' -print0)
-              echo
-              echo "## Resource inventory"
-              find "$classes" -type f ! -name '*.class' -printf '%P\n' | sort
-              echo
-              echo "## CFR decompilation directly from JAR"
-              java -jar /tmp/cfr-0.152.jar "$GITHUB_WORKSPACE/$jarfile" \
-                --outputdir "$GITHUB_WORKSPACE/analysis/results/${out}/decompiled" --silent true 2>&1
-              rc=$?
-              if [[ $rc -ne 0 ]]; then
-                echo "ERROR: CFR failed for $jarfile (exit=$rc)"
-                overall=1
-              fi
-            } > "$report" 2>&1
+            done
+
+            java -jar /tmp/cfr-0.152.jar "$GITHUB_WORKSPACE/$jarfile" \
+              --outputdir "$GITHUB_WORKSPACE/$root/decompiled" --silent true \
+              > "$root/cfr.log" 2>&1
+            rc=$?
+            if [[ $rc -ne 0 ]]; then
+              echo "CFR failed for $jarfile (exit $rc)" | tee -a analysis/logs/processing-errors.log
+              overall=1
+            fi
           done
           echo "overall_status=$overall" > analysis/logs/status.txt
           exit "$overall"
 
-      - name: Save environment and diagnostics
+      - name: Save environment
         if: always()
-        shell: bash
         run: |
           mkdir -p analysis/logs
           {
             echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo "Commit: $GITHUB_SHA"
             java -version 2>&1 || true
-            echo
             jar --version 2>&1 || true
             unzip -v 2>&1 | head -3 || true
-            echo
-            if [[ -f /tmp/cfr-0.152.jar ]]; then java -jar /tmp/cfr-0.152.jar --version 2>&1 || true; else echo "CFR download failed"; fi
+            if [[ -f /tmp/cfr-0.152.jar ]]; then java -jar /tmp/cfr-0.152.jar --version 2>&1 || true; fi
           } > analysis/logs/environment.txt
 
-      - name: Commit reports and logs to analysis branch
+      - name: Commit all analysis output and logs
         if: always()
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add analysis/results analysis/logs
-          if git diff --cached --quiet; then
-            echo "No analysis output to commit."
-            exit 0
-          fi
-          git commit -m "Store J2ME reverse-engineering reports"
+          git add -f analysis/results analysis/logs
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Save complete J2ME bytecode and decompilation results"
           git push origin HEAD:analysis/reverse-engineering
