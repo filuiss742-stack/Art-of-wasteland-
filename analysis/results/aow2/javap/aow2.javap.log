@@ -1,0 +1,55 @@
+public class aow2 extends javax.microedition.midlet.MIDlet {
+  a a;
+
+  javax.microedition.lcdui.Display b;
+
+  public aow2();
+    Code:
+       0: aload_0
+       1: invokespecial #7                  // Method javax/microedition/midlet/MIDlet."<init>":()V
+       4: return
+
+  public void startApp();
+    Code:
+       0: aload_0
+       1: getfield      #5                  // Field a:La;
+       4: ifnull        15
+       7: aload_0
+       8: getfield      #5                  // Field a:La;
+      11: invokevirtual #12                 // Method a.e:()V
+      14: return
+      15: aload_0
+      16: aload_0
+      17: invokestatic  #13                 // Method javax/microedition/lcdui/Display.getDisplay:(Ljavax/microedition/midlet/MIDlet;)Ljavax/microedition/lcdui/Display;
+      20: putfield      #6                  // Field b:Ljavax/microedition/lcdui/Display;
+      23: aload_0
+      24: new           #1                  // class a
+      27: dup
+      28: aload_0
+      29: invokespecial #8                  // Method a."<init>":(Laow2;)V
+      32: putfield      #5                  // Field a:La;
+      35: aload_0
+      36: getfield      #5                  // Field a:La;
+      39: invokevirtual #9                  // Method a.a:()V
+      42: return
+
+  public void pauseApp();
+    Code:
+       0: aload_0
+       1: getfield      #5                  // Field a:La;
+       4: ifnull        14
+       7: aload_0
+       8: getfield      #5                  // Field a:La;
+      11: invokevirtual #11                 // Method a.d:()V
+      14: return
+
+  public void destroyApp(boolean);
+    Code:
+       0: aload_0
+       1: getfield      #5                  // Field a:La;
+       4: ifnull        14
+       7: aload_0
+       8: getfield      #5                  // Field a:La;
+      11: invokevirtual #10                 // Method a.b:()V
+      14: return
+}

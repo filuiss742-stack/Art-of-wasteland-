@@ -1,0 +1,17 @@
+public final class b {
+  public b();
+    Code:
+       0: aload_0
+       1: invokespecial #3                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  final byte a();
+    Code:
+       0: bipush        -6
+       2: ireturn
+
+  final byte b();
+    Code:
+       0: bipush        -7
+       2: ireturn
+}

@@ -1,0 +1,4718 @@
+public final class d {
+  static final short[] a;
+
+  static final short[] b;
+
+  static final short[] c;
+
+  static final short[] d;
+
+  static final short[] e;
+
+  static final short[] f;
+
+  static final short[] g;
+
+  static final short[] h;
+
+  static final short[] i;
+
+  static final short[] j;
+
+  static final short[] k;
+
+  static final short[] l;
+
+  static final short[] m;
+
+  static final short[] n;
+
+  static final short[] o;
+
+  static final short[] p;
+
+  static final short[] q;
+
+  static final short[] r;
+
+  static final short[] s;
+
+  static final short[] t;
+
+  static final short[] u;
+
+  static final short[] v;
+
+  static final short[] w;
+
+  static final short[] x;
+
+  static final short[] y;
+
+  static final short[] z;
+
+  static final short[] A;
+
+  static final java.lang.String[] a;
+
+  static final short[] B;
+
+  static final short[] C;
+
+  static final short[] D;
+
+  static final short[] E;
+
+  static final short[] F;
+
+  static final short[] G;
+
+  static final short[] H;
+
+  static short a;
+
+  static final int[][] a;
+
+  static final byte[] a;
+
+  static final short[] I;
+
+  static final short[] J;
+
+  static final short[] K;
+
+  static final short[] L;
+
+  static final short[] M;
+
+  static final short[] N;
+
+  static final short[] O;
+
+  static final short[] P;
+
+  static final byte[][] a;
+
+  static final byte[][] b;
+
+  static final byte[][] c;
+
+  static final byte[][] d;
+
+  static final byte[][] e;
+
+  static final byte[][] f;
+
+  static final byte[][] g;
+
+  static final byte[] b;
+
+  static final short[] Q;
+
+  static final short[] R;
+
+  static final byte[] c;
+
+  static final byte[] d;
+
+  static final byte[] e;
+
+  static final byte[] f;
+
+  static final byte[] g;
+
+  static final byte[] h;
+
+  static final byte[] i;
+
+  static final byte[] j;
+
+  static final byte[] k;
+
+  static final byte[] l;
+
+  static final short[] S;
+
+  static final byte[] m;
+
+  static final short[] T;
+
+  public d();
+    Code:
+       0: aload_0
+       1: invokespecial #78                 // Method java/lang/Object."<init>":()V
+       4: return
+
+  static {};
+    Code:
+       0: bipush        8
+       2: newarray       short
+       4: dup
+       5: iconst_0
+       6: iconst_0
+       7: sastore
+       8: dup
+       9: iconst_1
+      10: iconst_0
+      11: sastore
+      12: dup
+      13: iconst_2
+      14: bipush        27
+      16: sastore
+      17: dup
+      18: iconst_3
+      19: iconst_0
+      20: sastore
+      21: dup
+      22: iconst_4
+      23: iconst_3
+      24: sastore
+      25: dup
+      26: iconst_5
+      27: iconst_0
+      28: sastore
+      29: dup
+      30: bipush        6
+      32: bipush        32
+      34: sastore
+      35: dup
+      36: bipush        7
+      38: bipush        27
+      40: sastore
+      41: putstatic     #27                 // Field a:[S
+      44: bipush        8
+      46: newarray       short
+      48: dup
+      49: iconst_0
+      50: iconst_0
+      51: sastore
+      52: dup
+      53: iconst_1
+      54: iconst_0
+      55: sastore
+      56: dup
+      57: iconst_2
+      58: iconst_0
+      59: sastore
+      60: dup
+      61: iconst_3
+      62: bipush        11
+      64: sastore
+      65: dup
+      66: iconst_4
+      67: bipush        11
+      69: sastore
+      70: dup
+      71: iconst_5
+      72: bipush        46
+      74: sastore
+      75: dup
+      76: bipush        6
+      78: bipush        46
+      80: sastore
+      81: dup
+      82: bipush        7
+      84: bipush        57
+      86: sastore
+      87: putstatic     #33                 // Field b:[S
+      90: bipush        8
+      92: newarray       short
+      94: dup
+      95: iconst_0
+      96: sipush        128
+      99: sastore
+     100: dup
+     101: iconst_1
+     102: bipush        27
+     104: sastore
+     105: dup
+     106: iconst_2
+     107: bipush        33
+     109: sastore
+     110: dup
+     111: iconst_3
+     112: iconst_3
+     113: sastore
+     114: dup
+     115: iconst_4
+     116: iconst_3
+     117: sastore
+     118: dup
+     119: iconst_5
+     120: iconst_4
+     121: sastore
+     122: dup
+     123: bipush        6
+     125: bipush        27
+     127: sastore
+     128: dup
+     129: bipush        7
+     131: bipush        33
+     133: sastore
+     134: putstatic     #36                 // Field c:[S
+     137: bipush        8
+     139: newarray       short
+     141: dup
+     142: iconst_0
+     143: iconst_0
+     144: sastore
+     145: dup
+     146: iconst_1
+     147: bipush        11
+     149: sastore
+     150: dup
+     151: iconst_2
+     152: bipush        11
+     154: sastore
+     155: dup
+     156: iconst_3
+     157: iconst_5
+     158: sastore
+     159: dup
+     160: iconst_4
+     161: iconst_5
+     162: sastore
+     163: dup
+     164: iconst_5
+     165: bipush        30
+     167: sastore
+     168: dup
+     169: bipush        6
+     171: bipush        11
+     173: sastore
+     174: dup
+     175: bipush        7
+     177: bipush        11
+     179: sastore
+     180: putstatic     #39                 // Field d:[S
+     183: bipush        8
+     185: newarray       short
+     187: dup
+     188: iconst_0
+     189: iconst_0
+     190: sastore
+     191: dup
+     192: iconst_1
+     193: bipush        7
+     195: sastore
+     196: dup
+     197: iconst_2
+     198: bipush        52
+     200: sastore
+     201: dup
+     202: iconst_3
+     203: bipush        9
+     205: sastore
+     206: dup
+     207: iconst_4
+     208: iconst_0
+     209: sastore
+     210: dup
+     211: iconst_5
+     212: bipush        6
+     214: sastore
+     215: dup
+     216: bipush        6
+     218: bipush        7
+     220: sastore
+     221: dup
+     222: bipush        7
+     224: bipush        52
+     226: sastore
+     227: putstatic     #42                 // Field e:[S
+     230: bipush        8
+     232: newarray       short
+     234: dup
+     235: iconst_0
+     236: iconst_0
+     237: sastore
+     238: dup
+     239: iconst_1
+     240: bipush        112
+     242: sastore
+     243: dup
+     244: iconst_2
+     245: bipush        112
+     247: sastore
+     248: dup
+     249: iconst_3
+     250: iconst_0
+     251: sastore
+     252: dup
+     253: iconst_4
+     254: iconst_0
+     255: sastore
+     256: dup
+     257: iconst_5
+     258: bipush        44
+     260: sastore
+     261: dup
+     262: bipush        6
+     264: bipush        112
+     266: sastore
+     267: dup
+     268: bipush        7
+     270: bipush        112
+     272: sastore
+     273: putstatic     #45                 // Field f:[S
+     276: bipush        8
+     278: newarray       short
+     280: dup
+     281: iconst_0
+     282: bipush        6
+     284: sastore
+     285: dup
+     286: iconst_1
+     287: bipush        50
+     289: sastore
+     290: dup
+     291: iconst_2
+     292: bipush        10
+     294: sastore
+     295: dup
+     296: iconst_3
+     297: bipush        79
+     299: sastore
+     300: dup
+     301: iconst_4
+     302: bipush        10
+     304: sastore
+     305: dup
+     306: iconst_5
+     307: bipush        79
+     309: sastore
+     310: dup
+     311: bipush        6
+     313: bipush        10
+     315: sastore
+     316: dup
+     317: bipush        7
+     319: bipush        79
+     321: sastore
+     322: putstatic     #48                 // Field g:[S
+     325: bipush        8
+     327: newarray       short
+     329: dup
+     330: iconst_0
+     331: iconst_5
+     332: sastore
+     333: dup
+     334: iconst_1
+     335: iconst_5
+     336: sastore
+     337: dup
+     338: iconst_2
+     339: bipush        85
+     341: sastore
+     342: dup
+     343: iconst_3
+     344: bipush        85
+     346: sastore
+     347: dup
+     348: iconst_4
+     349: bipush        95
+     351: sastore
+     352: dup
+     353: iconst_5
+     354: bipush        95
+     356: sastore
+     357: dup
+     358: bipush        6
+     360: bipush        105
+     362: sastore
+     363: dup
+     364: bipush        7
+     366: bipush        105
+     368: sastore
+     369: putstatic     #51                 // Field h:[S
+     372: bipush        7
+     374: newarray       short
+     376: dup
+     377: iconst_0
+     378: bipush        45
+     380: sastore
+     381: dup
+     382: iconst_1
+     383: bipush        45
+     385: sastore
+     386: dup
+     387: iconst_2
+     388: bipush        45
+     390: sastore
+     391: dup
+     392: iconst_3
+     393: bipush        29
+     395: sastore
+     396: dup
+     397: iconst_4
+     398: bipush        90
+     400: sastore
+     401: dup
+     402: iconst_5
+     403: bipush        103
+     405: sastore
+     406: dup
+     407: bipush        6
+     409: bipush        115
+     411: sastore
+     412: putstatic     #53                 // Field i:[S
+     415: bipush        9
+     417: newarray       short
+     419: dup
+     420: iconst_0
+     421: bipush        84
+     423: sastore
+     424: dup
+     425: iconst_1
+     426: bipush        94
+     428: sastore
+     429: dup
+     430: iconst_2
+     431: bipush        104
+     433: sastore
+     434: dup
+     435: iconst_3
+     436: iconst_4
+     437: sastore
+     438: dup
+     439: iconst_4
+     440: bipush        70
+     442: sastore
+     443: dup
+     444: iconst_5
+     445: bipush        84
+     447: sastore
+     448: dup
+     449: bipush        6
+     451: bipush        94
+     453: sastore
+     454: dup
+     455: bipush        7
+     457: bipush        104
+     459: sastore
+     460: dup
+     461: bipush        8
+     463: bipush        114
+     465: sastore
+     466: putstatic     #55                 // Field j:[S
+     469: iconst_4
+     470: newarray       short
+     472: dup
+     473: iconst_0
+     474: iconst_0
+     475: sastore
+     476: dup
+     477: iconst_1
+     478: iconst_4
+     479: sastore
+     480: dup
+     481: iconst_2
+     482: bipush        8
+     484: sastore
+     485: dup
+     486: iconst_3
+     487: bipush        12
+     489: sastore
+     490: putstatic     #57                 // Field k:[S
+     493: bipush        21
+     495: newarray       short
+     497: dup
+     498: iconst_0
+     499: bipush        64
+     501: sastore
+     502: dup
+     503: iconst_1
+     504: bipush        64
+     506: sastore
+     507: dup
+     508: iconst_2
+     509: bipush        64
+     511: sastore
+     512: dup
+     513: iconst_3
+     514: bipush        64
+     516: sastore
+     517: dup
+     518: iconst_4
+     519: bipush        64
+     521: sastore
+     522: dup
+     523: iconst_5
+     524: bipush        64
+     526: sastore
+     527: dup
+     528: bipush        6
+     530: bipush        17
+     532: sastore
+     533: dup
+     534: bipush        7
+     536: bipush        43
+     538: sastore
+     539: dup
+     540: bipush        8
+     542: bipush        17
+     544: sastore
+     545: dup
+     546: bipush        9
+     548: bipush        43
+     550: sastore
+     551: dup
+     552: bipush        10
+     554: bipush        78
+     556: sastore
+     557: dup
+     558: bipush        11
+     560: bipush        21
+     562: sastore
+     563: dup
+     564: bipush        12
+     566: bipush        39
+     568: sastore
+     569: dup
+     570: bipush        13
+     572: bipush        21
+     574: sastore
+     575: dup
+     576: bipush        14
+     578: bipush        39
+     580: sastore
+     581: dup
+     582: bipush        15
+     584: bipush        7
+     586: sastore
+     587: dup
+     588: bipush        16
+     590: bipush        7
+     592: sastore
+     593: dup
+     594: bipush        17
+     596: bipush        118
+     598: sastore
+     599: dup
+     600: bipush        18
+     602: bipush        7
+     604: sastore
+     605: dup
+     606: bipush        19
+     608: bipush        114
+     610: sastore
+     611: dup
+     612: bipush        20
+     614: bipush        45
+     616: sastore
+     617: putstatic     #59                 // Field l:[S
+     620: bipush        21
+     622: newarray       short
+     624: dup
+     625: iconst_0
+     626: bipush        60
+     628: sastore
+     629: dup
+     630: iconst_1
+     631: bipush        72
+     633: sastore
+     634: dup
+     635: iconst_2
+     636: bipush        80
+     638: sastore
+     639: dup
+     640: iconst_3
+     641: bipush        88
+     643: sastore
+     644: dup
+     645: iconst_4
+     646: bipush        96
+     648: sastore
+     649: dup
+     650: iconst_5
+     651: bipush        104
+     653: sastore
+     654: dup
+     655: bipush        6
+     657: bipush        38
+     659: sastore
+     660: dup
+     661: bipush        7
+     663: bipush        9
+     665: sastore
+     666: dup
+     667: bipush        8
+     669: bipush        29
+     671: sastore
+     672: dup
+     673: bipush        9
+     675: bipush        9
+     677: sastore
+     678: dup
+     679: bipush        10
+     681: bipush        114
+     683: sastore
+     684: dup
+     685: bipush        11
+     687: bipush        20
+     689: sastore
+     690: dup
+     691: bipush        12
+     693: bipush        9
+     695: sastore
+     696: dup
+     697: bipush        13
+     699: bipush        11
+     701: sastore
+     702: dup
+     703: bipush        14
+     705: bipush        9
+     707: sastore
+     708: dup
+     709: bipush        15
+     711: bipush        114
+     713: sastore
+     714: dup
+     715: bipush        16
+     717: bipush        58
+     719: sastore
+     720: dup
+     721: bipush        17
+     723: bipush        65
+     725: sastore
+     726: dup
+     727: bipush        18
+     729: bipush        58
+     731: sastore
+     732: dup
+     733: bipush        19
+     735: bipush        11
+     737: sastore
+     738: dup
+     739: bipush        20
+     741: bipush        60
+     743: sastore
+     744: putstatic     #61                 // Field m:[S
+     747: bipush        6
+     749: newarray       short
+     751: dup
+     752: iconst_0
+     753: iconst_5
+     754: sastore
+     755: dup
+     756: iconst_1
+     757: bipush        117
+     759: sastore
+     760: dup
+     761: iconst_2
+     762: bipush        7
+     764: sastore
+     765: dup
+     766: iconst_3
+     767: bipush        113
+     769: sastore
+     770: dup
+     771: iconst_4
+     772: bipush        7
+     774: sastore
+     775: dup
+     776: iconst_5
+     777: bipush        113
+     779: sastore
+     780: putstatic     #63                 // Field n:[S
+     783: bipush        6
+     785: newarray       short
+     787: dup
+     788: iconst_0
+     789: bipush        56
+     791: sastore
+     792: dup
+     793: iconst_1
+     794: bipush        68
+     796: sastore
+     797: dup
+     798: iconst_2
+     799: bipush        58
+     801: sastore
+     802: dup
+     803: iconst_3
+     804: bipush        10
+     806: sastore
+     807: dup
+     808: iconst_4
+     809: bipush        67
+     811: sastore
+     812: dup
+     813: iconst_5
+     814: bipush        47
+     816: sastore
+     817: putstatic     #64                 // Field o:[S
+     820: iconst_1
+     821: newarray       short
+     823: dup
+     824: iconst_0
+     825: bipush        114
+     827: sastore
+     828: putstatic     #66                 // Field p:[S
+     831: bipush        6
+     833: newarray       short
+     835: dup
+     836: iconst_0
+     837: iconst_5
+     838: sastore
+     839: dup
+     840: iconst_1
+     841: bipush        13
+     843: sastore
+     844: dup
+     845: iconst_2
+     846: bipush        21
+     848: sastore
+     849: dup
+     850: iconst_3
+     851: bipush        29
+     853: sastore
+     854: dup
+     855: iconst_4
+     856: bipush        37
+     858: sastore
+     859: dup
+     860: iconst_5
+     861: bipush        45
+     863: sastore
+     864: putstatic     #67                 // Field q:[S
+     867: bipush        8
+     869: newarray       short
+     871: dup
+     872: iconst_0
+     873: iconst_0
+     874: sastore
+     875: dup
+     876: iconst_1
+     877: iconst_0
+     878: sastore
+     879: dup
+     880: iconst_2
+     881: bipush        60
+     883: sastore
+     884: dup
+     885: iconst_3
+     886: iconst_5
+     887: sastore
+     888: dup
+     889: iconst_4
+     890: bipush        65
+     892: sastore
+     893: dup
+     894: iconst_5
+     895: bipush        65
+     897: sastore
+     898: dup
+     899: bipush        6
+     901: bipush        15
+     903: sastore
+     904: dup
+     905: bipush        7
+     907: bipush        34
+     909: sastore
+     910: putstatic     #68                 // Field r:[S
+     913: bipush        8
+     915: newarray       short
+     917: dup
+     918: iconst_0
+     919: iconst_0
+     920: sastore
+     921: dup
+     922: iconst_1
+     923: iconst_0
+     924: sastore
+     925: dup
+     926: iconst_2
+     927: bipush        42
+     929: sastore
+     930: dup
+     931: iconst_3
+     932: bipush        24
+     934: sastore
+     935: dup
+     936: iconst_4
+     937: bipush        7
+     939: sastore
+     940: dup
+     941: iconst_5
+     942: iconst_2
+     943: sastore
+     944: dup
+     945: bipush        6
+     947: bipush        32
+     949: sastore
+     950: dup
+     951: bipush        7
+     953: bipush        39
+     955: sastore
+     956: putstatic     #69                 // Field s:[S
+     959: bipush        8
+     961: newarray       short
+     963: dup
+     964: iconst_0
+     965: sipush        128
+     968: sastore
+     969: dup
+     970: iconst_1
+     971: bipush        81
+     973: sastore
+     974: dup
+     975: iconst_2
+     976: bipush        59
+     978: sastore
+     979: dup
+     980: iconst_3
+     981: bipush        20
+     983: sastore
+     984: dup
+     985: iconst_4
+     986: iconst_4
+     987: sastore
+     988: dup
+     989: iconst_5
+     990: iconst_4
+     991: sastore
+     992: dup
+     993: bipush        6
+     995: iconst_0
+     996: sastore
+     997: dup
+     998: bipush        7
+    1000: bipush        34
+    1002: sastore
+    1003: putstatic     #71                 // Field t:[S
+    1006: bipush        8
+    1008: newarray       short
+    1010: dup
+    1011: iconst_0
+    1012: bipush        23
+    1014: sastore
+    1015: dup
+    1016: iconst_1
+    1017: bipush        27
+    1019: sastore
+    1020: dup
+    1021: iconst_2
+    1022: bipush        18
+    1024: sastore
+    1025: dup
+    1026: iconst_3
+    1027: iconst_3
+    1028: sastore
+    1029: dup
+    1030: iconst_4
+    1031: iconst_4
+    1032: sastore
+    1033: dup
+    1034: iconst_5
+    1035: iconst_4
+    1036: sastore
+    1037: dup
+    1038: bipush        6
+    1040: iconst_0
+    1041: sastore
+    1042: dup
+    1043: bipush        7
+    1045: bipush        17
+    1047: sastore
+    1048: putstatic     #72                 // Field u:[S
+    1051: bipush        8
+    1053: newarray       short
+    1055: dup
+    1056: iconst_0
+    1057: iconst_0
+    1058: sastore
+    1059: dup
+    1060: iconst_1
+    1061: iconst_0
+    1062: sastore
+    1063: dup
+    1064: iconst_2
+    1065: bipush        15
+    1067: sastore
+    1068: dup
+    1069: iconst_3
+    1070: iconst_0
+    1071: sastore
+    1072: dup
+    1073: iconst_4
+    1074: bipush        6
+    1076: sastore
+    1077: dup
+    1078: iconst_5
+    1079: bipush        10
+    1081: sastore
+    1082: dup
+    1083: bipush        6
+    1085: iconst_0
+    1086: sastore
+    1087: dup
+    1088: bipush        7
+    1090: iconst_2
+    1091: sastore
+    1092: putstatic     #73                 // Field v:[S
+    1095: bipush        8
+    1097: newarray       short
+    1099: dup
+    1100: iconst_0
+    1101: iconst_0
+    1102: sastore
+    1103: dup
+    1104: iconst_1
+    1105: iconst_0
+    1106: sastore
+    1107: dup
+    1108: iconst_2
+    1109: bipush        20
+    1111: sastore
+    1112: dup
+    1113: iconst_3
+    1114: iconst_0
+    1115: sastore
+    1116: dup
+    1117: iconst_4
+    1118: bipush        15
+    1120: sastore
+    1121: dup
+    1122: iconst_5
+    1123: bipush        15
+    1125: sastore
+    1126: dup
+    1127: bipush        6
+    1129: iconst_0
+    1130: sastore
+    1131: dup
+    1132: bipush        7
+    1134: bipush        20
+    1136: sastore
+    1137: putstatic     #74                 // Field w:[S
+    1140: iconst_4
+    1141: newarray       short
+    1143: dup
+    1144: iconst_0
+    1145: iconst_1
+    1146: sastore
+    1147: dup
+    1148: iconst_1
+    1149: iconst_2
+    1150: sastore
+    1151: dup
+    1152: iconst_2
+    1153: iconst_4
+    1154: sastore
+    1155: dup
+    1156: iconst_3
+    1157: bipush        6
+    1159: sastore
+    1160: putstatic     #75                 // Field x:[S
+    1163: iconst_4
+    1164: newarray       short
+    1166: dup
+    1167: iconst_0
+    1168: iconst_3
+    1169: sastore
+    1170: dup
+    1171: iconst_1
+    1172: iconst_5
+    1173: sastore
+    1174: dup
+    1175: iconst_2
+    1176: bipush        9
+    1178: sastore
+    1179: dup
+    1180: iconst_3
+    1181: bipush        13
+    1183: sastore
+    1184: putstatic     #76                 // Field y:[S
+    1187: iconst_4
+    1188: newarray       short
+    1190: dup
+    1191: iconst_0
+    1192: bipush        19
+    1194: sastore
+    1195: dup
+    1196: iconst_1
+    1197: bipush        23
+    1199: sastore
+    1200: dup
+    1201: iconst_2
+    1202: bipush        28
+    1204: sastore
+    1205: dup
+    1206: iconst_3
+    1207: bipush        37
+    1209: sastore
+    1210: putstatic     #77                 // Field z:[S
+    1213: iconst_2
+    1214: newarray       short
+    1216: dup
+    1217: iconst_0
+    1218: bipush        53
+    1220: sastore
+    1221: dup
+    1222: iconst_1
+    1223: bipush        66
+    1225: sastore
+    1226: putstatic     #7                  // Field A:[S
+    1229: iconst_3
+    1230: anewarray     #6                  // class java/lang/String
+    1233: dup
+    1234: iconst_0
+    1235: ldc           #79                 // String лег.
+    1237: aastore
+    1238: dup
+    1239: iconst_1
+    1240: ldc           #80                 // String сред.
+    1242: aastore
+    1243: dup
+    1244: iconst_2
+    1245: ldc           #81                 // String тяж.
+    1247: aastore
+    1248: putstatic     #28                 // Field a:[Ljava/lang/String;
+    1251: iconst_2
+    1252: newarray       short
+    1254: dup
+    1255: iconst_0
+    1256: bipush        60
+    1258: sastore
+    1259: dup
+    1260: iconst_1
+    1261: bipush        76
+    1263: sastore
+    1264: putstatic     #8                  // Field B:[S
+    1267: iconst_5
+    1268: newarray       short
+    1270: dup
+    1271: iconst_0
+    1272: bipush        28
+    1274: sastore
+    1275: dup
+    1276: iconst_1
+    1277: bipush        36
+    1279: sastore
+    1280: dup
+    1281: iconst_2
+    1282: bipush        44
+    1284: sastore
+    1285: dup
+    1286: iconst_3
+    1287: bipush        52
+    1289: sastore
+    1290: dup
+    1291: iconst_4
+    1292: bipush        60
+    1294: sastore
+    1295: putstatic     #9                  // Field C:[S
+    1298: iconst_4
+    1299: newarray       short
+    1301: dup
+    1302: iconst_0
+    1303: bipush        14
+    1305: sastore
+    1306: dup
+    1307: iconst_1
+    1308: bipush        26
+    1310: sastore
+    1311: dup
+    1312: iconst_2
+    1313: bipush        38
+    1315: sastore
+    1316: dup
+    1317: iconst_3
+    1318: bipush        66
+    1320: sastore
+    1321: putstatic     #10                 // Field D:[S
+    1324: iconst_4
+    1325: newarray       short
+    1327: dup
+    1328: iconst_0
+    1329: bipush        84
+    1331: sastore
+    1332: dup
+    1333: iconst_1
+    1334: bipush        84
+    1336: sastore
+    1337: dup
+    1338: iconst_2
+    1339: bipush        84
+    1341: sastore
+    1342: dup
+    1343: iconst_3
+    1344: bipush        84
+    1346: sastore
+    1347: putstatic     #11                 // Field E:[S
+    1350: bipush        8
+    1352: newarray       short
+    1354: dup
+    1355: iconst_0
+    1356: bipush        20
+    1358: sastore
+    1359: dup
+    1360: iconst_1
+    1361: bipush        30
+    1363: sastore
+    1364: dup
+    1365: iconst_2
+    1366: bipush        40
+    1368: sastore
+    1369: dup
+    1370: iconst_3
+    1371: bipush        50
+    1373: sastore
+    1374: dup
+    1375: iconst_4
+    1376: bipush        60
+    1378: sastore
+    1379: dup
+    1380: iconst_5
+    1381: bipush        70
+    1383: sastore
+    1384: dup
+    1385: bipush        6
+    1387: bipush        80
+    1389: sastore
+    1390: dup
+    1391: bipush        7
+    1393: bipush        90
+    1395: sastore
+    1396: putstatic     #12                 // Field F:[S
+    1399: iconst_3
+    1400: newarray       short
+    1402: dup
+    1403: iconst_0
+    1404: bipush        46
+    1406: sastore
+    1407: dup
+    1408: iconst_1
+    1409: bipush        56
+    1411: sastore
+    1412: dup
+    1413: iconst_2
+    1414: bipush        36
+    1416: sastore
+    1417: putstatic     #13                 // Field G:[S
+    1420: iconst_3
+    1421: newarray       short
+    1423: dup
+    1424: iconst_0
+    1425: bipush        34
+    1427: sastore
+    1428: dup
+    1429: iconst_1
+    1430: bipush        44
+    1432: sastore
+    1433: dup
+    1434: iconst_2
+    1435: bipush        44
+    1437: sastore
+    1438: putstatic     #14                 // Field H:[S
+    1441: bipush        17
+    1443: putstatic     #29                 // Field a:S
+    1446: getstatic     #65                 // Field c.o:S
+    1449: getstatic     #70                 // Field c.s:S
+    1452: bipush        -2
+    1454: isub
+    1455: multianewarray #2,  2             // class "[[I"
+    1459: putstatic     #30                 // Field a:[[I
+    1462: iconst_4
+    1463: newarray       byte
+    1465: dup
+    1466: iconst_0
+    1467: bipush        12
+    1469: bastore
+    1470: dup
+    1471: iconst_1
+    1472: bipush        14
+    1474: bastore
+    1475: dup
+    1476: iconst_2
+    1477: bipush        6
+    1479: bastore
+    1480: dup
+    1481: iconst_3
+    1482: bipush        13
+    1484: bastore
+    1485: putstatic     #31                 // Field a:[B
+    1488: bipush        18
+    1490: newarray       short
+    1492: dup
+    1493: iconst_0
+    1494: iconst_0
+    1495: sastore
+    1496: dup
+    1497: iconst_1
+    1498: bipush        86
+    1500: sastore
+    1501: dup
+    1502: iconst_2
+    1503: bipush        86
+    1505: sastore
+    1506: dup
+    1507: iconst_3
+    1508: iconst_5
+    1509: sastore
+    1510: dup
+    1511: iconst_4
+    1512: iconst_5
+    1513: sastore
+    1514: dup
+    1515: iconst_5
+    1516: iconst_5
+    1517: sastore
+    1518: dup
+    1519: bipush        6
+    1521: iconst_5
+    1522: sastore
+    1523: dup
+    1524: bipush        7
+    1526: bipush        75
+    1528: sastore
+    1529: dup
+    1530: bipush        8
+    1532: bipush        86
+    1534: sastore
+    1535: dup
+    1536: bipush        9
+    1538: sipush        163
+    1541: sastore
+    1542: dup
+    1543: bipush        10
+    1545: iconst_5
+    1546: sastore
+    1547: dup
+    1548: bipush        11
+    1550: sipush        166
+    1553: sastore
+    1554: dup
+    1555: bipush        12
+    1557: bipush        16
+    1559: sastore
+    1560: dup
+    1561: bipush        13
+    1563: bipush        16
+    1565: sastore
+    1566: dup
+    1567: bipush        14
+    1569: bipush        64
+    1571: sastore
+    1572: dup
+    1573: bipush        15
+    1575: bipush        120
+    1577: sastore
+    1578: dup
+    1579: bipush        16
+    1581: sipush        136
+    1584: sastore
+    1585: dup
+    1586: bipush        17
+    1588: sipush        152
+    1591: sastore
+    1592: putstatic     #15                 // Field I:[S
+    1595: bipush        18
+    1597: newarray       short
+    1599: dup
+    1600: iconst_0
+    1601: iconst_0
+    1602: sastore
+    1603: dup
+    1604: iconst_1
+    1605: iconst_0
+    1606: sastore
+    1607: dup
+    1608: iconst_2
+    1609: bipush        104
+    1611: sastore
+    1612: dup
+    1613: iconst_3
+    1614: bipush        104
+    1616: sastore
+    1617: dup
+    1618: iconst_4
+    1619: bipush        113
+    1621: sastore
+    1622: dup
+    1623: iconst_5
+    1624: sipush        189
+    1627: sastore
+    1628: dup
+    1629: bipush        6
+    1631: bipush        46
+    1633: sastore
+    1634: dup
+    1635: bipush        7
+    1637: bipush        46
+    1639: sastore
+    1640: dup
+    1641: bipush        8
+    1643: bipush        23
+    1645: sastore
+    1646: dup
+    1647: bipush        9
+    1649: bipush        23
+    1651: sastore
+    1652: dup
+    1653: bipush        10
+    1655: bipush        118
+    1657: sastore
+    1658: dup
+    1659: bipush        11
+    1661: bipush        118
+    1663: sastore
+    1664: dup
+    1665: bipush        12
+    1667: bipush        48
+    1669: sastore
+    1670: dup
+    1671: bipush        13
+    1673: bipush        96
+    1675: sastore
+    1676: dup
+    1677: bipush        14
+    1679: bipush        47
+    1681: sastore
+    1682: dup
+    1683: bipush        15
+    1685: bipush        123
+    1687: sastore
+    1688: dup
+    1689: bipush        16
+    1691: bipush        123
+    1693: sastore
+    1694: dup
+    1695: bipush        17
+    1697: bipush        123
+    1699: sastore
+    1700: putstatic     #16                 // Field J:[S
+    1703: bipush        18
+    1705: newarray       short
+    1707: dup
+    1708: iconst_0
+    1709: bipush        86
+    1711: sastore
+    1712: dup
+    1713: iconst_1
+    1714: bipush        90
+    1716: sastore
+    1717: dup
+    1718: iconst_2
+    1719: bipush        90
+    1721: sastore
+    1722: dup
+    1723: iconst_3
+    1724: bipush        75
+    1726: sastore
+    1727: dup
+    1728: iconst_4
+    1729: sipush        166
+    1732: sastore
+    1733: dup
+    1734: iconst_5
+    1735: sipush        166
+    1738: sastore
+    1739: dup
+    1740: bipush        6
+    1742: bipush        10
+    1744: sastore
+    1745: dup
+    1746: bipush        7
+    1748: bipush        10
+    1750: sastore
+    1751: dup
+    1752: bipush        8
+    1754: iconst_4
+    1755: sastore
+    1756: dup
+    1757: bipush        9
+    1759: bipush        8
+    1761: sastore
+    1762: dup
+    1763: bipush        10
+    1765: iconst_5
+    1766: sastore
+    1767: dup
+    1768: bipush        11
+    1770: iconst_5
+    1771: sastore
+    1772: dup
+    1773: bipush        12
+    1775: bipush        13
+    1777: sastore
+    1778: dup
+    1779: bipush        13
+    1781: bipush        14
+    1783: sastore
+    1784: dup
+    1785: bipush        14
+    1787: bipush        10
+    1789: sastore
+    1790: dup
+    1791: bipush        15
+    1793: bipush        6
+    1795: sastore
+    1796: dup
+    1797: bipush        16
+    1799: bipush        6
+    1801: sastore
+    1802: dup
+    1803: bipush        17
+    1805: bipush        6
+    1807: sastore
+    1808: putstatic     #17                 // Field K:[S
+    1811: bipush        18
+    1813: newarray       short
+    1815: dup
+    1816: iconst_0
+    1817: bipush        46
+    1819: sastore
+    1820: dup
+    1821: iconst_1
+    1822: bipush        23
+    1824: sastore
+    1825: dup
+    1826: iconst_2
+    1827: bipush        8
+    1829: sastore
+    1830: dup
+    1831: iconst_3
+    1832: bipush        8
+    1834: sastore
+    1835: dup
+    1836: iconst_4
+    1837: iconst_5
+    1838: sastore
+    1839: dup
+    1840: iconst_5
+    1841: bipush        16
+    1843: sastore
+    1844: dup
+    1845: bipush        6
+    1847: bipush        58
+    1849: sastore
+    1850: dup
+    1851: bipush        7
+    1853: bipush        58
+    1855: sastore
+    1856: dup
+    1857: bipush        8
+    1859: bipush        81
+    1861: sastore
+    1862: dup
+    1863: bipush        9
+    1865: bipush        81
+    1867: sastore
+    1868: dup
+    1869: bipush        10
+    1871: bipush        71
+    1873: sastore
+    1874: dup
+    1875: bipush        11
+    1877: bipush        71
+    1879: sastore
+    1880: dup
+    1881: bipush        12
+    1883: bipush        11
+    1885: sastore
+    1886: dup
+    1887: bipush        13
+    1889: bipush        7
+    1891: sastore
+    1892: dup
+    1893: bipush        14
+    1895: bipush        10
+    1897: sastore
+    1898: dup
+    1899: bipush        15
+    1901: bipush        7
+    1903: sastore
+    1904: dup
+    1905: bipush        16
+    1907: bipush        7
+    1909: sastore
+    1910: dup
+    1911: bipush        17
+    1913: bipush        7
+    1915: sastore
+    1916: putstatic     #18                 // Field L:[S
+    1919: bipush        18
+    1921: newarray       short
+    1923: dup
+    1924: iconst_0
+    1925: iconst_0
+    1926: sastore
+    1927: dup
+    1928: iconst_1
+    1929: bipush        86
+    1931: sastore
+    1932: dup
+    1933: iconst_2
+    1934: bipush        86
+    1936: sastore
+    1937: dup
+    1938: iconst_3
+    1939: bipush        86
+    1941: sastore
+    1942: dup
+    1943: iconst_4
+    1944: iconst_0
+    1945: sastore
+    1946: dup
+    1947: iconst_5
+    1948: iconst_0
+    1949: sastore
+    1950: dup
+    1951: bipush        6
+    1953: iconst_0
+    1954: sastore
+    1955: dup
+    1956: bipush        7
+    1958: bipush        10
+    1960: sastore
+    1961: dup
+    1962: bipush        8
+    1964: bipush        20
+    1966: sastore
+    1967: dup
+    1968: bipush        9
+    1970: bipush        24
+    1972: sastore
+    1973: dup
+    1974: bipush        10
+    1976: bipush        32
+    1978: sastore
+    1979: dup
+    1980: bipush        11
+    1982: bipush        37
+    1984: sastore
+    1985: dup
+    1986: bipush        12
+    1988: iconst_0
+    1989: sastore
+    1990: dup
+    1991: bipush        13
+    1993: iconst_0
+    1994: sastore
+    1995: dup
+    1996: bipush        14
+    1998: bipush        32
+    2000: sastore
+    2001: dup
+    2002: bipush        15
+    2004: bipush        14
+    2006: sastore
+    2007: dup
+    2008: bipush        16
+    2010: bipush        14
+    2012: sastore
+    2013: dup
+    2014: bipush        17
+    2016: bipush        14
+    2018: sastore
+    2019: putstatic     #19                 // Field M:[S
+    2022: bipush        18
+    2024: newarray       short
+    2026: dup
+    2027: iconst_0
+    2028: iconst_0
+    2029: sastore
+    2030: dup
+    2031: iconst_1
+    2032: iconst_0
+    2033: sastore
+    2034: dup
+    2035: iconst_2
+    2036: bipush        23
+    2038: sastore
+    2039: dup
+    2040: iconst_3
+    2041: bipush        31
+    2043: sastore
+    2044: dup
+    2045: iconst_4
+    2046: bipush        46
+    2048: sastore
+    2049: dup
+    2050: iconst_5
+    2051: bipush        51
+    2053: sastore
+    2054: dup
+    2055: bipush        6
+    2057: iconst_0
+    2058: sastore
+    2059: dup
+    2060: bipush        7
+    2062: iconst_0
+    2063: sastore
+    2064: dup
+    2065: bipush        8
+    2067: iconst_0
+    2068: sastore
+    2069: dup
+    2070: bipush        9
+    2072: iconst_0
+    2073: sastore
+    2074: dup
+    2075: bipush        10
+    2077: iconst_0
+    2078: sastore
+    2079: dup
+    2080: bipush        11
+    2082: iconst_0
+    2083: sastore
+    2084: dup
+    2085: bipush        12
+    2087: bipush        58
+    2089: sastore
+    2090: dup
+    2091: bipush        13
+    2093: bipush        70
+    2095: sastore
+    2096: dup
+    2097: bipush        14
+    2099: bipush        71
+    2101: sastore
+    2102: dup
+    2103: bipush        15
+    2105: bipush        58
+    2107: sastore
+    2108: dup
+    2109: bipush        16
+    2111: bipush        65
+    2113: sastore
+    2114: dup
+    2115: bipush        17
+    2117: bipush        72
+    2119: sastore
+    2120: putstatic     #20                 // Field N:[S
+    2123: bipush        7
+    2125: newarray       short
+    2127: dup
+    2128: iconst_0
+    2129: bipush        94
+    2131: sastore
+    2132: dup
+    2133: iconst_1
+    2134: bipush        94
+    2136: sastore
+    2137: dup
+    2138: iconst_2
+    2139: bipush        94
+    2141: sastore
+    2142: dup
+    2143: iconst_3
+    2144: bipush        94
+    2146: sastore
+    2147: dup
+    2148: iconst_4
+    2149: bipush        94
+    2151: sastore
+    2152: dup
+    2153: iconst_5
+    2154: bipush        94
+    2156: sastore
+    2157: dup
+    2158: bipush        6
+    2160: bipush        50
+    2162: sastore
+    2163: putstatic     #21                 // Field O:[S
+    2166: bipush        7
+    2168: newarray       short
+    2170: dup
+    2171: iconst_0
+    2172: bipush        28
+    2174: sastore
+    2175: dup
+    2176: iconst_1
+    2177: bipush        40
+    2179: sastore
+    2180: dup
+    2181: iconst_2
+    2182: bipush        52
+    2184: sastore
+    2185: dup
+    2186: iconst_3
+    2187: bipush        64
+    2189: sastore
+    2190: dup
+    2191: iconst_4
+    2192: bipush        76
+    2194: sastore
+    2195: dup
+    2196: iconst_5
+    2197: bipush        88
+    2199: sastore
+    2200: dup
+    2201: bipush        6
+    2203: sipush        133
+    2206: sastore
+    2207: putstatic     #22                 // Field P:[S
+    2210: iconst_4
+    2211: anewarray     #1                  // class "[B"
+    2214: dup
+    2215: iconst_0
+    2216: bipush        15
+    2218: newarray       byte
+    2220: dup
+    2221: iconst_0
+    2222: bipush        -4
+    2224: bastore
+    2225: dup
+    2226: iconst_1
+    2227: bipush        -4
+    2229: bastore
+    2230: dup
+    2231: iconst_2
+    2232: bipush        -4
+    2234: bastore
+    2235: dup
+    2236: iconst_3
+    2237: bipush        -4
+    2239: bastore
+    2240: dup
+    2241: iconst_4
+    2242: bipush        -4
+    2244: bastore
+    2245: dup
+    2246: iconst_5
+    2247: bipush        -3
+    2249: bastore
+    2250: dup
+    2251: bipush        6
+    2253: bipush        -2
+    2255: bastore
+    2256: dup
+    2257: bipush        7
+    2259: iconst_0
+    2260: bastore
+    2261: dup
+    2262: bipush        8
+    2264: iconst_1
+    2265: bastore
+    2266: dup
+    2267: bipush        9
+    2269: iconst_3
+    2270: bastore
+    2271: dup
+    2272: bipush        10
+    2274: iconst_4
+    2275: bastore
+    2276: dup
+    2277: bipush        11
+    2279: iconst_4
+    2280: bastore
+    2281: dup
+    2282: bipush        12
+    2284: iconst_4
+    2285: bastore
+    2286: dup
+    2287: bipush        13
+    2289: iconst_4
+    2290: bastore
+    2291: dup
+    2292: bipush        14
+    2294: iconst_4
+    2295: bastore
+    2296: aastore
+    2297: dup
+    2298: iconst_1
+    2299: bipush        15
+    2301: newarray       byte
+    2303: dup
+    2304: iconst_0
+    2305: iconst_1
+    2306: bastore
+    2307: dup
+    2308: iconst_1
+    2309: iconst_0
+    2310: bastore
+    2311: dup
+    2312: iconst_2
+    2313: iconst_0
+    2314: bastore
+    2315: dup
+    2316: iconst_3
+    2317: iconst_1
+    2318: bastore
+    2319: dup
+    2320: iconst_4
+    2321: iconst_0
+    2322: bastore
+    2323: dup
+    2324: iconst_5
+    2325: iconst_0
+    2326: bastore
+    2327: dup
+    2328: bipush        6
+    2330: iconst_0
+    2331: bastore
+    2332: dup
+    2333: bipush        7
+    2335: iconst_1
+    2336: bastore
+    2337: dup
+    2338: bipush        8
+    2340: iconst_2
+    2341: bastore
+    2342: dup
+    2343: bipush        9
+    2345: iconst_2
+    2346: bastore
+    2347: dup
+    2348: bipush        10
+    2350: iconst_2
+    2351: bastore
+    2352: dup
+    2353: bipush        11
+    2355: iconst_2
+    2356: bastore
+    2357: dup
+    2358: bipush        12
+    2360: iconst_2
+    2361: bastore
+    2362: dup
+    2363: bipush        13
+    2365: iconst_2
+    2366: bastore
+    2367: dup
+    2368: bipush        14
+    2370: iconst_2
+    2371: bastore
+    2372: aastore
+    2373: dup
+    2374: iconst_2
+    2375: bipush        15
+    2377: newarray       byte
+    2379: dup
+    2380: iconst_0
+    2381: iconst_m1
+    2382: bastore
+    2383: dup
+    2384: iconst_1
+    2385: iconst_1
+    2386: bastore
+    2387: dup
+    2388: iconst_2
+    2389: iconst_m1
+    2390: bastore
+    2391: dup
+    2392: iconst_3
+    2393: iconst_m1
+    2394: bastore
+    2395: dup
+    2396: iconst_4
+    2397: iconst_m1
+    2398: bastore
+    2399: dup
+    2400: iconst_5
+    2401: iconst_m1
+    2402: bastore
+    2403: dup
+    2404: bipush        6
+    2406: iconst_0
+    2407: bastore
+    2408: dup
+    2409: bipush        7
+    2411: iconst_1
+    2412: bastore
+    2413: dup
+    2414: bipush        8
+    2416: iconst_2
+    2417: bastore
+    2418: dup
+    2419: bipush        9
+    2421: iconst_3
+    2422: bastore
+    2423: dup
+    2424: bipush        10
+    2426: iconst_3
+    2427: bastore
+    2428: dup
+    2429: bipush        11
+    2431: iconst_3
+    2432: bastore
+    2433: dup
+    2434: bipush        12
+    2436: iconst_3
+    2437: bastore
+    2438: dup
+    2439: bipush        13
+    2441: iconst_3
+    2442: bastore
+    2443: dup
+    2444: bipush        14
+    2446: iconst_3
+    2447: bastore
+    2448: aastore
+    2449: dup
+    2450: iconst_3
+    2451: bipush        15
+    2453: newarray       byte
+    2455: dup
+    2456: iconst_0
+    2457: iconst_1
+    2458: bastore
+    2459: dup
+    2460: iconst_1
+    2461: iconst_0
+    2462: bastore
+    2463: dup
+    2464: iconst_2
+    2465: iconst_0
+    2466: bastore
+    2467: dup
+    2468: iconst_3
+    2469: iconst_0
+    2470: bastore
+    2471: dup
+    2472: iconst_4
+    2473: iconst_1
+    2474: bastore
+    2475: dup
+    2476: iconst_5
+    2477: iconst_0
+    2478: bastore
+    2479: dup
+    2480: bipush        6
+    2482: iconst_1
+    2483: bastore
+    2484: dup
+    2485: bipush        7
+    2487: iconst_2
+    2488: bastore
+    2489: dup
+    2490: bipush        8
+    2492: iconst_3
+    2493: bastore
+    2494: dup
+    2495: bipush        9
+    2497: iconst_3
+    2498: bastore
+    2499: dup
+    2500: bipush        10
+    2502: iconst_3
+    2503: bastore
+    2504: dup
+    2505: bipush        11
+    2507: iconst_3
+    2508: bastore
+    2509: dup
+    2510: bipush        12
+    2512: iconst_3
+    2513: bastore
+    2514: dup
+    2515: bipush        13
+    2517: iconst_3
+    2518: bastore
+    2519: dup
+    2520: bipush        14
+    2522: iconst_3
+    2523: bastore
+    2524: aastore
+    2525: putstatic     #32                 // Field a:[[B
+    2528: iconst_4
+    2529: anewarray     #1                  // class "[B"
+    2532: dup
+    2533: iconst_0
+    2534: bipush        15
+    2536: newarray       byte
+    2538: dup
+    2539: iconst_0
+    2540: iconst_m1
+    2541: bastore
+    2542: dup
+    2543: iconst_1
+    2544: bipush        -2
+    2546: bastore
+    2547: dup
+    2548: iconst_2
+    2549: bipush        -3
+    2551: bastore
+    2552: dup
+    2553: iconst_3
+    2554: bipush        -4
+    2556: bastore
+    2557: dup
+    2558: iconst_4
+    2559: bipush        -5
+    2561: bastore
+    2562: dup
+    2563: iconst_5
+    2564: iconst_m1
+    2565: bastore
+    2566: dup
+    2567: bipush        6
+    2569: iconst_m1
+    2570: bastore
+    2571: dup
+    2572: bipush        7
+    2574: iconst_m1
+    2575: bastore
+    2576: dup
+    2577: bipush        8
+    2579: iconst_m1
+    2580: bastore
+    2581: dup
+    2582: bipush        9
+    2584: iconst_m1
+    2585: bastore
+    2586: dup
+    2587: bipush        10
+    2589: bipush        -5
+    2591: bastore
+    2592: dup
+    2593: bipush        11
+    2595: bipush        -4
+    2597: bastore
+    2598: dup
+    2599: bipush        12
+    2601: bipush        -3
+    2603: bastore
+    2604: dup
+    2605: bipush        13
+    2607: bipush        -2
+    2609: bastore
+    2610: dup
+    2611: bipush        14
+    2613: iconst_m1
+    2614: bastore
+    2615: aastore
+    2616: dup
+    2617: iconst_1
+    2618: bipush        15
+    2620: newarray       byte
+    2622: dup
+    2623: iconst_0
+    2624: iconst_0
+    2625: bastore
+    2626: dup
+    2627: iconst_1
+    2628: iconst_m1
+    2629: bastore
+    2630: dup
+    2631: iconst_2
+    2632: bipush        -2
+    2634: bastore
+    2635: dup
+    2636: iconst_3
+    2637: iconst_0
+    2638: bastore
+    2639: dup
+    2640: iconst_4
+    2641: iconst_m1
+    2642: bastore
+    2643: dup
+    2644: iconst_5
+    2645: iconst_m1
+    2646: bastore
+    2647: dup
+    2648: bipush        6
+    2650: iconst_0
+    2651: bastore
+    2652: dup
+    2653: bipush        7
+    2655: iconst_0
+    2656: bastore
+    2657: dup
+    2658: bipush        8
+    2660: iconst_0
+    2661: bastore
+    2662: dup
+    2663: bipush        9
+    2665: iconst_0
+    2666: bastore
+    2667: dup
+    2668: bipush        10
+    2670: iconst_m1
+    2671: bastore
+    2672: dup
+    2673: bipush        11
+    2675: iconst_0
+    2676: bastore
+    2677: dup
+    2678: bipush        12
+    2680: iconst_m1
+    2681: bastore
+    2682: dup
+    2683: bipush        13
+    2685: iconst_0
+    2686: bastore
+    2687: dup
+    2688: bipush        14
+    2690: iconst_0
+    2691: bastore
+    2692: aastore
+    2693: dup
+    2694: iconst_2
+    2695: bipush        15
+    2697: newarray       byte
+    2699: dup
+    2700: iconst_0
+    2701: iconst_m1
+    2702: bastore
+    2703: dup
+    2704: iconst_1
+    2705: iconst_0
+    2706: bastore
+    2707: dup
+    2708: iconst_2
+    2709: bipush        -2
+    2711: bastore
+    2712: dup
+    2713: iconst_3
+    2714: bipush        -3
+    2716: bastore
+    2717: dup
+    2718: iconst_4
+    2719: iconst_m1
+    2720: bastore
+    2721: dup
+    2722: iconst_5
+    2723: iconst_m1
+    2724: bastore
+    2725: dup
+    2726: bipush        6
+    2728: iconst_m1
+    2729: bastore
+    2730: dup
+    2731: bipush        7
+    2733: iconst_0
+    2734: bastore
+    2735: dup
+    2736: bipush        8
+    2738: iconst_0
+    2739: bastore
+    2740: dup
+    2741: bipush        9
+    2743: iconst_0
+    2744: bastore
+    2745: dup
+    2746: bipush        10
+    2748: iconst_0
+    2749: bastore
+    2750: dup
+    2751: bipush        11
+    2753: iconst_m1
+    2754: bastore
+    2755: dup
+    2756: bipush        12
+    2758: bipush        -2
+    2760: bastore
+    2761: dup
+    2762: bipush        13
+    2764: bipush        -3
+    2766: bastore
+    2767: dup
+    2768: bipush        14
+    2770: iconst_0
+    2771: bastore
+    2772: aastore
+    2773: dup
+    2774: iconst_3
+    2775: bipush        15
+    2777: newarray       byte
+    2779: dup
+    2780: iconst_0
+    2781: iconst_0
+    2782: bastore
+    2783: dup
+    2784: iconst_1
+    2785: iconst_m1
+    2786: bastore
+    2787: dup
+    2788: iconst_2
+    2789: bipush        -2
+    2791: bastore
+    2792: dup
+    2793: iconst_3
+    2794: bipush        -3
+    2796: bastore
+    2797: dup
+    2798: iconst_4
+    2799: iconst_0
+    2800: bastore
+    2801: dup
+    2802: iconst_5
+    2803: iconst_m1
+    2804: bastore
+    2805: dup
+    2806: bipush        6
+    2808: iconst_0
+    2809: bastore
+    2810: dup
+    2811: bipush        7
+    2813: iconst_0
+    2814: bastore
+    2815: dup
+    2816: bipush        8
+    2818: iconst_0
+    2819: bastore
+    2820: dup
+    2821: bipush        9
+    2823: iconst_0
+    2824: bastore
+    2825: dup
+    2826: bipush        10
+    2828: iconst_0
+    2829: bastore
+    2830: dup
+    2831: bipush        11
+    2833: iconst_m1
+    2834: bastore
+    2835: dup
+    2836: bipush        12
+    2838: bipush        -2
+    2840: bastore
+    2841: dup
+    2842: bipush        13
+    2844: bipush        -3
+    2846: bastore
+    2847: dup
+    2848: bipush        14
+    2850: iconst_0
+    2851: bastore
+    2852: aastore
+    2853: putstatic     #34                 // Field b:[[B
+    2856: iconst_5
+    2857: anewarray     #1                  // class "[B"
+    2860: dup
+    2861: iconst_0
+    2862: bipush        9
+    2864: newarray       byte
+    2866: dup
+    2867: iconst_0
+    2868: bipush        24
+    2870: bastore
+    2871: dup
+    2872: iconst_1
+    2873: bipush        32
+    2875: bastore
+    2876: dup
+    2877: iconst_2
+    2878: bipush        58
+    2880: bastore
+    2881: dup
+    2882: iconst_3
+    2883: bipush        52
+    2885: bastore
+    2886: dup
+    2887: iconst_4
+    2888: bipush        76
+    2890: bastore
+    2891: dup
+    2892: iconst_5
+    2893: bipush        76
+    2895: bastore
+    2896: dup
+    2897: bipush        6
+    2899: bipush        76
+    2901: bastore
+    2902: dup
+    2903: bipush        7
+    2905: bipush        76
+    2907: bastore
+    2908: dup
+    2909: bipush        8
+    2911: bipush        76
+    2913: bastore
+    2914: aastore
+    2915: dup
+    2916: iconst_1
+    2917: bipush        9
+    2919: newarray       byte
+    2921: dup
+    2922: iconst_0
+    2923: bipush        24
+    2925: bastore
+    2926: dup
+    2927: iconst_1
+    2928: bipush        32
+    2930: bastore
+    2931: dup
+    2932: iconst_2
+    2933: bipush        52
+    2935: bastore
+    2936: dup
+    2937: iconst_3
+    2938: bipush        52
+    2940: bastore
+    2941: dup
+    2942: iconst_4
+    2943: bipush        76
+    2945: bastore
+    2946: dup
+    2947: iconst_5
+    2948: bipush        76
+    2950: bastore
+    2951: dup
+    2952: bipush        6
+    2954: bipush        76
+    2956: bastore
+    2957: dup
+    2958: bipush        7
+    2960: bipush        76
+    2962: bastore
+    2963: dup
+    2964: bipush        8
+    2966: bipush        76
+    2968: bastore
+    2969: aastore
+    2970: dup
+    2971: iconst_2
+    2972: bipush        9
+    2974: newarray       byte
+    2976: dup
+    2977: iconst_0
+    2978: bipush        24
+    2980: bastore
+    2981: dup
+    2982: iconst_1
+    2983: bipush        24
+    2985: bastore
+    2986: dup
+    2987: iconst_2
+    2988: bipush        52
+    2990: bastore
+    2991: dup
+    2992: iconst_3
+    2993: bipush        52
+    2995: bastore
+    2996: dup
+    2997: iconst_4
+    2998: bipush        64
+    3000: bastore
+    3001: dup
+    3002: iconst_5
+    3003: bipush        52
+    3005: bastore
+    3006: dup
+    3007: bipush        6
+    3009: bipush        64
+    3011: bastore
+    3012: dup
+    3013: bipush        7
+    3015: bipush        40
+    3017: bastore
+    3018: dup
+    3019: bipush        8
+    3021: bipush        40
+    3023: bastore
+    3024: aastore
+    3025: dup
+    3026: iconst_3
+    3027: bipush        9
+    3029: newarray       byte
+    3031: dup
+    3032: iconst_0
+    3033: bipush        24
+    3035: bastore
+    3036: dup
+    3037: iconst_1
+    3038: bipush        24
+    3040: bastore
+    3041: dup
+    3042: iconst_2
+    3043: bipush        52
+    3045: bastore
+    3046: dup
+    3047: iconst_3
+    3048: bipush        52
+    3050: bastore
+    3051: dup
+    3052: iconst_4
+    3053: bipush        52
+    3055: bastore
+    3056: dup
+    3057: iconst_5
+    3058: bipush        52
+    3060: bastore
+    3061: dup
+    3062: bipush        6
+    3064: bipush        52
+    3066: bastore
+    3067: dup
+    3068: bipush        7
+    3070: bipush        40
+    3072: bastore
+    3073: dup
+    3074: bipush        8
+    3076: bipush        40
+    3078: bastore
+    3079: aastore
+    3080: dup
+    3081: iconst_4
+    3082: bipush        9
+    3084: newarray       byte
+    3086: dup
+    3087: iconst_0
+    3088: bipush        22
+    3090: bastore
+    3091: dup
+    3092: iconst_1
+    3093: bipush        22
+    3095: bastore
+    3096: dup
+    3097: iconst_2
+    3098: bipush        52
+    3100: bastore
+    3101: dup
+    3102: iconst_3
+    3103: bipush        52
+    3105: bastore
+    3106: dup
+    3107: iconst_4
+    3108: bipush        52
+    3110: bastore
+    3111: dup
+    3112: iconst_5
+    3113: bipush        52
+    3115: bastore
+    3116: dup
+    3117: bipush        6
+    3119: bipush        52
+    3121: bastore
+    3122: dup
+    3123: bipush        7
+    3125: bipush        20
+    3127: bastore
+    3128: dup
+    3129: bipush        8
+    3131: bipush        20
+    3133: bastore
+    3134: aastore
+    3135: putstatic     #37                 // Field c:[[B
+    3138: iconst_4
+    3139: anewarray     #1                  // class "[B"
+    3142: dup
+    3143: iconst_0
+    3144: iconst_2
+    3145: newarray       byte
+    3147: dup
+    3148: iconst_0
+    3149: bipush        76
+    3151: bastore
+    3152: dup
+    3153: iconst_1
+    3154: bipush        76
+    3156: bastore
+    3157: aastore
+    3158: dup
+    3159: iconst_1
+    3160: iconst_2
+    3161: newarray       byte
+    3163: dup
+    3164: iconst_0
+    3165: bipush        76
+    3167: bastore
+    3168: dup
+    3169: iconst_1
+    3170: bipush        76
+    3172: bastore
+    3173: aastore
+    3174: dup
+    3175: iconst_2
+    3176: iconst_2
+    3177: newarray       byte
+    3179: dup
+    3180: iconst_0
+    3181: bipush        40
+    3183: bastore
+    3184: dup
+    3185: iconst_1
+    3186: bipush        40
+    3188: bastore
+    3189: aastore
+    3190: dup
+    3191: iconst_3
+    3192: iconst_2
+    3193: newarray       byte
+    3195: dup
+    3196: iconst_0
+    3197: bipush        40
+    3199: bastore
+    3200: dup
+    3201: iconst_1
+    3202: bipush        40
+    3204: bastore
+    3205: aastore
+    3206: putstatic     #40                 // Field d:[[B
+    3209: iconst_3
+    3210: anewarray     #1                  // class "[B"
+    3213: dup
+    3214: iconst_0
+    3215: iconst_4
+    3216: newarray       byte
+    3218: dup
+    3219: iconst_0
+    3220: bipush        60
+    3222: bastore
+    3223: dup
+    3224: iconst_1
+    3225: bipush        36
+    3227: bastore
+    3228: dup
+    3229: iconst_2
+    3230: bipush        26
+    3232: bastore
+    3233: dup
+    3234: iconst_3
+    3235: bipush        60
+    3237: bastore
+    3238: aastore
+    3239: dup
+    3240: iconst_1
+    3241: iconst_4
+    3242: newarray       byte
+    3244: dup
+    3245: iconst_0
+    3246: iconst_0
+    3247: bastore
+    3248: dup
+    3249: iconst_1
+    3250: bipush        12
+    3252: bastore
+    3253: dup
+    3254: iconst_2
+    3255: bipush        20
+    3257: bastore
+    3258: dup
+    3259: iconst_3
+    3260: bipush        60
+    3262: bastore
+    3263: aastore
+    3264: dup
+    3265: iconst_2
+    3266: iconst_4
+    3267: newarray       byte
+    3269: dup
+    3270: iconst_0
+    3271: iconst_0
+    3272: bastore
+    3273: dup
+    3274: iconst_1
+    3275: iconst_0
+    3276: bastore
+    3277: dup
+    3278: iconst_2
+    3279: bipush        20
+    3281: bastore
+    3282: dup
+    3283: iconst_3
+    3284: bipush        60
+    3286: bastore
+    3287: aastore
+    3288: putstatic     #43                 // Field e:[[B
+    3291: iconst_4
+    3292: anewarray     #1                  // class "[B"
+    3295: dup
+    3296: iconst_0
+    3297: iconst_5
+    3298: newarray       byte
+    3300: dup
+    3301: iconst_0
+    3302: bipush        16
+    3304: bastore
+    3305: dup
+    3306: iconst_1
+    3307: bipush        22
+    3309: bastore
+    3310: dup
+    3311: iconst_2
+    3312: bipush        22
+    3314: bastore
+    3315: dup
+    3316: iconst_3
+    3317: bipush        34
+    3319: bastore
+    3320: dup
+    3321: iconst_4
+    3322: bipush        34
+    3324: bastore
+    3325: aastore
+    3326: dup
+    3327: iconst_1
+    3328: iconst_5
+    3329: newarray       byte
+    3331: dup
+    3332: iconst_0
+    3333: bipush        16
+    3335: bastore
+    3336: dup
+    3337: iconst_1
+    3338: bipush        26
+    3340: bastore
+    3341: dup
+    3342: iconst_2
+    3343: bipush        26
+    3345: bastore
+    3346: dup
+    3347: iconst_3
+    3348: bipush        40
+    3350: bastore
+    3351: dup
+    3352: iconst_4
+    3353: bipush        34
+    3355: bastore
+    3356: aastore
+    3357: dup
+    3358: iconst_2
+    3359: iconst_5
+    3360: newarray       byte
+    3362: dup
+    3363: iconst_0
+    3364: bipush        16
+    3366: bastore
+    3367: dup
+    3368: iconst_1
+    3369: bipush        32
+    3371: bastore
+    3372: dup
+    3373: iconst_2
+    3374: bipush        32
+    3376: bastore
+    3377: dup
+    3378: iconst_3
+    3379: bipush        34
+    3381: bastore
+    3382: dup
+    3383: iconst_4
+    3384: bipush        34
+    3386: bastore
+    3387: aastore
+    3388: dup
+    3389: iconst_3
+    3390: iconst_5
+    3391: newarray       byte
+    3393: dup
+    3394: iconst_0
+    3395: iconst_0
+    3396: bastore
+    3397: dup
+    3398: iconst_1
+    3399: iconst_0
+    3400: bastore
+    3401: dup
+    3402: iconst_2
+    3403: bipush        20
+    3405: bastore
+    3406: dup
+    3407: iconst_3
+    3408: bipush        40
+    3410: bastore
+    3411: dup
+    3412: iconst_4
+    3413: bipush        26
+    3415: bastore
+    3416: aastore
+    3417: putstatic     #46                 // Field f:[[B
+    3420: iconst_4
+    3421: anewarray     #1                  // class "[B"
+    3424: dup
+    3425: iconst_0
+    3426: iconst_4
+    3427: newarray       byte
+    3429: dup
+    3430: iconst_0
+    3431: bipush        30
+    3433: bastore
+    3434: dup
+    3435: iconst_1
+    3436: bipush        74
+    3438: bastore
+    3439: dup
+    3440: iconst_2
+    3441: bipush        48
+    3443: bastore
+    3444: dup
+    3445: iconst_3
+    3446: bipush        48
+    3448: bastore
+    3449: aastore
+    3450: dup
+    3451: iconst_1
+    3452: iconst_4
+    3453: newarray       byte
+    3455: dup
+    3456: iconst_0
+    3457: bipush        30
+    3459: bastore
+    3460: dup
+    3461: iconst_1
+    3462: bipush        38
+    3464: bastore
+    3465: dup
+    3466: iconst_2
+    3467: bipush        54
+    3469: bastore
+    3470: dup
+    3471: iconst_3
+    3472: bipush        30
+    3474: bastore
+    3475: aastore
+    3476: dup
+    3477: iconst_2
+    3478: iconst_4
+    3479: newarray       byte
+    3481: dup
+    3482: iconst_0
+    3483: bipush        24
+    3485: bastore
+    3486: dup
+    3487: iconst_1
+    3488: bipush        38
+    3490: bastore
+    3491: dup
+    3492: iconst_2
+    3493: bipush        48
+    3495: bastore
+    3496: dup
+    3497: iconst_3
+    3498: bipush        56
+    3500: bastore
+    3501: aastore
+    3502: dup
+    3503: iconst_3
+    3504: iconst_4
+    3505: newarray       byte
+    3507: dup
+    3508: iconst_0
+    3509: iconst_0
+    3510: bastore
+    3511: dup
+    3512: iconst_1
+    3513: bipush        20
+    3515: bastore
+    3516: dup
+    3517: iconst_2
+    3518: bipush        20
+    3520: bastore
+    3521: dup
+    3522: iconst_3
+    3523: bipush        56
+    3525: bastore
+    3526: aastore
+    3527: putstatic     #49                 // Field g:[[B
+    3530: bipush        44
+    3532: newarray       byte
+    3534: dup
+    3535: iconst_0
+    3536: iconst_0
+    3537: bastore
+    3538: dup
+    3539: iconst_1
+    3540: iconst_1
+    3541: bastore
+    3542: dup
+    3543: iconst_2
+    3544: iconst_2
+    3545: bastore
+    3546: dup
+    3547: iconst_3
+    3548: iconst_3
+    3549: bastore
+    3550: dup
+    3551: iconst_4
+    3552: iconst_4
+    3553: bastore
+    3554: dup
+    3555: iconst_5
+    3556: iconst_5
+    3557: bastore
+    3558: dup
+    3559: bipush        6
+    3561: bipush        6
+    3563: bastore
+    3564: dup
+    3565: bipush        7
+    3567: bipush        7
+    3569: bastore
+    3570: dup
+    3571: bipush        8
+    3573: bipush        8
+    3575: bastore
+    3576: dup
+    3577: bipush        9
+    3579: bipush        9
+    3581: bastore
+    3582: dup
+    3583: bipush        10
+    3585: bipush        10
+    3587: bastore
+    3588: dup
+    3589: bipush        11
+    3591: bipush        11
+    3593: bastore
+    3594: dup
+    3595: bipush        12
+    3597: bipush        12
+    3599: bastore
+    3600: dup
+    3601: bipush        13
+    3603: bipush        13
+    3605: bastore
+    3606: dup
+    3607: bipush        14
+    3609: bipush        14
+    3611: bastore
+    3612: dup
+    3613: bipush        15
+    3615: bipush        15
+    3617: bastore
+    3618: dup
+    3619: bipush        16
+    3621: bipush        16
+    3623: bastore
+    3624: dup
+    3625: bipush        17
+    3627: bipush        17
+    3629: bastore
+    3630: dup
+    3631: bipush        18
+    3633: bipush        18
+    3635: bastore
+    3636: dup
+    3637: bipush        19
+    3639: bipush        18
+    3641: bastore
+    3642: dup
+    3643: bipush        20
+    3645: bipush        18
+    3647: bastore
+    3648: dup
+    3649: bipush        21
+    3651: bipush        21
+    3653: bastore
+    3654: dup
+    3655: bipush        22
+    3657: bipush        21
+    3659: bastore
+    3660: dup
+    3661: bipush        23
+    3663: bipush        21
+    3665: bastore
+    3666: dup
+    3667: bipush        24
+    3669: bipush        21
+    3671: bastore
+    3672: dup
+    3673: bipush        25
+    3675: bipush        25
+    3677: bastore
+    3678: dup
+    3679: bipush        26
+    3681: bipush        26
+    3683: bastore
+    3684: dup
+    3685: bipush        27
+    3687: bipush        26
+    3689: bastore
+    3690: dup
+    3691: bipush        28
+    3693: bipush        28
+    3695: bastore
+    3696: dup
+    3697: bipush        29
+    3699: bipush        28
+    3701: bastore
+    3702: dup
+    3703: bipush        30
+    3705: bipush        28
+    3707: bastore
+    3708: dup
+    3709: bipush        31
+    3711: bipush        28
+    3713: bastore
+    3714: dup
+    3715: bipush        32
+    3717: bipush        32
+    3719: bastore
+    3720: dup
+    3721: bipush        33
+    3723: bipush        32
+    3725: bastore
+    3726: dup
+    3727: bipush        34
+    3729: bipush        32
+    3731: bastore
+    3732: dup
+    3733: bipush        35
+    3735: bipush        32
+    3737: bastore
+    3738: dup
+    3739: bipush        36
+    3741: bipush        36
+    3743: bastore
+    3744: dup
+    3745: bipush        37
+    3747: bipush        37
+    3749: bastore
+    3750: dup
+    3751: bipush        38
+    3753: bipush        38
+    3755: bastore
+    3756: dup
+    3757: bipush        39
+    3759: bipush        39
+    3761: bastore
+    3762: dup
+    3763: bipush        40
+    3765: bipush        40
+    3767: bastore
+    3768: dup
+    3769: bipush        41
+    3771: bipush        41
+    3773: bastore
+    3774: dup
+    3775: bipush        42
+    3777: bipush        42
+    3779: bastore
+    3780: dup
+    3781: bipush        43
+    3783: bipush        43
+    3785: bastore
+    3786: putstatic     #35                 // Field b:[B
+    3789: bipush        44
+    3791: newarray       short
+    3793: dup
+    3794: iconst_0
+    3795: sipush        218
+    3798: sastore
+    3799: dup
+    3800: iconst_1
+    3801: sipush        144
+    3804: sastore
+    3805: dup
+    3806: iconst_2
+    3807: sipush        128
+    3810: sastore
+    3811: dup
+    3812: iconst_3
+    3813: sipush        142
+    3816: sastore
+    3817: dup
+    3818: iconst_4
+    3819: bipush        71
+    3821: sastore
+    3822: dup
+    3823: iconst_5
+    3824: bipush        76
+    3826: sastore
+    3827: dup
+    3828: bipush        6
+    3830: bipush        58
+    3832: sastore
+    3833: dup
+    3834: bipush        7
+    3836: bipush        66
+    3838: sastore
+    3839: dup
+    3840: bipush        8
+    3842: bipush        55
+    3844: sastore
+    3845: dup
+    3846: bipush        9
+    3848: bipush        52
+    3850: sastore
+    3851: dup
+    3852: bipush        10
+    3854: bipush        55
+    3856: sastore
+    3857: dup
+    3858: bipush        11
+    3860: bipush        63
+    3862: sastore
+    3863: dup
+    3864: bipush        12
+    3866: bipush        24
+    3868: sastore
+    3869: dup
+    3870: bipush        13
+    3872: bipush        61
+    3874: sastore
+    3875: dup
+    3876: bipush        14
+    3878: bipush        60
+    3880: sastore
+    3881: dup
+    3882: bipush        15
+    3884: bipush        34
+    3886: sastore
+    3887: dup
+    3888: bipush        16
+    3890: bipush        69
+    3892: sastore
+    3893: dup
+    3894: bipush        17
+    3896: bipush        92
+    3898: sastore
+    3899: dup
+    3900: bipush        18
+    3902: bipush        34
+    3904: sastore
+    3905: dup
+    3906: bipush        19
+    3908: bipush        34
+    3910: sastore
+    3911: dup
+    3912: bipush        20
+    3914: bipush        34
+    3916: sastore
+    3917: dup
+    3918: bipush        21
+    3920: bipush        17
+    3922: sastore
+    3923: dup
+    3924: bipush        22
+    3926: bipush        13
+    3928: sastore
+    3929: dup
+    3930: bipush        23
+    3932: bipush        9
+    3934: sastore
+    3935: dup
+    3936: bipush        24
+    3938: iconst_5
+    3939: sastore
+    3940: dup
+    3941: bipush        25
+    3943: bipush        18
+    3945: sastore
+    3946: dup
+    3947: bipush        26
+    3949: bipush        19
+    3951: sastore
+    3952: dup
+    3953: bipush        27
+    3955: bipush        19
+    3957: sastore
+    3958: dup
+    3959: bipush        28
+    3961: bipush        24
+    3963: sastore
+    3964: dup
+    3965: bipush        29
+    3967: bipush        26
+    3969: sastore
+    3970: dup
+    3971: bipush        30
+    3973: bipush        18
+    3975: sastore
+    3976: dup
+    3977: bipush        31
+    3979: bipush        17
+    3981: sastore
+    3982: dup
+    3983: bipush        32
+    3985: bipush        17
+    3987: sastore
+    3988: dup
+    3989: bipush        33
+    3991: bipush        17
+    3993: sastore
+    3994: dup
+    3995: bipush        34
+    3997: bipush        16
+    3999: sastore
+    4000: dup
+    4001: bipush        35
+    4003: bipush        14
+    4005: sastore
+    4006: dup
+    4007: bipush        36
+    4009: bipush        54
+    4011: sastore
+    4012: dup
+    4013: bipush        37
+    4015: bipush        57
+    4017: sastore
+    4018: dup
+    4019: bipush        38
+    4021: bipush        30
+    4023: sastore
+    4024: dup
+    4025: bipush        39
+    4027: bipush        58
+    4029: sastore
+    4030: dup
+    4031: bipush        40
+    4033: bipush        59
+    4035: sastore
+    4036: dup
+    4037: bipush        41
+    4039: bipush        30
+    4041: sastore
+    4042: dup
+    4043: bipush        42
+    4045: bipush        30
+    4047: sastore
+    4048: dup
+    4049: bipush        43
+    4051: bipush        30
+    4053: sastore
+    4054: putstatic     #23                 // Field Q:[S
+    4057: bipush        44
+    4059: newarray       short
+    4061: dup
+    4062: iconst_0
+    4063: sipush        173
+    4066: sastore
+    4067: dup
+    4068: iconst_1
+    4069: bipush        98
+    4071: sastore
+    4072: dup
+    4073: iconst_2
+    4074: sipush        128
+    4077: sastore
+    4078: dup
+    4079: iconst_3
+    4080: bipush        85
+    4082: sastore
+    4083: dup
+    4084: iconst_4
+    4085: bipush        118
+    4087: sastore
+    4088: dup
+    4089: iconst_5
+    4090: bipush        49
+    4092: sastore
+    4093: dup
+    4094: bipush        6
+    4096: bipush        52
+    4098: sastore
+    4099: dup
+    4100: bipush        7
+    4102: bipush        33
+    4104: sastore
+    4105: dup
+    4106: bipush        8
+    4108: bipush        29
+    4110: sastore
+    4111: dup
+    4112: bipush        9
+    4114: bipush        49
+    4116: sastore
+    4117: dup
+    4118: bipush        10
+    4120: bipush        37
+    4122: sastore
+    4123: dup
+    4124: bipush        11
+    4126: bipush        29
+    4128: sastore
+    4129: dup
+    4130: bipush        12
+    4132: bipush        14
+    4134: sastore
+    4135: dup
+    4136: bipush        13
+    4138: bipush        39
+    4140: sastore
+    4141: dup
+    4142: bipush        14
+    4144: bipush        42
+    4146: sastore
+    4147: dup
+    4148: bipush        15
+    4150: bipush        22
+    4152: sastore
+    4153: dup
+    4154: bipush        16
+    4156: bipush        64
+    4158: sastore
+    4159: dup
+    4160: bipush        17
+    4162: bipush        71
+    4164: sastore
+    4165: dup
+    4166: bipush        18
+    4168: bipush        23
+    4170: sastore
+    4171: dup
+    4172: bipush        19
+    4174: bipush        23
+    4176: sastore
+    4177: dup
+    4178: bipush        20
+    4180: bipush        23
+    4182: sastore
+    4183: dup
+    4184: bipush        21
+    4186: bipush        7
+    4188: sastore
+    4189: dup
+    4190: bipush        22
+    4192: bipush        7
+    4194: sastore
+    4195: dup
+    4196: bipush        23
+    4198: bipush        7
+    4200: sastore
+    4201: dup
+    4202: bipush        24
+    4204: bipush        7
+    4206: sastore
+    4207: dup
+    4208: bipush        25
+    4210: bipush        15
+    4212: sastore
+    4213: dup
+    4214: bipush        26
+    4216: bipush        12
+    4218: sastore
+    4219: dup
+    4220: bipush        27
+    4222: bipush        12
+    4224: sastore
+    4225: dup
+    4226: bipush        28
+    4228: bipush        17
+    4230: sastore
+    4231: dup
+    4232: bipush        29
+    4234: bipush        17
+    4236: sastore
+    4237: dup
+    4238: bipush        30
+    4240: bipush        17
+    4242: sastore
+    4243: dup
+    4244: bipush        31
+    4246: bipush        17
+    4248: sastore
+    4249: dup
+    4250: bipush        32
+    4252: bipush        28
+    4254: sastore
+    4255: dup
+    4256: bipush        33
+    4258: bipush        28
+    4260: sastore
+    4261: dup
+    4262: bipush        34
+    4264: bipush        28
+    4266: sastore
+    4267: dup
+    4268: bipush        35
+    4270: bipush        28
+    4272: sastore
+    4273: dup
+    4274: bipush        36
+    4276: bipush        32
+    4278: sastore
+    4279: dup
+    4280: bipush        37
+    4282: bipush        30
+    4284: sastore
+    4285: dup
+    4286: bipush        38
+    4288: bipush        16
+    4290: sastore
+    4291: dup
+    4292: bipush        39
+    4294: bipush        32
+    4296: sastore
+    4297: dup
+    4298: bipush        40
+    4300: bipush        31
+    4302: sastore
+    4303: dup
+    4304: bipush        41
+    4306: bipush        16
+    4308: sastore
+    4309: dup
+    4310: bipush        42
+    4312: bipush        48
+    4314: sastore
+    4315: dup
+    4316: bipush        43
+    4318: bipush        70
+    4320: sastore
+    4321: putstatic     #24                 // Field R:[S
+    4324: bipush        44
+    4326: newarray       byte
+    4328: dup
+    4329: iconst_0
+    4330: bipush        -64
+    4332: bastore
+    4333: dup
+    4334: iconst_1
+    4335: bipush        -34
+    4337: bastore
+    4338: dup
+    4339: iconst_2
+    4340: bipush        -48
+    4342: bastore
+    4343: dup
+    4344: iconst_3
+    4345: bipush        -48
+    4347: bastore
+    4348: dup
+    4349: iconst_4
+    4350: bipush        -13
+    4352: bastore
+    4353: dup
+    4354: iconst_5
+    4355: bipush        -9
+    4357: bastore
+    4358: dup
+    4359: bipush        6
+    4361: bipush        -18
+    4363: bastore
+    4364: dup
+    4365: bipush        7
+    4367: bipush        -24
+    4369: bastore
+    4370: dup
+    4371: bipush        8
+    4373: bipush        -7
+    4375: bastore
+    4376: dup
+    4377: bipush        9
+    4379: bipush        -13
+    4381: bastore
+    4382: dup
+    4383: bipush        10
+    4385: bipush        -14
+    4387: bastore
+    4388: dup
+    4389: bipush        11
+    4391: bipush        -16
+    4393: bastore
+    4394: dup
+    4395: bipush        12
+    4397: iconst_4
+    4398: bastore
+    4399: dup
+    4400: bipush        13
+    4402: bipush        -15
+    4404: bastore
+    4405: dup
+    4406: bipush        14
+    4408: bipush        -15
+    4410: bastore
+    4411: dup
+    4412: bipush        15
+    4414: bipush        -2
+    4416: bastore
+    4417: dup
+    4418: bipush        16
+    4420: bipush        -13
+    4422: bastore
+    4423: dup
+    4424: bipush        17
+    4426: bipush        -29
+    4428: bastore
+    4429: dup
+    4430: bipush        18
+    4432: bipush        -4
+    4434: bastore
+    4435: dup
+    4436: bipush        19
+    4438: bipush        -4
+    4440: bastore
+    4441: dup
+    4442: bipush        20
+    4444: bipush        -4
+    4446: bastore
+    4447: dup
+    4448: bipush        21
+    4450: bipush        7
+    4452: bastore
+    4453: dup
+    4454: bipush        22
+    4456: bipush        9
+    4458: bastore
+    4459: dup
+    4460: bipush        23
+    4462: bipush        11
+    4464: bastore
+    4465: dup
+    4466: bipush        24
+    4468: bipush        13
+    4470: bastore
+    4471: dup
+    4472: bipush        25
+    4474: bipush        6
+    4476: bastore
+    4477: dup
+    4478: bipush        26
+    4480: iconst_0
+    4481: bastore
+    4482: dup
+    4483: bipush        27
+    4485: iconst_0
+    4486: bastore
+    4487: dup
+    4488: bipush        28
+    4490: iconst_0
+    4491: bastore
+    4492: dup
+    4493: bipush        29
+    4495: iconst_0
+    4496: bastore
+    4497: dup
+    4498: bipush        30
+    4500: iconst_2
+    4501: bastore
+    4502: dup
+    4503: bipush        31
+    4505: iconst_3
+    4506: bastore
+    4507: dup
+    4508: bipush        32
+    4510: iconst_5
+    4511: bastore
+    4512: dup
+    4513: bipush        33
+    4515: iconst_5
+    4516: bastore
+    4517: dup
+    4518: bipush        34
+    4520: iconst_5
+    4521: bastore
+    4522: dup
+    4523: bipush        35
+    4525: iconst_3
+    4526: bastore
+    4527: dup
+    4528: bipush        36
+    4530: bipush        -13
+    4532: bastore
+    4533: dup
+    4534: bipush        37
+    4536: bipush        -10
+    4538: bastore
+    4539: dup
+    4540: bipush        38
+    4542: iconst_0
+    4543: bastore
+    4544: dup
+    4545: bipush        39
+    4547: bipush        -14
+    4549: bastore
+    4550: dup
+    4551: bipush        40
+    4553: bipush        -13
+    4555: bastore
+    4556: dup
+    4557: bipush        41
+    4559: iconst_0
+    4560: bastore
+    4561: dup
+    4562: bipush        42
+    4564: iconst_0
+    4565: bastore
+    4566: dup
+    4567: bipush        43
+    4569: iconst_0
+    4570: bastore
+    4571: putstatic     #38                 // Field c:[B
+    4574: bipush        44
+    4576: newarray       byte
+    4578: dup
+    4579: iconst_0
+    4580: bipush        -3
+    4582: bastore
+    4583: dup
+    4584: iconst_1
+    4585: bipush        -7
+    4587: bastore
+    4588: dup
+    4589: iconst_2
+    4590: iconst_0
+    4591: bastore
+    4592: dup
+    4593: iconst_3
+    4594: bipush        -8
+    4596: bastore
+    4597: dup
+    4598: iconst_4
+    4599: bipush        6
+    4601: bastore
+    4602: dup
+    4603: iconst_5
+    4604: bipush        -8
+    4606: bastore
+    4607: dup
+    4608: bipush        6
+    4610: bipush        -2
+    4612: bastore
+    4613: dup
+    4614: bipush        7
+    4616: bipush        -7
+    4618: bastore
+    4619: dup
+    4620: bipush        8
+    4622: bipush        -3
+    4624: bastore
+    4625: dup
+    4626: bipush        9
+    4628: iconst_m1
+    4629: bastore
+    4630: dup
+    4631: bipush        10
+    4633: bipush        -3
+    4635: bastore
+    4636: dup
+    4637: bipush        11
+    4639: bipush        -4
+    4641: bastore
+    4642: dup
+    4643: bipush        12
+    4645: iconst_m1
+    4646: bastore
+    4647: dup
+    4648: bipush        13
+    4650: bipush        -5
+    4652: bastore
+    4653: dup
+    4654: bipush        14
+    4656: bipush        -3
+    4658: bastore
+    4659: dup
+    4660: bipush        15
+    4662: iconst_0
+    4663: bastore
+    4664: dup
+    4665: bipush        16
+    4667: bipush        -2
+    4669: bastore
+    4670: dup
+    4671: bipush        17
+    4673: bipush        -3
+    4675: bastore
+    4676: dup
+    4677: bipush        18
+    4679: bipush        7
+    4681: bastore
+    4682: dup
+    4683: bipush        19
+    4685: bipush        7
+    4687: bastore
+    4688: dup
+    4689: bipush        20
+    4691: bipush        7
+    4693: bastore
+    4694: dup
+    4695: bipush        21
+    4697: bipush        -4
+    4699: bastore
+    4700: dup
+    4701: bipush        22
+    4703: bipush        -4
+    4705: bastore
+    4706: dup
+    4707: bipush        23
+    4709: bipush        -4
+    4711: bastore
+    4712: dup
+    4713: bipush        24
+    4715: bipush        -4
+    4717: bastore
+    4718: dup
+    4719: bipush        25
+    4721: bipush        -4
+    4723: bastore
+    4724: dup
+    4725: bipush        26
+    4727: iconst_0
+    4728: bastore
+    4729: dup
+    4730: bipush        27
+    4732: iconst_0
+    4733: bastore
+    4734: dup
+    4735: bipush        28
+    4737: iconst_0
+    4738: bastore
+    4739: dup
+    4740: bipush        29
+    4742: iconst_0
+    4743: bastore
+    4744: dup
+    4745: bipush        30
+    4747: iconst_m1
+    4748: bastore
+    4749: dup
+    4750: bipush        31
+    4752: iconst_0
+    4753: bastore
+    4754: dup
+    4755: bipush        32
+    4757: iconst_0
+    4758: bastore
+    4759: dup
+    4760: bipush        33
+    4762: iconst_0
+    4763: bastore
+    4764: dup
+    4765: bipush        34
+    4767: iconst_0
+    4768: bastore
+    4769: dup
+    4770: bipush        35
+    4772: iconst_0
+    4773: bastore
+    4774: dup
+    4775: bipush        36
+    4777: iconst_2
+    4778: bastore
+    4779: dup
+    4780: bipush        37
+    4782: iconst_2
+    4783: bastore
+    4784: dup
+    4785: bipush        38
+    4787: iconst_5
+    4788: bastore
+    4789: dup
+    4790: bipush        39
+    4792: iconst_4
+    4793: bastore
+    4794: dup
+    4795: bipush        40
+    4797: iconst_4
+    4798: bastore
+    4799: dup
+    4800: bipush        41
+    4802: iconst_4
+    4803: bastore
+    4804: dup
+    4805: bipush        42
+    4807: iconst_0
+    4808: bastore
+    4809: dup
+    4810: bipush        43
+    4812: iconst_0
+    4813: bastore
+    4814: putstatic     #41                 // Field d:[B
+    4817: bipush        44
+    4819: newarray       byte
+    4821: dup
+    4822: iconst_0
+    4823: bipush        7
+    4825: bastore
+    4826: dup
+    4827: iconst_1
+    4828: iconst_4
+    4829: bastore
+    4830: dup
+    4831: iconst_2
+    4832: iconst_4
+    4833: bastore
+    4834: dup
+    4835: iconst_3
+    4836: iconst_5
+    4837: bastore
+    4838: dup
+    4839: iconst_4
+    4840: iconst_2
+    4841: bastore
+    4842: dup
+    4843: iconst_5
+    4844: iconst_3
+    4845: bastore
+    4846: dup
+    4847: bipush        6
+    4849: iconst_2
+    4850: bastore
+    4851: dup
+    4852: bipush        7
+    4854: iconst_2
+    4855: bastore
+    4856: dup
+    4857: bipush        8
+    4859: iconst_2
+    4860: bastore
+    4861: dup
+    4862: bipush        9
+    4864: iconst_2
+    4865: bastore
+    4866: dup
+    4867: bipush        10
+    4869: iconst_2
+    4870: bastore
+    4871: dup
+    4872: bipush        11
+    4874: iconst_2
+    4875: bastore
+    4876: dup
+    4877: bipush        12
+    4879: iconst_1
+    4880: bastore
+    4881: dup
+    4882: bipush        13
+    4884: iconst_2
+    4885: bastore
+    4886: dup
+    4887: bipush        14
+    4889: iconst_2
+    4890: bastore
+    4891: dup
+    4892: bipush        15
+    4894: iconst_1
+    4895: bastore
+    4896: dup
+    4897: bipush        16
+    4899: iconst_3
+    4900: bastore
+    4901: dup
+    4902: bipush        17
+    4904: iconst_3
+    4905: bastore
+    4906: dup
+    4907: bipush        18
+    4909: iconst_1
+    4910: bastore
+    4911: dup
+    4912: bipush        19
+    4914: iconst_1
+    4915: bastore
+    4916: dup
+    4917: bipush        20
+    4919: iconst_1
+    4920: bastore
+    4921: dup
+    4922: bipush        21
+    4924: iconst_1
+    4925: bastore
+    4926: dup
+    4927: bipush        22
+    4929: iconst_1
+    4930: bastore
+    4931: dup
+    4932: bipush        23
+    4934: iconst_1
+    4935: bastore
+    4936: dup
+    4937: bipush        24
+    4939: iconst_1
+    4940: bastore
+    4941: dup
+    4942: bipush        25
+    4944: iconst_1
+    4945: bastore
+    4946: dup
+    4947: bipush        26
+    4949: iconst_1
+    4950: bastore
+    4951: dup
+    4952: bipush        27
+    4954: iconst_1
+    4955: bastore
+    4956: dup
+    4957: bipush        28
+    4959: iconst_1
+    4960: bastore
+    4961: dup
+    4962: bipush        29
+    4964: iconst_1
+    4965: bastore
+    4966: dup
+    4967: bipush        30
+    4969: iconst_1
+    4970: bastore
+    4971: dup
+    4972: bipush        31
+    4974: iconst_1
+    4975: bastore
+    4976: dup
+    4977: bipush        32
+    4979: iconst_1
+    4980: bastore
+    4981: dup
+    4982: bipush        33
+    4984: iconst_1
+    4985: bastore
+    4986: dup
+    4987: bipush        34
+    4989: iconst_1
+    4990: bastore
+    4991: dup
+    4992: bipush        35
+    4994: iconst_1
+    4995: bastore
+    4996: dup
+    4997: bipush        36
+    4999: iconst_2
+    5000: bastore
+    5001: dup
+    5002: bipush        37
+    5004: iconst_2
+    5005: bastore
+    5006: dup
+    5007: bipush        38
+    5009: iconst_1
+    5010: bastore
+    5011: dup
+    5012: bipush        39
+    5014: iconst_2
+    5015: bastore
+    5016: dup
+    5017: bipush        40
+    5019: iconst_2
+    5020: bastore
+    5021: dup
+    5022: bipush        41
+    5024: iconst_1
+    5025: bastore
+    5026: dup
+    5027: bipush        42
+    5029: iconst_1
+    5030: bastore
+    5031: dup
+    5032: bipush        43
+    5034: iconst_1
+    5035: bastore
+    5036: putstatic     #44                 // Field e:[B
+    5039: bipush        44
+    5041: newarray       byte
+    5043: dup
+    5044: iconst_0
+    5045: iconst_5
+    5046: bastore
+    5047: dup
+    5048: iconst_1
+    5049: iconst_3
+    5050: bastore
+    5051: dup
+    5052: iconst_2
+    5053: iconst_4
+    5054: bastore
+    5055: dup
+    5056: iconst_3
+    5057: iconst_4
+    5058: bastore
+    5059: dup
+    5060: iconst_4
+    5061: iconst_4
+    5062: bastore
+    5063: dup
+    5064: iconst_5
+    5065: iconst_2
+    5066: bastore
+    5067: dup
+    5068: bipush        6
+    5070: iconst_2
+    5071: bastore
+    5072: dup
+    5073: bipush        7
+    5075: iconst_3
+    5076: bastore
+    5077: dup
+    5078: bipush        8
+    5080: iconst_2
+    5081: bastore
+    5082: dup
+    5083: bipush        9
+    5085: iconst_2
+    5086: bastore
+    5087: dup
+    5088: bipush        10
+    5090: iconst_2
+    5091: bastore
+    5092: dup
+    5093: bipush        11
+    5095: iconst_2
+    5096: bastore
+    5097: dup
+    5098: bipush        12
+    5100: iconst_1
+    5101: bastore
+    5102: dup
+    5103: bipush        13
+    5105: iconst_2
+    5106: bastore
+    5107: dup
+    5108: bipush        14
+    5110: iconst_2
+    5111: bastore
+    5112: dup
+    5113: bipush        15
+    5115: iconst_1
+    5116: bastore
+    5117: dup
+    5118: bipush        16
+    5120: iconst_2
+    5121: bastore
+    5122: dup
+    5123: bipush        17
+    5125: iconst_3
+    5126: bastore
+    5127: dup
+    5128: bipush        18
+    5130: iconst_1
+    5131: bastore
+    5132: dup
+    5133: bipush        19
+    5135: iconst_1
+    5136: bastore
+    5137: dup
+    5138: bipush        20
+    5140: iconst_1
+    5141: bastore
+    5142: dup
+    5143: bipush        21
+    5145: iconst_1
+    5146: bastore
+    5147: dup
+    5148: bipush        22
+    5150: iconst_1
+    5151: bastore
+    5152: dup
+    5153: bipush        23
+    5155: iconst_1
+    5156: bastore
+    5157: dup
+    5158: bipush        24
+    5160: iconst_1
+    5161: bastore
+    5162: dup
+    5163: bipush        25
+    5165: iconst_1
+    5166: bastore
+    5167: dup
+    5168: bipush        26
+    5170: iconst_1
+    5171: bastore
+    5172: dup
+    5173: bipush        27
+    5175: iconst_1
+    5176: bastore
+    5177: dup
+    5178: bipush        28
+    5180: iconst_1
+    5181: bastore
+    5182: dup
+    5183: bipush        29
+    5185: iconst_1
+    5186: bastore
+    5187: dup
+    5188: bipush        30
+    5190: iconst_1
+    5191: bastore
+    5192: dup
+    5193: bipush        31
+    5195: iconst_1
+    5196: bastore
+    5197: dup
+    5198: bipush        32
+    5200: iconst_1
+    5201: bastore
+    5202: dup
+    5203: bipush        33
+    5205: iconst_1
+    5206: bastore
+    5207: dup
+    5208: bipush        34
+    5210: iconst_1
+    5211: bastore
+    5212: dup
+    5213: bipush        35
+    5215: iconst_1
+    5216: bastore
+    5217: dup
+    5218: bipush        36
+    5220: iconst_2
+    5221: bastore
+    5222: dup
+    5223: bipush        37
+    5225: iconst_2
+    5226: bastore
+    5227: dup
+    5228: bipush        38
+    5230: iconst_1
+    5231: bastore
+    5232: dup
+    5233: bipush        39
+    5235: iconst_2
+    5236: bastore
+    5237: dup
+    5238: bipush        40
+    5240: iconst_2
+    5241: bastore
+    5242: dup
+    5243: bipush        41
+    5245: iconst_1
+    5246: bastore
+    5247: dup
+    5248: bipush        42
+    5250: iconst_1
+    5251: bastore
+    5252: dup
+    5253: bipush        43
+    5255: iconst_1
+    5256: bastore
+    5257: putstatic     #47                 // Field f:[B
+    5260: bipush        44
+    5262: newarray       byte
+    5264: dup
+    5265: iconst_0
+    5266: iconst_0
+    5267: bastore
+    5268: dup
+    5269: iconst_1
+    5270: iconst_0
+    5271: bastore
+    5272: dup
+    5273: iconst_2
+    5274: iconst_0
+    5275: bastore
+    5276: dup
+    5277: iconst_3
+    5278: iconst_0
+    5279: bastore
+    5280: dup
+    5281: iconst_4
+    5282: iconst_0
+    5283: bastore
+    5284: dup
+    5285: iconst_5
+    5286: iconst_0
+    5287: bastore
+    5288: dup
+    5289: bipush        6
+    5291: iconst_0
+    5292: bastore
+    5293: dup
+    5294: bipush        7
+    5296: iconst_0
+    5297: bastore
+    5298: dup
+    5299: bipush        8
+    5301: iconst_0
+    5302: bastore
+    5303: dup
+    5304: bipush        9
+    5306: iconst_0
+    5307: bastore
+    5308: dup
+    5309: bipush        10
+    5311: iconst_0
+    5312: bastore
+    5313: dup
+    5314: bipush        11
+    5316: iconst_0
+    5317: bastore
+    5318: dup
+    5319: bipush        12
+    5321: iconst_0
+    5322: bastore
+    5323: dup
+    5324: bipush        13
+    5326: iconst_0
+    5327: bastore
+    5328: dup
+    5329: bipush        14
+    5331: iconst_0
+    5332: bastore
+    5333: dup
+    5334: bipush        15
+    5336: iconst_0
+    5337: bastore
+    5338: dup
+    5339: bipush        16
+    5341: iconst_0
+    5342: bastore
+    5343: dup
+    5344: bipush        17
+    5346: iconst_0
+    5347: bastore
+    5348: dup
+    5349: bipush        18
+    5351: iconst_0
+    5352: bastore
+    5353: dup
+    5354: bipush        19
+    5356: bipush        -34
+    5358: bastore
+    5359: dup
+    5360: bipush        20
+    5362: bipush        -65
+    5364: bastore
+    5365: dup
+    5366: bipush        21
+    5368: iconst_0
+    5369: bastore
+    5370: dup
+    5371: bipush        22
+    5373: bipush        -17
+    5375: bastore
+    5376: dup
+    5377: bipush        23
+    5379: bipush        -30
+    5381: bastore
+    5382: dup
+    5383: bipush        24
+    5385: bipush        -39
+    5387: bastore
+    5388: dup
+    5389: bipush        25
+    5391: iconst_0
+    5392: bastore
+    5393: dup
+    5394: bipush        26
+    5396: iconst_0
+    5397: bastore
+    5398: dup
+    5399: bipush        27
+    5401: bipush        -19
+    5403: bastore
+    5404: dup
+    5405: bipush        28
+    5407: iconst_0
+    5408: bastore
+    5409: dup
+    5410: bipush        29
+    5412: bipush        -24
+    5414: bastore
+    5415: dup
+    5416: bipush        30
+    5418: bipush        -50
+    5420: bastore
+    5421: dup
+    5422: bipush        31
+    5424: bipush        -68
+    5426: bastore
+    5427: dup
+    5428: bipush        32
+    5430: iconst_0
+    5431: bastore
+    5432: dup
+    5433: bipush        33
+    5435: bipush        -17
+    5437: bastore
+    5438: dup
+    5439: bipush        34
+    5441: bipush        -34
+    5443: bastore
+    5444: dup
+    5445: bipush        35
+    5447: bipush        -50
+    5449: bastore
+    5450: dup
+    5451: bipush        36
+    5453: iconst_0
+    5454: bastore
+    5455: dup
+    5456: bipush        37
+    5458: iconst_0
+    5459: bastore
+    5460: dup
+    5461: bipush        38
+    5463: iconst_0
+    5464: bastore
+    5465: dup
+    5466: bipush        39
+    5468: iconst_0
+    5469: bastore
+    5470: dup
+    5471: bipush        40
+    5473: iconst_0
+    5474: bastore
+    5475: dup
+    5476: bipush        41
+    5478: iconst_0
+    5479: bastore
+    5480: dup
+    5481: bipush        42
+    5483: iconst_0
+    5484: bastore
+    5485: dup
+    5486: bipush        43
+    5488: iconst_0
+    5489: bastore
+    5490: putstatic     #50                 // Field g:[B
+    5493: bipush        44
+    5495: newarray       byte
+    5497: dup
+    5498: iconst_0
+    5499: iconst_m1
+    5500: bastore
+    5501: dup
+    5502: iconst_1
+    5503: iconst_m1
+    5504: bastore
+    5505: dup
+    5506: iconst_2
+    5507: iconst_m1
+    5508: bastore
+    5509: dup
+    5510: iconst_3
+    5511: iconst_m1
+    5512: bastore
+    5513: dup
+    5514: iconst_4
+    5515: iconst_m1
+    5516: bastore
+    5517: dup
+    5518: iconst_5
+    5519: iconst_m1
+    5520: bastore
+    5521: dup
+    5522: bipush        6
+    5524: iconst_m1
+    5525: bastore
+    5526: dup
+    5527: bipush        7
+    5529: iconst_m1
+    5530: bastore
+    5531: dup
+    5532: bipush        8
+    5534: iconst_m1
+    5535: bastore
+    5536: dup
+    5537: bipush        9
+    5539: iconst_m1
+    5540: bastore
+    5541: dup
+    5542: bipush        10
+    5544: iconst_m1
+    5545: bastore
+    5546: dup
+    5547: bipush        11
+    5549: iconst_m1
+    5550: bastore
+    5551: dup
+    5552: bipush        12
+    5554: iconst_m1
+    5555: bastore
+    5556: dup
+    5557: bipush        13
+    5559: iconst_m1
+    5560: bastore
+    5561: dup
+    5562: bipush        14
+    5564: iconst_m1
+    5565: bastore
+    5566: dup
+    5567: bipush        15
+    5569: iconst_m1
+    5570: bastore
+    5571: dup
+    5572: bipush        16
+    5574: iconst_m1
+    5575: bastore
+    5576: dup
+    5577: bipush        17
+    5579: iconst_m1
+    5580: bastore
+    5581: dup
+    5582: bipush        18
+    5584: iconst_m1
+    5585: bastore
+    5586: dup
+    5587: bipush        19
+    5589: iconst_m1
+    5590: bastore
+    5591: dup
+    5592: bipush        20
+    5594: iconst_m1
+    5595: bastore
+    5596: dup
+    5597: bipush        21
+    5599: iconst_m1
+    5600: bastore
+    5601: dup
+    5602: bipush        22
+    5604: iconst_m1
+    5605: bastore
+    5606: dup
+    5607: bipush        23
+    5609: iconst_m1
+    5610: bastore
+    5611: dup
+    5612: bipush        24
+    5614: iconst_m1
+    5615: bastore
+    5616: dup
+    5617: bipush        25
+    5619: iconst_m1
+    5620: bastore
+    5621: dup
+    5622: bipush        26
+    5624: iconst_m1
+    5625: bastore
+    5626: dup
+    5627: bipush        27
+    5629: iconst_m1
+    5630: bastore
+    5631: dup
+    5632: bipush        28
+    5634: iconst_m1
+    5635: bastore
+    5636: dup
+    5637: bipush        29
+    5639: iconst_m1
+    5640: bastore
+    5641: dup
+    5642: bipush        30
+    5644: iconst_m1
+    5645: bastore
+    5646: dup
+    5647: bipush        31
+    5649: iconst_m1
+    5650: bastore
+    5651: dup
+    5652: bipush        32
+    5654: iconst_m1
+    5655: bastore
+    5656: dup
+    5657: bipush        33
+    5659: iconst_m1
+    5660: bastore
+    5661: dup
+    5662: bipush        34
+    5664: iconst_m1
+    5665: bastore
+    5666: dup
+    5667: bipush        35
+    5669: iconst_m1
+    5670: bastore
+    5671: dup
+    5672: bipush        36
+    5674: iconst_m1
+    5675: bastore
+    5676: dup
+    5677: bipush        37
+    5679: iconst_m1
+    5680: bastore
+    5681: dup
+    5682: bipush        38
+    5684: iconst_m1
+    5685: bastore
+    5686: dup
+    5687: bipush        39
+    5689: iconst_m1
+    5690: bastore
+    5691: dup
+    5692: bipush        40
+    5694: iconst_m1
+    5695: bastore
+    5696: dup
+    5697: bipush        41
+    5699: iconst_m1
+    5700: bastore
+    5701: dup
+    5702: bipush        42
+    5704: iconst_m1
+    5705: bastore
+    5706: dup
+    5707: bipush        43
+    5709: iconst_m1
+    5710: bastore
+    5711: putstatic     #52                 // Field h:[B
+    5714: iconst_4
+    5715: newarray       byte
+    5717: dup
+    5718: iconst_0
+    5719: iconst_4
+    5720: bastore
+    5721: dup
+    5722: iconst_1
+    5723: iconst_1
+    5724: bastore
+    5725: dup
+    5726: iconst_2
+    5727: iconst_0
+    5728: bastore
+    5729: dup
+    5730: iconst_3
+    5731: iconst_1
+    5732: bastore
+    5733: putstatic     #54                 // Field i:[B
+    5736: iconst_4
+    5737: newarray       byte
+    5739: dup
+    5740: iconst_0
+    5741: iconst_1
+    5742: bastore
+    5743: dup
+    5744: iconst_1
+    5745: iconst_0
+    5746: bastore
+    5747: dup
+    5748: iconst_2
+    5749: iconst_0
+    5750: bastore
+    5751: dup
+    5752: iconst_3
+    5753: iconst_0
+    5754: bastore
+    5755: putstatic     #56                 // Field j:[B
+    5758: iconst_4
+    5759: newarray       byte
+    5761: dup
+    5762: iconst_0
+    5763: iconst_5
+    5764: bastore
+    5765: dup
+    5766: iconst_1
+    5767: iconst_0
+    5768: bastore
+    5769: dup
+    5770: iconst_2
+    5771: iconst_0
+    5772: bastore
+    5773: dup
+    5774: iconst_3
+    5775: iconst_0
+    5776: bastore
+    5777: putstatic     #58                 // Field k:[B
+    5780: iconst_4
+    5781: newarray       byte
+    5783: dup
+    5784: iconst_0
+    5785: iconst_1
+    5786: bastore
+    5787: dup
+    5788: iconst_1
+    5789: iconst_0
+    5790: bastore
+    5791: dup
+    5792: iconst_2
+    5793: iconst_0
+    5794: bastore
+    5795: dup
+    5796: iconst_3
+    5797: iconst_0
+    5798: bastore
+    5799: putstatic     #60                 // Field l:[B
+    5802: iconst_4
+    5803: newarray       short
+    5805: dup
+    5806: iconst_0
+    5807: sipush        162
+    5810: sastore
+    5811: dup
+    5812: iconst_1
+    5813: bipush        74
+    5815: sastore
+    5816: dup
+    5817: iconst_2
+    5818: bipush        41
+    5820: sastore
+    5821: dup
+    5822: iconst_3
+    5823: bipush        86
+    5825: sastore
+    5826: putstatic     #25                 // Field S:[S
+    5829: iconst_4
+    5830: newarray       byte
+    5832: dup
+    5833: iconst_0
+    5834: bipush        -96
+    5836: bastore
+    5837: dup
+    5838: iconst_1
+    5839: bipush        -30
+    5841: bastore
+    5842: dup
+    5843: iconst_2
+    5844: bipush        -35
+    5846: bastore
+    5847: dup
+    5848: iconst_3
+    5849: bipush        -30
+    5851: bastore
+    5852: putstatic     #62                 // Field m:[B
+    5855: bipush        49
+    5857: newarray       short
+    5859: dup
+    5860: iconst_0
+    5861: bipush        47
+    5863: sastore
+    5864: dup
+    5865: iconst_1
+    5866: bipush        76
+    5868: sastore
+    5869: dup
+    5870: iconst_2
+    5871: bipush        80
+    5873: sastore
+    5874: dup
+    5875: iconst_3
+    5876: bipush        34
+    5878: sastore
+    5879: dup
+    5880: iconst_4
+    5881: bipush        35
+    5883: sastore
+    5884: dup
+    5885: iconst_5
+    5886: bipush        36
+    5888: sastore
+    5889: dup
+    5890: bipush        6
+    5892: bipush        37
+    5894: sastore
+    5895: dup
+    5896: bipush        7
+    5898: bipush        89
+    5900: sastore
+    5901: dup
+    5902: bipush        8
+    5904: bipush        31
+    5906: sastore
+    5907: dup
+    5908: bipush        9
+    5910: bipush        32
+    5912: sastore
+    5913: dup
+    5914: bipush        10
+    5916: bipush        33
+    5918: sastore
+    5919: dup
+    5920: bipush        11
+    5922: bipush        41
+    5924: sastore
+    5925: dup
+    5926: bipush        12
+    5928: bipush        42
+    5930: sastore
+    5931: dup
+    5932: bipush        13
+    5934: bipush        43
+    5936: sastore
+    5937: dup
+    5938: bipush        14
+    5940: bipush        101
+    5942: sastore
+    5943: dup
+    5944: bipush        15
+    5946: bipush        68
+    5948: sastore
+    5949: dup
+    5950: bipush        16
+    5952: bipush        79
+    5954: sastore
+    5955: dup
+    5956: bipush        17
+    5958: bipush        78
+    5960: sastore
+    5961: dup
+    5962: bipush        18
+    5964: bipush        77
+    5966: sastore
+    5967: dup
+    5968: bipush        19
+    5970: bipush        75
+    5972: sastore
+    5973: dup
+    5974: bipush        20
+    5976: bipush        50
+    5978: sastore
+    5979: dup
+    5980: bipush        21
+    5982: bipush        61
+    5984: sastore
+    5985: dup
+    5986: bipush        22
+    5988: bipush        38
+    5990: sastore
+    5991: dup
+    5992: bipush        23
+    5994: bipush        39
+    5996: sastore
+    5997: dup
+    5998: bipush        24
+    6000: bipush        40
+    6002: sastore
+    6003: dup
+    6004: bipush        25
+    6006: bipush        46
+    6008: sastore
+    6009: dup
+    6010: bipush        26
+    6012: bipush        64
+    6014: sastore
+    6015: dup
+    6016: bipush        27
+    6018: bipush        48
+    6020: sastore
+    6021: dup
+    6022: bipush        28
+    6024: bipush        65
+    6026: sastore
+    6027: dup
+    6028: bipush        29
+    6030: bipush        62
+    6032: sastore
+    6033: dup
+    6034: bipush        30
+    6036: bipush        44
+    6038: sastore
+    6039: dup
+    6040: bipush        31
+    6042: bipush        51
+    6044: sastore
+    6045: dup
+    6046: bipush        32
+    6048: bipush        45
+    6050: sastore
+    6051: dup
+    6052: bipush        33
+    6054: bipush        81
+    6056: sastore
+    6057: dup
+    6058: bipush        34
+    6060: bipush        82
+    6062: sastore
+    6063: dup
+    6064: bipush        35
+    6066: bipush        83
+    6068: sastore
+    6069: dup
+    6070: bipush        36
+    6072: bipush        60
+    6074: sastore
+    6075: dup
+    6076: bipush        37
+    6078: bipush        63
+    6080: sastore
+    6081: dup
+    6082: bipush        38
+    6084: bipush        94
+    6086: sastore
+    6087: dup
+    6088: bipush        39
+    6090: bipush        86
+    6092: sastore
+    6093: dup
+    6094: bipush        40
+    6096: bipush        88
+    6098: sastore
+    6099: dup
+    6100: bipush        41
+    6102: bipush        97
+    6104: sastore
+    6105: dup
+    6106: bipush        42
+    6108: bipush        102
+    6110: sastore
+    6111: dup
+    6112: bipush        43
+    6114: bipush        49
+    6116: sastore
+    6117: dup
+    6118: bipush        44
+    6120: bipush        113
+    6122: sastore
+    6123: dup
+    6124: bipush        45
+    6126: bipush        116
+    6128: sastore
+    6129: dup
+    6130: bipush        46
+    6132: bipush        117
+    6134: sastore
+    6135: dup
+    6136: bipush        47
+    6138: bipush        118
+    6140: sastore
+    6141: dup
+    6142: bipush        48
+    6144: bipush        72
+    6146: sastore
+    6147: putstatic     #26                 // Field T:[S
+    6150: return
+}
