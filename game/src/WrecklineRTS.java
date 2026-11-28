@@ -142,7 +142,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         captor.x=neutralBase.laneX+.5;captor.y=neutralBase.laneY+.5;
         for(int i=0;i<Balance.BASE_CAPTURE_TICKS+1;i++)g.captureTick(neutralBase);
         require(neutralBase.owner==Faction.PLAYER,"abandoned base capture");
-        Building neutralFactory=g.buildings.stream().filter(b->b.kind==Kind.FACTORY&&b.owner==Faction.NEUTRAL&&visibleTo(Faction.AI,b.x,b.y)).findFirst().orElseThrow();
+        Building neutralFactory=g.buildings.stream().filter(b->b.kind==Kind.FACTORY&&b.owner==Faction.NEUTRAL&&g.visibleTo(Faction.PLAYER,b.x,b.y)).findFirst().orElseThrow();
         captor.x=neutralFactory.laneX+.5;captor.y=neutralFactory.laneY+.5;
         for(int i=0;i<Balance.CAPTURE_TICKS+1;i++)g.captureTick(neutralFactory);
         require(neutralFactory.owner==Faction.PLAYER,"factory capture");
