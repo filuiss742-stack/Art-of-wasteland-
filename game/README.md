@@ -19,6 +19,7 @@ java -cp build/classes Wreckline
 - 3/4/5: select weapon (machine gun / cannon / rocket).
 - 6/7: select armor (light / heavy).
 - B: assemble a vehicle from the selected modules (28 scrap).
+- C, then left click: construct a repair cradle (45 scrap); nearby units recover armor, frame and weapon integrity using scrap.
 - P: pause.
 - R: restart after victory or defeat.
 
