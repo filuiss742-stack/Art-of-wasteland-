@@ -30,6 +30,12 @@ If original resources cannot be extracted, terrain has a procedural fallback. Th
 - Army cap applies to both factions. AI uses local vision and must scout to find targets; it receives no hidden resource or production bonuses.
 - Victory/defeat occurs only when one side has lost all controlled bases. The introductory briefing is skippable; match events and both endings are shown in-game.
 
+## Android build and touch controls
+
+A native landscape Android adaptation is included in `android/`. It is a separate Android Canvas client because the desktop Swing renderer cannot run on Android. The Android app has a touch-first control layout: tap a friendly unit to select it, tap a neutral building to send the selected tank to its capture lane, tap an enemy factory/lab to attack it, drag the map to pan, and use the on-screen virtual joystick for direct movement. The bottom command bar queues tanks/scavengers, starts research, repairs the lab, pauses, and restarts. It uses image resources extracted from the supplied original JARs; no internet artwork is used.
+
+CI builds `app-debug.apk` and publishes it alongside the desktop JAR. Install the APK on an Android device (allow installation from the source used to open it), then launch **Wreckline RTS** in landscape orientation. Android gameplay is a native first playable adaptation; it is not yet feature-parity with the desktop simulation and should be play-tested on a physical device for touch ergonomics and performance.
+
 ## Controls
 
 - Any key / click: dismiss the skippable opening briefing.
