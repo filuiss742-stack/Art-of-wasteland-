@@ -26,6 +26,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y xvfb
+      - name: Extract original game art resources
+        run: |
+          set -euo pipefail
+          python3 tools/extract_original_assets.py | tee analysis/verification/original-assets.log
+          mkdir -p build/classes/assets/original
+          cp -R build/assets/original/. build/classes/assets/original/
       - name: Compile
         run: |
           set -euo pipefail
@@ -64,4 +70,5 @@ jobs:
           path: |
             build/wreckline.jar
             build/wreckline-screenshot.png
+            build/assets/original/
             analysis/verification/
