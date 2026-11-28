@@ -123,7 +123,7 @@ public final class MainActivity extends Activity {
             p.setColor(0xffaeb7ad);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(3);c.drawRect(x-30,y-21,x+30,y+19,p);p.setStyle(Paint.Style.FILL);
             p.setColor(0xffd9e0d7);p.setTextSize(13);p.setTextAlign(Paint.Align.CENTER);c.drawText(b.name,x,y-39,p);
             p.setColor(b.owner==0?0xff5be09b:b.owner==1?0xffff695d:0xffd5bd6c);c.drawCircle(x+31,y-23,5,p);
-            if(b.capture>0){p.setColor(0xff101514);c.drawRect(x-34,y+32,x+34,y+38,p);p.setColor(0xff58d89a);c.drawRect(x-34,y+32,x-34+68*b.capture,p);}
+            if(b.capture>0){p.setColor(0xff101514);c.drawRect(x-34,y+32,x+34,y+38,p);p.setColor(0xff58d89a);c.drawRect(x-34,y+32,x-34+68*b.capture,y+38,p);}
         }
         void drawUnit(Canvas c,Unit u){
             Bitmap sprite=u.team==0?texture("chassis_green_1","body1","chassis_green"):texture("chassis_red","body2");
