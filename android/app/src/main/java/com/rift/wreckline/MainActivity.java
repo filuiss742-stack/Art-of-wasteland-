@@ -22,7 +22,7 @@ public final class MainActivity extends Activity {
         boolean base(){return type==Type.HQ||type==Type.BASE;}
     }
     static final class Unit {
-        int id,hp,max,cool=0,targetX,targetY,clear=0;double x,y;Side owner;Type type;boolean moving;
+        int id,hp,max,cool=0,targetX,targetY,clear=0,targetBuilding=-1;double x,y;Side owner;Type type;boolean moving;
         Unit(int id,Side s,Type t,int x,int y){this.id=id;owner=s;type=t;this.x=x+.5;this.y=y+.5;max=hp=t==Type.SCAV?90:180;targetX=x;targetY=y;}
     }
     static final class Rubble {int x,y,progress;boolean gone;Rubble(int x,int y){this.x=x;this.y=y;}}
@@ -72,7 +72,7 @@ public final class MainActivity extends Activity {
             for(Unit u:new ArrayList<>(units)){
                 if(u.cool>0)u.cool--;
                 if(u.moving){double dx=u.targetX+.5-u.x,dy=u.targetY+.5-u.y,d=Math.hypot(dx,dy);if(d<.12)u.moving=false;else{double speed=u.type==Type.SCAV?.045:.065;double nx=u.x+dx/d*speed,ny=u.y+dy/d*speed;if(!blocked((int)nx,(int)ny)){u.x=nx;u.y=ny;}}}
-                if(u.type==Type.TANK){Unit enemy=nearest(u);if(enemy!=null&&Math.hypot(enemy.x-u.x,enemy.y-u.y)<5&&u.cool==0){shells.add(new Shell(u,enemy));u.cool=48;} }
+                if(u.type==Type.TANK){Unit enemy=nearest(u);if(enemy!=null&&Math.hypot(enemy.x-u.x,enemy.y-u.y)<5&&u.cool==0){shells.add(new Shell(u,enemy));u.cool=48;}else if(u.targetBuilding>0){Building target=null;for(Building b:buildings)if(b.id==u.targetBuilding)target=b;if(target==null||target.hp<=0||target.owner==u.owner||target.type==Type.HQ){u.targetBuilding=-1;}else{double bx=target.x+target.w/2.0,by=target.y+target.h/2.0;if(Math.hypot(bx-u.x,by-u.y)<5){if(u.cool==0){target.hp-=16;u.cool=48;if(target.hp<=0&&target.type==Type.LAB){state(target.owner).labBroken=true;say("Alien laboratory destroyed. Research suspended.");}}}else{u.targetX=(int)bx;u.targetY=(int)by;u.moving=true;}}}}
                 if(u.type==Type.SCAV){for(Rubble r:rubble)if(!r.gone&&Math.hypot(r.x+.5-u.x,r.y+.5-u.y)<1.1){if(++r.progress>140){r.gone=true;State st=state(u.owner);st.credits+=45;st.metal+=8;say("Ruin cleared: resources recovered, cover removed.");}}}
             }
             for(Shell sh:new ArrayList<>(shells)){double dx=sh.tx-sh.x,dy=sh.ty-sh.y,d=Math.hypot(dx,dy);if(d<.25){Unit target=unit(sh.target);if(target!=null){int dmg=16;for(Rubble r:rubble)if(!r.gone&&Math.abs(target.x-r.x)<1.4&&Math.abs(target.y-r.y)<1.4)dmg=10;target.hp-=dmg;}shells.remove(sh);}else{sh.x+=dx/d*.24;sh.y+=dy/d*.24;}}
@@ -92,7 +92,7 @@ public final class MainActivity extends Activity {
         void research(boolean advanced){if(!labOnline(Side.HUMAN)||human.research>0){say("Laboratory offline or busy.");return;}int c=advanced?170:110,m=advanced?55:28;if(human.credits<c||human.metal<m){say("Insufficient research resources.");return;}human.credits-=c;human.metal-=m;human.research=300;human.advancedResearch=advanced;say("Research started.");}
         void repair(){if(!human.labBroken||humanHQ.owner!=Side.HUMAN||human.credits<220||human.metal<55){say("Lab repair unavailable.");return;}human.credits-=220;human.metal-=55;human.labBroken=false;humanLab.hp=humanLab.max;humanLab.owner=Side.HUMAN;say("Laboratory repaired.");}
         void select(int x,int y){for(Unit u:units)if(u.owner==Side.HUMAN&&Math.hypot(u.x-(x+.5),u.y-(y+.5))<.85){selected=u.id;say(u.type+" selected.");return;}selected=-1;}
-        void moveSelected(int x,int y){Unit u=unit(selected);if(u==null)return;Building b=buildingAt(x,y);if(b!=null&&b.owner!=Side.HUMAN){u.targetX=b.lx;u.targetY=b.ly;}else{u.targetX=Math.max(0,Math.min(MW-1,x));u.targetY=Math.max(0,Math.min(MH-1,y));}u.moving=true;}
+        void moveSelected(int x,int y){Unit u=unit(selected);if(u==null)return;Building b=buildingAt(x,y);if(b!=null&&b.owner==Side.ALIEN&&b.type!=Type.HQ){u.targetBuilding=b.id;u.targetX=b.x;u.targetY=b.y;}else if(b!=null&&b.owner!=Side.HUMAN){u.targetBuilding=-1;u.targetX=b.lx;u.targetY=b.ly;}else{u.targetBuilding=-1;u.targetX=Math.max(0,Math.min(MW-1,x));u.targetY=Math.max(0,Math.min(MH-1,y));}u.moving=true;}
         void joystickOrder(float dx,float dy){Unit u=unit(selected);if(u==null||Math.hypot(dx,dy)<.22)return;u.targetX=Math.max(0,Math.min(MW-1,(int)u.x+Math.round(dx*4)));u.targetY=Math.max(0,Math.min(MH-1,(int)u.y+Math.round(dy*4)));u.moving=true;}
         @Override protected void onDraw(Canvas c){super.onDraw(c);float w=getWidth(),h=getHeight();hudY=h-108;tile=Math.min((w-30)/28f,(hudY-16)/18f);tile=Math.max(12,Math.min(34,tile));mapW=tile*28;mapH=tile*18;originX=(w-mapW)/2;originY=8;
             c.drawColor(Color.rgb(12,18,21));drawMap(c);drawHud(c);drawControls(c);
