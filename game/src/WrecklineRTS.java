@@ -50,7 +50,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
     static final class Unit {
         final int id; final Faction owner; final Kind kind;
         double x,y; int hp,maxHp,cooldown,buildProgress; Weapon weapon; boolean selected,moving;
-        int tx,ty,clearTarget=-1;
+        int tx,ty,clearTarget=-1,targetBuildingId=-1;
         Unit(int id,Faction owner,Kind kind,int x,int y){
             this.id=id;this.owner=owner;this.kind=kind;this.x=x+.5;this.y=y+.5;
             maxHp=hp=kind==Kind.SCAVENGER?Balance.SCAV_HP:Balance.TANK_HP;
@@ -264,6 +264,15 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
     void combatTick(Unit u){
         if(!u.combat())return;if(u.cooldown>0)u.cooldown--;
         Unit target=nearestEnemy(u);
+        if(target==null&&u.targetBuildingId>0){
+            Building b=building(u.targetBuildingId);
+            if(b==null||!b.active()||b.owner==u.owner||b.kind==Kind.HQ){u.targetBuildingId=-1;}
+            else{double bx=b.x+b.w/2.0,by=b.y+b.h/2.0,d=Math.hypot(bx-u.x,by-u.y);
+                if(d<=Balance.TANK_RANGE){if(u.cooldown==0){damageBuilding(b,u.weapon==Weapon.HEAVY_CANNON?Balance.ADV_DAMAGE:Balance.TANK_DAMAGE);u.cooldown=Balance.FIRE_COOLDOWN;}}
+                else orderMove(u,(int)bx,(int)by);
+                return;
+            }
+        }
         if(target!=null){double d=Math.hypot(target.x-u.x,target.y-u.y);if(d<=Balance.TANK_RANGE){if(u.cooldown==0){projectiles.add(new Projectile(u.x,u.y,target.x,target.y,u.weapon==Weapon.HEAVY_CANNON?Balance.ADV_DAMAGE:Balance.TANK_DAMAGE,u.owner,target.id));u.cooldown=Balance.FIRE_COOLDOWN;}}else if(u.owner==Faction.AI)orderAIMove(u,(int)target.x,(int)target.y);return;}
         if(u.owner==Faction.AI){Building h=building(playerHQ);if(h!=null&&visibleTo(Faction.AI,h.x,h.y))orderAIMove(u,h.laneX,h.laneY);}
     }
@@ -340,7 +349,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
     @Override public void keyPressed(KeyEvent e){int k=e.getKeyCode();if(k>=0&&k<keyState.length)keyState[k]=1;if(k==KeyEvent.VK_P)paused=!paused;if(k==KeyEvent.VK_R&&(won||lost))newGame();if(k==KeyEvent.VK_1)queueUnit(Faction.PLAYER,Kind.TANK);if(k==KeyEvent.VK_2)queueUnit(Faction.PLAYER,Kind.SCAVENGER);if(k==KeyEvent.VK_3)startResearch(Faction.PLAYER,false);if(k==KeyEvent.VK_4)startResearch(Faction.PLAYER,true);if(k==KeyEvent.VK_5)repairLab(Faction.PLAYER);if(k==KeyEvent.VK_6&&selected!=null)installAdvancedWeapon(selected);if(k==KeyEvent.VK_B)buildMode=!buildMode;}
     @Override public void keyReleased(KeyEvent e){int k=e.getKeyCode();if(k>=0&&k<keyState.length)keyState[k]=0;}
     @Override public void keyTyped(KeyEvent e){}
-    @Override public void mousePressed(MouseEvent e){requestFocusInWindow();if(e.getX()>=Balance.VIEW_W*Balance.TILE||e.getY()<Balance.HUD)return;int x=worldX(e.getX()),y=worldY(e.getY());if(x<0||y<0||x>=Balance.MAP_W||y>=Balance.MAP_H)return;if(e.getButton()==MouseEvent.BUTTON1){if(buildMode){if(buildFactory(Faction.PLAYER,x,y))setStatus("Factory foundation placed.");else setStatus("Cannot build here or insufficient resources.");buildMode=false;}else selectAt(x,y);}else if(e.getButton()==MouseEvent.BUTTON3){if(selected!=null)orderMove(selected,x,y);else{Building b=buildings.stream().filter(q->q.kind==Kind.FACTORY&&q.owner==Faction.NEUTRAL).min(Comparator.comparingDouble(q->Math.hypot(q.laneX-x,q.laneY-y))).orElse(null);if(b!=null)assignCapture(Faction.PLAYER,b);}}}
+    @Override public void mousePressed(MouseEvent e){requestFocusInWindow();if(e.getX()>=Balance.VIEW_W*Balance.TILE||e.getY()<Balance.HUD)return;int x=worldX(e.getX()),y=worldY(e.getY());if(x<0||y<0||x>=Balance.MAP_W||y>=Balance.MAP_H)return;if(e.getButton()==MouseEvent.BUTTON1){if(buildMode){if(buildFactory(Faction.PLAYER,x,y))setStatus("Factory foundation placed.");else setStatus("Cannot build here or insufficient resources.");buildMode=false;}else selectAt(x,y);}else if(e.getButton()==MouseEvent.BUTTON3){if(selected!=null){Building target=buildings.stream().filter(b->b.owner==Faction.AI&&b.kind!=Kind.HQ&&visibleTo(Faction.PLAYER,b.x,b.y)&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h).findFirst().orElse(null);if(target!=null&&selected.combat()){selected.targetBuildingId=target.id;orderMove(selected,target.x,target.y);}else orderMove(selected,x,y);}else{Building b=buildings.stream().filter(q->q.kind==Kind.FACTORY&&q.owner==Faction.NEUTRAL).min(Comparator.comparingDouble(q->Math.hypot(q.laneX-x,q.laneY-y))).orElse(null);if(b!=null)assignCapture(Faction.PLAYER,b);}}}
     @Override public void mouseMoved(MouseEvent e){mouseX=e.getX();mouseY=e.getY();}
     @Override public void mouseDragged(MouseEvent e){mouseMoved(e);}
     @Override public void mouseClicked(MouseEvent e){}
