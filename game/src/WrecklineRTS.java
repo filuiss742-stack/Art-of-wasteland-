@@ -165,6 +165,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         g.damageBuilding(g.building(g.playerLab),99999);require(!g.labAccessible(Faction.PLAYER),"destroyed lab inaccessible");
         int pausedProgress=ps.researchTicks;g.researchTick(Faction.PLAYER);require(ps.researchTicks==pausedProgress,"destroyed lab pauses research");
         ps.credits=5000;ps.materials=1000;g.repairLab(Faction.PLAYER);require(g.labAccessible(Faction.PLAYER),"repaired lab accessible");
+        for(int i=0;i<ps.researchTicks+2;i++)g.researchTick(Faction.PLAYER);require(ps.scavengerUnlocked,"paused research resumes and completes after repair");
         g.startResearch(Faction.PLAYER,true);for(int i=0;i<Balance.RESEARCH_TICKS+2;i++)g.researchTick(Faction.PLAYER);
         require(ps.advancedUnlocked,"advanced research completes");
         Unit upgraded=g.units.stream().filter(u->u.owner==Faction.PLAYER&&u.combat()).findFirst().orElseThrow();
