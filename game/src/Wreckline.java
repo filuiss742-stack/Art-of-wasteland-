@@ -102,8 +102,8 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
         Unit worker=g.units.get(0);worker.x=g.deposits.get(0).x;worker.y=g.deposits.get(0).y;int before=g.scrap;for(int i=0;i<140;i++)g.updateWorker(worker);require(g.scrap>before,"metal extraction");
         int stock=g.weaponStock[1];g.scrap=200;g.assemble(Chassis.TRACKS,Weapon.CANNON,Armor.HEAVY);require(g.weaponStock[1]==stock-1,"modular construction");
         Unit enemy=g.units.stream().filter(u->u.side==Side.ENEMY).findFirst().orElseThrow();double oldArmor=enemy.armorHp;g.applyDamage(enemy,50);require(enemy.armorHp<oldArmor,"armor absorbs damage");double oldFrame=enemy.frameHp;enemy.armorHp=0;g.applyDamage(enemy,50);require(enemy.frameHp<oldFrame,"frame takes damage after armor");
-        enemy.frameHp=1;enemy.armorHp=0;enemy.weaponHp=0;g.destroyUnit(enemy);require(!g.wrecks.isEmpty(),"combat creates wreck");
-        Wreck wreck=g.wrecks.get(0);worker.x=wreck.x;worker.y=wreck.y;wreck.salvageClock=99;int oldModules=g.chassisStock[0]+g.weaponStock[1]+g.armorStock[1];g.salvageWreck(worker,wreck);require(g.chassisStock[0]+g.weaponStock[1]+g.armorStock[1]>oldModules,"wreck recovers components");
+        enemy.frameHp=0;enemy.armorHp=100;enemy.weaponHp=40;g.destroyUnit(enemy);require(!g.wrecks.isEmpty(),"combat creates wreck");
+        Wreck wreck=g.wrecks.get(0);worker.x=wreck.x;worker.y=wreck.y;wreck.salvageClock=99;int oldModules=g.weaponStock[1]+g.armorStock[1];g.salvageWreck(worker,wreck);require(g.weaponStock[1]+g.armorStock[1]>oldModules,"wreck recovers components");
         Wreckline victory=new Wreckline();victory.timer.stop();victory.enemyCore.hp=1;victory.damageStructure(victory.enemyCore,5);require(victory.won,"victory condition");
         Wreckline defeat=new Wreckline();defeat.timer.stop();defeat.hq.hp=1;defeat.damageStructure(defeat.hq,5);require(defeat.lost,"defeat condition");
         victory.restartState();require(!victory.won&&!victory.lost&&victory.units.size()==5,"restart state");
