@@ -185,7 +185,7 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
     }
     void damageStructure(Structure b,double damage){b.hp-=damage;if(b.hp<=0){if(b==enemyCore)won=true;if(b==hq)lost=true;}}
     void updateWorld(){
-        tick++;if(messageTicks>0)messageTicks--;
+        tick++;if(messageTicks>0)messageTicks--;if(tick%12==0)repairCradles();
         for(Unit u:new ArrayList<>(units)){if(u.role.startsWith("RECOVERY"))updateWorker(u);else updateUnit(u);}
         updateShots();checkEnd();
     }
