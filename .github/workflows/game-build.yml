@@ -1,4 +1,5 @@
 name: Build Ironwake
+# Compile and run the deterministic headless gameplay smoke test.
 
 on:
   push:
