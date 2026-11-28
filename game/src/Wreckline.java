@@ -101,7 +101,7 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
         Unit mover=g.units.get(0);double x=mover.x;g.issueMove(mover, x+100,mover.y);for(int i=0;i<80;i++)g.updateUnit(mover);require(mover.x>x,"unit movement");
         Unit worker=g.units.get(0);worker.x=g.deposits.get(0).x;worker.y=g.deposits.get(0).y;int before=g.scrap;for(int i=0;i<140;i++)g.updateWorker(worker);require(g.scrap>before,"metal extraction");
         int stock=g.weaponStock[1];g.scrap=200;g.assemble(Chassis.TRACKS,Weapon.CANNON,Armor.HEAVY);require(g.weaponStock[1]==stock-1,"modular construction");
-        Unit enemy=g.units.stream().filter(u->u.side==Side.ENEMY).findFirst().orElseThrow();double oldArmor=enemy.armorHp;g.applyDamage(enemy,50);require(enemy.armorHp<oldArmor,"armor absorbs damage");
+        Unit enemy=g.units.stream().filter(u->u.side==Side.ENEMY).findFirst().orElseThrow();double oldArmor=enemy.armorHp;g.applyDamage(enemy,50);require(enemy.armorHp<oldArmor,"armor absorbs damage");double oldFrame=enemy.frameHp;enemy.armorHp=0;g.applyDamage(enemy,50);require(enemy.frameHp<oldFrame,"frame takes damage after armor");
         enemy.frameHp=1;enemy.armorHp=0;enemy.weaponHp=0;g.destroyUnit(enemy);require(!g.wrecks.isEmpty(),"combat creates wreck");
         Wreck wreck=g.wrecks.get(0);worker.x=wreck.x;worker.y=wreck.y;wreck.salvageClock=99;int oldModules=g.chassisStock[0]+g.weaponStock[1]+g.armorStock[1];g.salvageWreck(worker,wreck);require(g.chassisStock[0]+g.weaponStock[1]+g.armorStock[1]>oldModules,"wreck recovers components");
         Wreckline victory=new Wreckline();victory.timer.stop();victory.enemyCore.hp=1;victory.damageStructure(victory.enemyCore,5);require(victory.won,"victory condition");
@@ -153,10 +153,12 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
     void move(Unit u,double dx,double dy){double nx=clamp(u.x+dx,10,MAP_W-10),ny=clamp(u.y+dy,10,MAP_H-10);if(terrain[(int)(ny/T)][(int)(nx/T)]==0){u.x=nx;u.y=ny;}}
     Unit nearestEnemy(Unit u){Unit best=null;double d=Double.MAX_VALUE;for(Unit v:units)if(v.side!=u.side&&distance(u.x,u.y,v.x,v.y)<d){d=distance(u.x,u.y,v.x,v.y);best=v;}return best;}
     void updateUnit(Unit u){
+        if(u==selected){double kx=(keys[KeyEvent.VK_D]?1:0)-(keys[KeyEvent.VK_A]?1:0),ky=(keys[KeyEvent.VK_S]?1:0)-(keys[KeyEvent.VK_W]?1:0);if(kx!=0||ky!=0){double len=Math.hypot(kx,ky);move(u,kx/len*u.speed,ky/len*u.speed);}}
         if(u.moving){double dx=u.tx-u.x,dy=u.ty-u.y,d=Math.hypot(dx,dy);if(d<3)u.moving=false;else move(u,dx/d*Math.min(u.speed*(u.chassis==Chassis.HOVER?1.0:1.0)*(u.frameHp<u.frameMax*.45?.55:1),d),dy/d*Math.min(u.speed*(u.frameHp<u.frameMax*.45?.55:1),d));}
         if(u.weaponHp<=0||u.cd>0){if(u.cd>0)u.cd--;return;}
-        Unit target=nearestEnemy(u);if(target!=null&&distance(u.x,u.y,target.x,target.y)<u.range){shots.add(new Shot(u.x,u.y,target.x,target.y,7,u.damage,u.side));u.cd=u.cooldown;}
-        else if(u.side==Side.ENEMY&&distance(u.x,u.y,hq.cx(),hq.cy())<u.range){shots.add(new Shot(u.x,u.y,hq.cx(),hq.cy(),7,17,u.side));u.cd=u.cooldown;}
+        Unit target=nearestEnemy(u);
+        if(target!=null){double d=distance(u.x,u.y,target.x,target.y);if(d<u.range){shots.add(new Shot(u.x,u.y,target.x,target.y,7,u.damage,u.side));u.cd=u.cooldown;}else if(u.side==Side.ENEMY||u.role.startsWith("ESCORT")||u.role.startsWith("ASSEMBLED"))moveToward(u,target.x,target.y);}
+        else if(u.side==Side.ENEMY){double d=distance(u.x,u.y,hq.cx(),hq.cy());if(d<u.range){shots.add(new Shot(u.x,u.y,hq.cx(),hq.cy(),7,17,u.side));u.cd=u.cooldown;}else moveToward(u,hq.cx(),hq.cy());}
         else if(u.side==Side.PLAYER&&distance(u.x,u.y,enemyCore.cx(),enemyCore.cy())<u.range){shots.add(new Shot(u.x,u.y,enemyCore.cx(),enemyCore.cy(),7,u.damage,u.side));u.cd=u.cooldown;}
     }
     void updateShots(){
