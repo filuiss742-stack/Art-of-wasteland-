@@ -20,13 +20,14 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
     final Random random=new Random(8128);
     final int[][] terrain=new int[R][C];
     final ArrayList<Unit> units=new ArrayList<>();
+    final ArrayList<Structure> structures=new ArrayList<>();
     final ArrayList<Wreck> wrecks=new ArrayList<>();
     final ArrayList<Deposit> deposits=new ArrayList<>();
     final ArrayList<Shot> shots=new ArrayList<>();
     final int[] chassisStock={3,2},weaponStock={2,2,1},armorStock={3,2};
     final boolean[] keys=new boolean[512];
     int scrap=115,tick=0,selectedChassis=0,selectedWeapon=0,selectedArmor=0,mouseX,mouseY;
-    boolean won=false,lost=false,paused=false;
+    boolean won=false,lost=false,paused=false,placingCradle=false;
     String message="Recover wreck modules. Rebuild your force from what survives.";
     int messageTicks=300;
     Unit selected;
@@ -75,6 +76,7 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
         hq=new Structure("COMMAND",Side.PLAYER,1,11,2,2,850);
         factory=new Structure("ASSEMBLY",Side.PLAYER,4,11,2,2,560);
         enemyCore=new Structure("ENEMY FOUNDRY",Side.ENEMY,20,2,3,2,760);
+        structures.add(hq);structures.add(factory);structures.add(enemyCore);
         deposits.add(new Deposit(6.5*T,9.5*T,260));deposits.add(new Deposit(11.5*T,6.5*T,240));deposits.add(new Deposit(15.5*T,11.5*T,260));deposits.add(new Deposit(18.5*T,7.5*T,200));
         units.add(new Unit(Side.PLAYER,"RECOVERY",6.2*T,13.2*T,Chassis.TRACKS,Weapon.MACHINE_GUN,Armor.LIGHT));
         units.add(new Unit(Side.PLAYER,"ESCORT",8.5*T,12.5*T,Chassis.TRACKS,Weapon.CANNON,Armor.HEAVY));
@@ -102,6 +104,7 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
         g.terrain[(int)(mover.y/T)][(int)(mover.x/T)+1]=1;int[] path=g.nextPathTile(mover,(int)(mover.x/T)+3,(int)(mover.y/T));require(path!=null,"pathfinding around blocked tile");
         Unit worker=g.units.get(0);worker.x=g.deposits.get(0).x;worker.y=g.deposits.get(0).y;int before=g.scrap;for(int i=0;i<140;i++)g.updateWorker(worker);require(g.scrap>before,"metal extraction");
         int stock=g.weaponStock[1];g.scrap=200;g.assemble(Chassis.TRACKS,Weapon.CANNON,Armor.HEAVY);require(g.weaponStock[1]==stock-1,"modular construction");
+        g.terrain[12][9]=g.terrain[12][10]=0;int structureCount=g.structures.size();require(g.placeRepairCradle(9,12),"repair cradle construction");require(g.structures.size()==structureCount+1,"building placed");Unit repairTarget=g.units.get(1);repairTarget.armorHp=1;int scrapBeforeRepair=g.scrap;g.repairCradles();require(repairTarget.armorHp>1&&g.scrap<scrapBeforeRepair,"built structure repairs module");
         Unit enemy=g.units.stream().filter(u->u.side==Side.ENEMY).findFirst().orElseThrow();Unit shooter=g.units.stream().filter(u->u.side==Side.PLAYER&&!u.role.startsWith("RECOVERY")).findFirst().orElseThrow();enemy.x=shooter.x+55;enemy.y=shooter.y;double hpBeforeShot=enemy.armorHp;shooter.cd=0;g.updateUnit(shooter);require(!g.shots.isEmpty(),"weapon fires");for(int i=0;i<12;i++)g.updateShots();require(enemy.armorHp<hpBeforeShot,"projectile damages target");double oldArmor=enemy.armorHp;g.applyDamage(enemy,50);require(enemy.armorHp<oldArmor,"armor absorbs damage");double oldFrame=enemy.frameHp;enemy.armorHp=0;g.applyDamage(enemy,50);require(enemy.frameHp<oldFrame,"frame takes damage after armor");
         enemy.frameHp=10;enemy.armorHp=100;enemy.weaponHp=40;g.destroyUnit(enemy);require(!g.wrecks.isEmpty(),"combat creates wreck");
         Wreck wreck=g.wrecks.get(0);worker.x=wreck.x-100;worker.y=wreck.y;for(int xx=(int)(worker.x/T);xx<=(int)(wreck.x/T);xx++)g.terrain[(int)(worker.y/T)][xx]=0;double workerBefore=worker.x;g.updateWorker(worker);require(worker.x>workerBefore,"recovery unit travels to wreck");worker.x=wreck.x;worker.y=wreck.y;wreck.salvageClock=99;int oldModules=g.chassisStock[0]+g.weaponStock[1]+g.armorStock[1];g.salvageWreck(worker,wreck);require(g.chassisStock[0]+g.weaponStock[1]+g.armorStock[1]>oldModules,"wreck recovers components");
@@ -112,7 +115,7 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
     }
     static void require(boolean ok,String what){if(!ok)throw new IllegalStateException("TEST FAILED: "+what);}
 
-    void restartState(){Wreckline n=new Wreckline();n.timer.stop();units.clear();units.addAll(n.units);wrecks.clear();deposits.clear();deposits.addAll(n.deposits);shots.clear();for(int y=0;y<R;y++)System.arraycopy(n.terrain[y],0,terrain[y],0,C);scrap=n.scrap;tick=0;won=lost=paused=false;selected=n.units.get(0);hq=n.hq;factory=n.factory;enemyCore=n.enemyCore;selectedChassis=selectedWeapon=selectedArmor=0;uWorkerClock[0]=0;message="Recover wreck modules. Rebuild your force from what survives.";messageTicks=300;System.arraycopy(n.chassisStock,0,chassisStock,0,2);System.arraycopy(n.weaponStock,0,weaponStock,0,3);System.arraycopy(n.armorStock,0,armorStock,0,2);n.timer.stop();}
+    void restartState(){Wreckline n=new Wreckline();n.timer.stop();units.clear();units.addAll(n.units);structures.clear();structures.addAll(n.structures);wrecks.clear();deposits.clear();deposits.addAll(n.deposits);shots.clear();for(int y=0;y<R;y++)System.arraycopy(n.terrain[y],0,terrain[y],0,C);scrap=n.scrap;tick=0;won=lost=paused=false;selected=n.units.get(0);hq=n.hq;factory=n.factory;enemyCore=n.enemyCore;selectedChassis=selectedWeapon=selectedArmor=0;uWorkerClock[0]=0;message="Recover wreck modules. Rebuild your force from what survives.";messageTicks=300;System.arraycopy(n.chassisStock,0,chassisStock,0,2);System.arraycopy(n.weaponStock,0,weaponStock,0,3);System.arraycopy(n.armorStock,0,armorStock,0,2);n.timer.stop();}
     void issueMove(Unit u,double x,double y){if(u==null||u.side!=Side.PLAYER)return;u.tx=clamp(x,12,MAP_W-12);u.ty=clamp(y,12,MAP_H-12);u.moving=true;}
     void assemble(Chassis c,Weapon w,Armor a){
         int ci=c.ordinal(),wi=w.ordinal(),ai=a.ordinal();
@@ -187,6 +190,19 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
         updateShots();checkEnd();
     }
     void checkEnd(){if(hq.hp<=0)lost=true;if(enemyCore.hp<=0)won=true;}
+    boolean placeRepairCradle(int gx,int gy){
+        int w=2,h=1;if(scrap<45||gx<0||gy<0||gx+w>C||gy+h>R)return false;
+        for(int y=gy;y<gy+h;y++)for(int x=gx;x<gx+w;x++)if(terrain[y][x]==1)return false;
+        for(Structure b:structures)if(gx<b.x+b.w&&gx+w>b.x&&gy<b.y+b.h&&gy+h>b.y)return false;
+        scrap-=45;structures.add(new Structure("REPAIR CRADLE",Side.PLAYER,gx,gy,w,h,180));message="Repair cradle constructed. Damaged modules can be restored nearby.";messageTicks=150;placingCradle=false;return true;
+    }
+    void repairCradles(){
+        for(Structure b:structures)if(b.name.equals("REPAIR CRADLE")&&b.hp>0)for(Unit u:units)if(u.side==Side.PLAYER&&distance(b.cx(),b.cy(),u.x,u.y)<105&&scrap>=2){
+            if(u.armorHp<u.armorMax){u.armorHp=Math.min(u.armorMax,u.armorHp+3);scrap-=2;}
+            else if(u.frameHp<u.frameMax){u.frameHp=Math.min(u.frameMax,u.frameHp+2);scrap-=2;}
+            else if(u.weaponHp<u.weaponMax){u.weaponHp=Math.min(u.weaponMax,u.weaponHp+2);scrap-=2;}
+        }
+    }
     static double distance(double x,double y,double a,double b){return Math.hypot(x-a,y-b);}
     static double clamp(double v,double a,double b){return Math.max(a,Math.min(b,v));}
     @Override public void actionPerformed(ActionEvent e){if(!paused&&!won&&!lost)updateWorld();repaint();}
@@ -196,7 +212,7 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
         g.setColor(BG);g.fillRect(0,0,getWidth(),getHeight());
         for(int y=0;y<R;y++)for(int x=0;x<C;x++){int px=x*T,py=TOP+y*T;g.setColor(terrain[y][x]==1?new Color(54,62,62):new Color(31,43,43));g.fillRect(px,py,T,T);g.setColor(GRID);g.drawRect(px,py,T,T);}
         for(Deposit d:deposits)if(d.metal>0){g.setColor(new Color(120,190,172));g.fillOval((int)d.x-7,(int)d.y+TOP-7,14,14);}
-        drawStructure(g,hq,new Color(53,125,157));drawStructure(g,factory,new Color(70,145,160));drawStructure(g,enemyCore,new Color(160,66,54));
+        for(Structure b:structures)drawStructure(g,b,b.side==Side.ENEMY?new Color(160,66,54):b.name.equals("COMMAND")?new Color(53,125,157):b.name.equals("ASSEMBLY")?new Color(70,145,160):new Color(142,120,76));
         for(Wreck w:wrecks){g.setColor(new Color(181,143,83));g.fillRoundRect((int)w.x-12,(int)w.y+TOP-8,24,16,5,5);g.setColor(Color.WHITE);g.drawString("W",(int)w.x-4,(int)w.y+TOP+4);}
         for(Unit u:units)drawUnit(g,u);
         for(Shot s:shots){g.setColor(s.side==Side.PLAYER?new Color(130,220,255):new Color(255,132,96));g.drawLine((int)s.x,(int)s.y+TOP,(int)s.tx,(int)s.ty+TOP);}
@@ -219,7 +235,7 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
         g.setFont(new Font("Dialog",Font.BOLD,14));g.setColor(new Color(255,207,130));g.drawString("SCRAP  "+scrap,300,30);
         g.setColor(new Color(150,220,240));g.drawString("FRAME "+chassisStock[0]+"T / "+chassisStock[1]+"H",410,30);g.drawString("WEAPONS "+weaponStock[0]+"MG / "+weaponStock[1]+"CN / "+weaponStock[2]+"RK",550,30);g.drawString("ARMOR "+armorStock[0]+"L / "+armorStock[1]+"H",770,30);
         g.setFont(new Font("Dialog",Font.PLAIN,12));g.setColor(new Color(200,215,220));g.drawString("WASD / right-click move • left-click select • workers recover metal and surviving wreck modules",16,72);
-        g.drawString("Assembly: 1/2 chassis  |  3/4/5 weapon  |  6/7 armor  |  B build unit  |  R restart  |  P pause",16,91);
+        g.drawString("Assembly: 1/2 chassis  |  3/4/5 weapon  |  6/7 armor  |  B build unit  |  C build cradle  |  R restart  |  P pause",16,91);
         int sx=MAP_W+16;g.setColor(PANEL);g.fillRect(MAP_W,TOP,SIDE,MAP_H);g.setColor(new Color(185,220,232));g.setFont(new Font("Dialog",Font.BOLD,16));g.drawString("ASSEMBLY BAY",sx,TOP+27);
         g.setFont(new Font("Dialog",Font.PLAIN,12));g.setColor(Color.WHITE);g.drawString("Chassis: "+Chassis.values()[selectedChassis],sx,TOP+58);g.drawString("Weapon: "+Weapon.values()[selectedWeapon],sx,TOP+80);g.drawString("Armor: "+Armor.values()[selectedArmor],sx,TOP+102);
         g.setColor(new Color(255,207,130));g.drawString("BUILD COST: 28 SCRAP",sx,TOP+138);g.setColor(new Color(170,198,208));drawWrapped(g,"Every vehicle is three physical modules. Armor absorbs hits; a wreck may retain its frame, weapon or armor. Recover those parts and rebuild. A destroyed weapon cannot fire; a damaged chassis moves slower.",sx,TOP+165,230,17);
@@ -227,9 +243,9 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
         if(messageTicks>0){g.setColor(new Color(5,10,14,220));g.fillRoundRect(14,TOP+12,Math.min(MAP_W-28,message.length()*7+24),27,8,8);g.setColor(new Color(220,235,240));g.drawString(message,25,TOP+30);}
     }
     void drawWrapped(Graphics2D g,String s,int x,int y,int max,int step){FontMetrics fm=g.getFontMetrics();StringBuilder line=new StringBuilder();for(String word:s.split(" ")){if(fm.stringWidth(line+" "+word)>max){g.drawString(line.toString(),x,y);y+=step;line.setLength(0);}if(line.length()>0)line.append(' ');line.append(word);}g.drawString(line.toString(),x,y);}
-    @Override public void keyPressed(KeyEvent e){int k=e.getKeyCode();if(k<keys.length)keys[k]=true;if(k==KeyEvent.VK_P)paused=!paused;if(k==KeyEvent.VK_R&&(won||lost))restartState();if(k==KeyEvent.VK_1)selectedChassis=0;if(k==KeyEvent.VK_2)selectedChassis=1;if(k==KeyEvent.VK_3)selectedWeapon=0;if(k==KeyEvent.VK_4)selectedWeapon=1;if(k==KeyEvent.VK_5)selectedWeapon=2;if(k==KeyEvent.VK_6)selectedArmor=0;if(k==KeyEvent.VK_7)selectedArmor=1;if(k==KeyEvent.VK_B)assemble(Chassis.values()[selectedChassis],Weapon.values()[selectedWeapon],Armor.values()[selectedArmor]);}
+    @Override public void keyPressed(KeyEvent e){int k=e.getKeyCode();if(k<keys.length)keys[k]=true;if(k==KeyEvent.VK_P)paused=!paused;if(k==KeyEvent.VK_R&&(won||lost))restartState();if(k==KeyEvent.VK_1)selectedChassis=0;if(k==KeyEvent.VK_2)selectedChassis=1;if(k==KeyEvent.VK_3)selectedWeapon=0;if(k==KeyEvent.VK_4)selectedWeapon=1;if(k==KeyEvent.VK_5)selectedWeapon=2;if(k==KeyEvent.VK_6)selectedArmor=0;if(k==KeyEvent.VK_7)selectedArmor=1;if(k==KeyEvent.VK_B)assemble(Chassis.values()[selectedChassis],Weapon.values()[selectedWeapon],Armor.values()[selectedArmor]);if(k==KeyEvent.VK_C){placingCradle=true;message="Click a free tile to construct a repair cradle (45 scrap).";messageTicks=120;}}
     @Override public void keyReleased(KeyEvent e){int k=e.getKeyCode();if(k<keys.length)keys[k]=false;}
     @Override public void keyTyped(KeyEvent e){}
-    @Override public void mousePressed(MouseEvent e){requestFocusInWindow();int x=e.getX(),y=e.getY()-TOP;if(x>=MAP_W||y<0)return;double wx=x,wy=y;if(SwingUtilities.isRightMouseButton(e)){issueMove(selected,wx,wy);return;}Unit hit=null;for(Unit u:units)if(u.side==Side.PLAYER&&distance(wx,wy,u.x,u.y)<20){hit=u;break;}select(hit);}
+    @Override public void mousePressed(MouseEvent e){requestFocusInWindow();int x=e.getX(),y=e.getY()-TOP;if(x>=MAP_W||y<0)return;double wx=x,wy=y;if(SwingUtilities.isRightMouseButton(e)){issueMove(selected,wx,wy);return;}if(placingCradle){placeRepairCradle(x/T,y/T);return;}Unit hit=null;for(Unit u:units)if(u.side==Side.PLAYER&&distance(wx,wy,u.x,u.y)<20){hit=u;break;}select(hit);}
     @Override public void mouseClicked(MouseEvent e){}@Override public void mouseReleased(MouseEvent e){}@Override public void mouseEntered(MouseEvent e){}@Override public void mouseExited(MouseEvent e){}
 }
