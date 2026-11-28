@@ -25,91 +25,98 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install CFR
+      - name: Download CFR
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p analysis/tooling
           curl --fail --location --retry 4 --retry-all-errors \
             https://repo.maven.apache.org/maven2/org/benf/cfr/0.152/cfr-0.152.jar \
             --output /tmp/cfr-0.152.jar
           java -jar /tmp/cfr-0.152.jar --version
 
       - name: Extract, disassemble and decompile both games
-        id: inspect
         shell: bash
         run: |
           set -uo pipefail
-          mkdir -p analysis/results
-          status=0
+          mkdir -p analysis/results analysis/logs
+          overall=0
           for spec in "wasteland_228479.jar wasteland" "s40.kiev.ua_3015_aow21_nokia_6131.jar aow2"; do
             read -r jarfile out <<< "$spec"
             report="analysis/results/${out}-report.txt"
-            mkdir -p "analysis/results/${out}"
+            classes="/tmp/${out}-classes"
+            mkdir -p "$classes" "analysis/results/${out}/decompiled"
             {
-              echo "# ${jarfile}"
+              echo "# $jarfile"
+              echo "Generated: $(date -u +%FT%TZ)"
               echo
-              if [[ ! -f "$jarfile" ]]; then
-                echo "ERROR: JAR not found at repository root: $jarfile"
-                status=1
-                continue
+              echo "## Archive inventory (jar tf)"
+              jar tf "$jarfile" 2>&1
+              rc=$?
+              if [[ $rc -ne 0 ]]; then echo "ERROR: jar tf exit=$rc"; overall=1; fi
+              echo
+              echo "## Extraction (jar xf, then unzip fallback)"
+              (cd "$classes" && jar xf "$GITHUB_WORKSPACE/$jarfile") 2>&1
+              rc=$?
+              if [[ $rc -ne 0 ]]; then
+                echo "jar xf failed (exit=$rc); trying unzip"
+                (cd "$classes" && unzip -oq "$GITHUB_WORKSPACE/$jarfile") 2>&1
+                rc=$?
               fi
-              echo "## Archive inventory"
-              unzip -l "$jarfile" || status=1
-              echo
-              echo "## Extraction"
-              mkdir -p "/tmp/${out}-classes"
-              if ! unzip -oq "$jarfile" -d "/tmp/${out}-classes"; then
-                echo "ERROR: unzip failed for $jarfile"
-                status=1
-                continue
+              if [[ $rc -ne 0 ]]; then
+                echo "ERROR: both jar xf and unzip failed (last exit=$rc)"
+                overall=1
+              else
+                echo "Extraction succeeded."
               fi
-              echo "Extracted to /tmp/${out}-classes"
               echo
-              echo "## javap bytecode (-c -p -constants)"
+              echo "## Class list and javap -c -p"
               while IFS= read -r -d '' classfile; do
-                rel="${classfile#/tmp/${out}-classes/}"
+                rel="${classfile#"$classes"/}"
                 classname="${rel%.class}"
                 classname="${classname//\//.}"
                 echo
                 echo "### $classname"
-                javap -classpath "/tmp/${out}-classes" -c -p -constants "$classname" 2>&1 || {
-                  echo "ERROR: javap failed for $classname"
-                  status=1
-                }
-              done < <(find "/tmp/${out}-classes" -name '*.class' -print0)
+                javap -classpath "$classes" -c -p -constants "$classname" 2>&1
+                rc=$?
+                if [[ $rc -ne 0 ]]; then
+                  echo "ERROR: javap failed for $classname (exit=$rc)"
+                  overall=1
+                fi
+              done < <(find "$classes" -name '*.class' -print0)
               echo
-              echo "## Non-class resources"
-              find "/tmp/${out}-classes" -type f ! -name '*.class' -printf '%P\n' | sort
+              echo "## Resource inventory"
+              find "$classes" -type f ! -name '*.class' -printf '%P\n' | sort
               echo
-              echo "## CFR decompilation"
-              mkdir -p "analysis/results/${out}/decompiled"
-              if ! java -jar /tmp/cfr-0.152.jar "$jarfile" --outputdir "analysis/results/${out}/decompiled" --silent true; then
-                echo "ERROR: CFR failed for $jarfile"
-                status=1
+              echo "## CFR decompilation directly from JAR"
+              java -jar /tmp/cfr-0.152.jar "$GITHUB_WORKSPACE/$jarfile" \
+                --outputdir "$GITHUB_WORKSPACE/analysis/results/${out}/decompiled" --silent true 2>&1
+              rc=$?
+              if [[ $rc -ne 0 ]]; then
+                echo "ERROR: CFR failed for $jarfile (exit=$rc)"
+                overall=1
               fi
             } > "$report" 2>&1
           done
-          echo "analysis_status=$status" >> "$GITHUB_OUTPUT"
-          exit "$status"
+          echo "overall_status=$overall" > analysis/logs/status.txt
+          exit "$overall"
 
-      - name: Preserve logs even when analysis fails
+      - name: Save environment and diagnostics
         if: always()
         shell: bash
         run: |
           mkdir -p analysis/logs
           {
-            echo "Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo "Commit: $GITHUB_SHA"
-            echo "Java:"
             java -version 2>&1 || true
-            echo "Archive tools:"
-            unzip -v | head -3 || true
-            echo "CFR:"
-            if [[ -f /tmp/cfr-0.152.jar ]]; then java -jar /tmp/cfr-0.152.jar --version 2>&1 || true; else echo "CFR download did not complete"; fi
+            echo
+            jar --version 2>&1 || true
+            unzip -v 2>&1 | head -3 || true
+            echo
+            if [[ -f /tmp/cfr-0.152.jar ]]; then java -jar /tmp/cfr-0.152.jar --version 2>&1 || true; else echo "CFR download failed"; fi
           } > analysis/logs/environment.txt
 
-      - name: Commit reports, decompiled sources and error logs
+      - name: Commit reports and logs to analysis branch
         if: always()
         shell: bash
         run: |
@@ -118,8 +125,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add analysis/results analysis/logs
           if git diff --cached --quiet; then
-            echo "No analysis files to commit."
+            echo "No analysis output to commit."
             exit 0
           fi
-          git commit -m "Add J2ME reverse-engineering results"
+          git commit -m "Store J2ME reverse-engineering reports"
           git push origin HEAD:analysis/reverse-engineering
