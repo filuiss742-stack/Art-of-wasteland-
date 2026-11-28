@@ -29,7 +29,7 @@ jobs:
       - name: Install virtual display
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb
+          sudo apt-get install -y xvfb fluidsynth libfluidsynth-dev timgm6mb-soundfont ffmpeg
       - name: Extract original game art resources
         run: |
           set -euo pipefail
@@ -40,6 +40,16 @@ jobs:
           cp -R build/assets/original/. android/app/src/main/assets/original/
           cp build/assets/original/wasteland/graphics_file.dat.embedded-3.png android/app/src/main/assets/wasteland-graphics.png
           cp build/assets/original/aow2/i0.embedded-2.png android/app/src/main/assets/aow2-terrain.png
+      - name: Compose and package original Wreckline soundtrack
+        run: |
+          set -euo pipefail
+          mkdir -p build/music android/app/src/main/assets/music build/classes/music
+          gcc -O2 -o build/wreckline_music_composer game/music/wreckline_music_composer.c -lfluidsynth -lm
+          build/wreckline_music_composer build/music
+          ffmpeg -hide_banner -loglevel error -y -i build/music/05_ashen_corridor_strategy.wav -codec:a libmp3lame -b:a 128k android/app/src/main/assets/music/05_ashen_corridor_strategy.mp3
+          ffmpeg -hide_banner -loglevel error -y -i build/music/06_siege_protocol_assault.wav -codec:a libmp3lame -b:a 128k android/app/src/main/assets/music/06_siege_protocol_assault.mp3
+          cp android/app/src/main/assets/music/*.mp3 build/classes/music/
+          ls -lh android/app/src/main/assets/music/
       - name: Compile
         run: |
           set -euo pipefail
