@@ -23,8 +23,8 @@ def main():
                 direct.append(str(dest))
     text=args.decompiled_source.read_text(encoding="utf-8",errors="replace")
     index_names={}
-    for m in re.finditer(r'this[.]a[(](\d+)[)]\s*=\s*Image[.]createImage[(][(]String[)]"/graphics/([^"]+)"[)]',text):
-        index_names[int(m.group(1))]=Path(m.group(2)).name
+    for m in re.finditer(r'this[.]a[\\[](?P<idx>\\d+)[\\]]\\s*=\\s*Image[.]createImage[(][(]String[)]"/graphics/(?P<name>[^"]+)"[)]',text):
+        index_names[int(m.group("idx"))]=Path(m.group("name")).name
     # d.T is the exact image-index lookup table used by the original loader.
     d_source=args.decompiled_source.with_name("d.java").read_text(encoding="utf-8",errors="replace")
     match=re.search(r'static final short[[]] T = new short[[]]{([^}]+)}',d_source)
