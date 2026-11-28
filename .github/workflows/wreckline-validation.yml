@@ -2,7 +2,7 @@ name: Wreckline validation # Android localization build retry
 
 on:
   push:
-    branches: [analysis/reverse-engineering]
+    branches: [analysis/reverse-engineering, feature/android-global-overhaul]
     paths:
       - 'game/src/Wreckline.java'
       - 'game/src/WrecklineRTS.java'
@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: analysis/reverse-engineering
+          ref: ${{ github.ref }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
