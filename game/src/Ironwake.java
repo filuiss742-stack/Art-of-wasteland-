@@ -10,6 +10,7 @@ import java.util.List;
  * A self-contained real-time tactical base-builder. Java 17+, no external assets.
  */
 public final class Ironwake extends JPanel implements ActionListener, KeyListener, MouseListener, MouseMotionListener {
+    private static final long serialVersionUID=1L;
     static final int COLS=25, ROWS=17, TILE=42, HUD=118, SIDE=250;
     static final int W=COLS*TILE, H=ROWS*TILE;
     static final Color BG=new Color(12,17,23), PANEL=new Color(22,30,39), GRID=new Color(43,54,62);
@@ -22,7 +23,8 @@ public final class Ironwake extends JPanel implements ActionListener, KeyListene
     final ArrayList<Bullet> bullets=new ArrayList<>();
     final ArrayList<Relay> relays=new ArrayList<>();
     final boolean[] keys=new boolean[512];
-    int scrap=180, power=90, powerCap=140, wave=1, tick=0, spawnClock=0, selectedCount=0;
+    int scrap=180, powerCap=140, wave=1, tick=0, spawnClock=0, selectedCount=0;
+    double power=90;
     int buildMode=0;
     int mouseX,mouseY;
     Unit hero;
