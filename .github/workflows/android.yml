@@ -1,57 +1,10 @@
-name: Wasteland Android
+# Legacy native prototype build. Kept for manual diagnostics only.
+# The installable original-game APK is built by wasteland-original-android.yml.
+name: Wasteland legacy prototype (manual only)
 on:
-  push:
-    branches: [wasteland-android]
-  pull_request:
-    branches: [wasteland-android]
   workflow_dispatch:
 jobs:
-  android:
+  legacy-prototype:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Install texture pipeline dependencies
-        run: python -m pip install -r tools/texture-enhancer-requirements.txt
-      - name: Extract and enhance original Wasteland textures
-        run: |
-          python tools/extract_wasteland_assets.py reference/wasteland-original.jar reference/decompiled/c.java build/original-textures
-          python tools/texture_enhancer.py build/original-textures build/enhanced-textures --scale 2 --method auto
-          python tools/package_android_textures.py build/enhanced-textures app/src/main/assets/wasteland
-      - name: Install enhanced original launcher icon
-        env:
-          ICON_URL: "https://dnznrvs05pmza.cloudfront.net/gemini/gemini-3-pro-image/images/8e6a9c92-1bfd-4632-a19f-9385b4ef8d0e/a2281d1c-574b-4dc5-bef7-2ad5c4cf0073/_input_is_the_ORIGINAL_Wasteland_Phase_One_game_launcher_ico.png?_jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJrZXlIYXNoIjoiMTZkZDlkY2ZiODIyOWJjOCIsImJ1Y2tldCI6InJ1bndheS10YXNrLWFydGlmYWN0cyIsInN0YWdlIjoicHJvZCIsImV4cCI6MTc5NjAwMzQwN30.qbOsRzgepY3OFv2m37K4uTA6gzgFUe7EsgPE9JCEmpc"
-        run: |
-          mkdir -p app/src/main/res/drawable-nodpi
-          curl --fail --location "$ICON_URL" --output /tmp/wasteland-icon.png
-          python - <<'PY'
-          from PIL import Image
-          source = Image.open('/tmp/wasteland-icon.png').convert('RGB')
-          if source.width != source.height:
-              raise SystemExit(f'Launcher icon must be square, got {source.size}')
-          source.resize((512, 512), Image.Resampling.LANCZOS).save('app/src/main/res/drawable-nodpi/ic_launcher.png', optimize=True)
-          print(f'Installed enhanced Wasteland icon: {source.size} -> 512x512')
-          PY
-      - uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
-      - name: Install Android SDK packages
-        run: sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-      - name: Build debug APK
-        run: gradle assembleDebug
-      - name: Upload debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: wasteland-android-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 30
+      - run: echo "This legacy prototype is not the original Wasteland game. Use the original MIDlet Android port workflow."
