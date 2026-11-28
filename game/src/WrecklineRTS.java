@@ -139,6 +139,9 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         SideState ps=g.side(Faction.PLAYER);ps.credits=5000;ps.materials=1000;
         Building neutralBase=g.buildings.stream().filter(b->b.kind==Kind.BASE&&b.owner==Faction.NEUTRAL).findFirst().orElseThrow();
         Unit captor=g.units.stream().filter(u->u.owner==Faction.PLAYER&&u.combat()).findFirst().orElseThrow();
+        require(g.captureDuration(neutralBase)==Balance.BASE_CAPTURE_TICKS,"neutral base capture is 60 seconds");
+        neutralBase.owner=Faction.AI;require(g.captureDuration(neutralBase)==Balance.HQ_CAPTURE_TICKS,"enemy base capture is 90 seconds");neutralBase.owner=Faction.NEUTRAL;
+        require(Balance.CAPTURE_TICKS*Balance.TICK_MS>=29900&&Balance.CAPTURE_TICKS*Balance.TICK_MS<=30000,"factory capture is 30 seconds");
         captor.x=neutralBase.laneX+.5;captor.y=neutralBase.laneY+.5;
         for(int i=0;i<Balance.BASE_CAPTURE_TICKS+1;i++)g.captureTick(neutralBase);
         require(neutralBase.owner==Faction.PLAYER,"abandoned base capture");
@@ -151,7 +154,9 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
         require(g.countArmy(Faction.PLAYER)==armyBefore+1,"production completion");
         Building contested=g.buildings.stream().filter(b->b.kind==Kind.FACTORY&&b.owner==Faction.NEUTRAL).findFirst().orElseThrow();
         captor.x=contested.laneX+.5;captor.y=contested.laneY+.5;for(int i=0;i<40;i++)g.captureTick(contested);
-        captor.x+=5;g.captureTick(contested);require(contested.owner==Faction.NEUTRAL&&contested.captureProgress==0,"capture interruption");
+        captor.x+=5;g.captureTick(contested);require(contested.owner==Faction.NEUTRAL&&contested.captureProgress==0,"capture interruption when captor leaves");
+        Unit replacement=g.addUnit(Faction.PLAYER,Kind.TANK,contested.laneX,contested.laneY);g.captureTick(contested);require(contested.captureProgress==1,"new captor restarts capture");
+        replacement.hp=0;g.captureTick(contested);require(contested.captureProgress==0,"capture interruption when captor is destroyed");
         int credits=ps.credits;for(int i=0;i<8;i++)g.factoryIncomeTick(neutralFactory);require(ps.credits>credits,"factory income");
         require(g.labAccessible(Faction.PLAYER),"player lab initially accessible");
         ps.credits=5000;ps.materials=1000;g.startResearch(Faction.PLAYER,false);int progress=ps.researchTicks;
@@ -219,7 +224,7 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
     void factoryIncomeTick(Building b){if(b.owner==Faction.NEUTRAL||!b.active())return;SideState s=side(b.owner);s.credits+=Balance.FACTORY_CREDITS_PER_SEC;s.materials+=Balance.FACTORY_MATERIALS_PER_SEC;}
     void captureTick(Building b){
         if(!b.active()||b.kind==Kind.LAB)return;Unit captor=null;boolean contested=false;
-        for(Unit u:units)if(u.alive()&&u.combat()&&Math.abs(u.x-(b.laneX+.5))<1.0&&Math.abs(u.y-(b.laneY+.5))<1.0){if(captor==null)captor=u;else if(captor.owner!=u.owner)contested=true;else if(u.id<captor.id)captor=u;}
+        for(Unit u:units)if(u.alive()&&u.combat()&&!u.moving&&Math.abs(u.x-(b.laneX+.5))<1.0&&Math.abs(u.y-(b.laneY+.5))<1.0){if(captor==null)captor=u;else if(captor.owner!=u.owner)contested=true;else if(u.id<captor.id)captor=u;}
         if(captor==null||contested||captor.owner==b.owner){b.captureProgress=0;b.captureBy=-1;b.captureUnitId=-1;return;}
         if(b.captureBy!=captor.owner.ordinal()||b.captureUnitId!=captor.id)b.captureProgress=0;
         b.captureBy=captor.owner.ordinal();b.captureUnitId=captor.id;b.captureProgress++;
