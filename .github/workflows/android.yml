@@ -28,6 +28,8 @@ jobs:
           python tools/texture_enhancer.py build/original-textures build/enhanced-textures --scale 2 --method auto
           python tools/package_android_textures.py build/enhanced-textures app/src/main/assets/wasteland
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
       - name: Install Android SDK packages
         run: sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
       - name: Build debug APK
