@@ -36,7 +36,8 @@ jobs:
           python3 tools/extract_original_assets.py | tee analysis/verification/original-assets.log
           mkdir -p build/classes/assets/original
           cp -R build/assets/original/. build/classes/assets/original/
-          mkdir -p android/app/src/main/assets
+          mkdir -p android/app/src/main/assets/original
+          cp -R build/assets/original/. android/app/src/main/assets/original/
           cp build/assets/original/wasteland/graphics_file.dat.embedded-3.png android/app/src/main/assets/wasteland-graphics.png
           cp build/assets/original/aow2/i0.embedded-2.png android/app/src/main/assets/aow2-terrain.png
       - name: Compile
