@@ -17,10 +17,12 @@ public final class WastelandControls extends VirtualKeyboard {
     private final RectF stick = new RectF();
     private final RectF knob = new RectF();
     private final RectF lift = new RectF();
+    private final RectF confirm = new RectF();
     private int stickPointer = -1;
     private int liftPointer = -1;
+    private int confirmPointer = -1;
     private float centerX, centerY, radius;
-    private boolean up, down, left, right, rising;
+    private boolean up, down, left, right, rising, confirming;
 
     public WastelandControls(ProfileModel settings) {
         super(settings);
@@ -43,6 +45,8 @@ public final class WastelandControls extends VirtualKeyboard {
         float br = Math.min(radius * 0.78f, h * 0.17f);
         float bx = r - br * 1.45f, by = b - br * 1.42f;
         lift.set(bx - br, by - br, bx + br, by + br);
+        float cy = by - br * 2.25f;
+        confirm.set(bx - br, cy - br, bx + br, cy + br);
     }
 
     @Override public void paint(CanvasWrapper g) {
@@ -60,6 +64,11 @@ public final class WastelandControls extends VirtualKeyboard {
         g.drawRoundRect(lift, (int) (lift.width() / 2), (int) (lift.height() / 2));
         g.setTextColor(0xFFFFFFFF);
         g.drawString("ВВЕРХ", lift.centerX(), lift.centerY());
+        g.setFillColor(confirming ? 0xDD397FA2 : 0xAA202B32);
+        g.fillRoundRect(confirm, (int) (confirm.width() / 2), (int) (confirm.height() / 2));
+        g.setDrawColor(0xFFE5EDF0);
+        g.drawRoundRect(confirm, (int) (confirm.width() / 2), (int) (confirm.height() / 2));
+        g.drawString("ENTER", confirm.centerX(), confirm.centerY());
     }
 
     @Override public boolean pointerPressed(int pointer, float x, float y) {
@@ -68,6 +77,11 @@ public final class WastelandControls extends VirtualKeyboard {
                         && Math.hypot(x - centerX, y - centerY) < radius * 1.8f) {
             stickPointer = pointer;
             updateStick(x, y);
+            return true;
+        }
+        if (confirmPointer < 0 && confirm.contains(x, y)) {
+            confirmPointer = pointer;
+            setConfirming(true);
             return true;
         }
         if (liftPointer < 0 && lift.contains(x, y)) {
@@ -83,7 +97,7 @@ public final class WastelandControls extends VirtualKeyboard {
             updateStick(x, y);
             return true;
         }
-        if (pointer == liftPointer) return true;
+        if (pointer == liftPointer || pointer == confirmPointer) return true;
         return false;
     }
 
@@ -91,6 +105,11 @@ public final class WastelandControls extends VirtualKeyboard {
         if (pointer == stickPointer) {
             stickPointer = -1;
             setDirections(false, false, false, false);
+            return true;
+        }
+        if (pointer == confirmPointer) {
+            confirmPointer = -1;
+            setConfirming(false);
             return true;
         }
         if (pointer == liftPointer) {
@@ -129,6 +148,12 @@ public final class WastelandControls extends VirtualKeyboard {
         key(Canvas.KEY_NUM5, !value, value);
     }
 
+    private void setConfirming(boolean value) {
+        if (confirming == value) return;
+        confirming = value;
+        key(Canvas.KEY_FIRE, !value, value);
+    }
+
     private void key(int code, boolean wasDown, boolean nowDown) {
         if (game == null || wasDown == nowDown) return;
         if (nowDown) game.postKeyPressed(code);
@@ -138,7 +163,8 @@ public final class WastelandControls extends VirtualKeyboard {
     private void releaseAll() {
         setDirections(false, false, false, false);
         setRising(false);
-        stickPointer = liftPointer = -1;
+        setConfirming(false);
+        stickPointer = liftPointer = confirmPointer = -1;
         knob.set(centerX - radius * .36f, centerY - radius * .36f,
                 centerX + radius * .36f, centerY + radius * .36f);
     }
