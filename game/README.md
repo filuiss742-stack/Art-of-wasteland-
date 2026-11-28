@@ -1,46 +1,35 @@
-# IRONWAKE: BROKEN FRONT
+# WRECKLINE: FIELD ASSEMBLY
 
-An original, self-contained Java 17 real-time tactical base-builder created in a separate `game/` directory. The legacy J2ME JARs remain untouched.
+Java 17 real-time tactics prototype. The game is built around component-level vehicle damage and recovering surviving modules from battlefield wrecks.
 
 ## Run
 
-Requirements: JDK 17 or newer.
-
 ```sh
 mkdir -p build/classes
-javac -encoding UTF-8 -d build/classes game/src/Ironwake.java
-java -cp build/classes Ironwake
-```
-
-Headless logic smoke test:
-
-```sh
-java -Djava.awt.headless=true -cp build/classes Ironwake --smoke-test
+javac -encoding UTF-8 -d build/classes game/src/Wreckline.java
+java -cp build/classes Wreckline
 ```
 
 ## Controls
 
-- **WASD** — move the Vanguard hero.
-- **Left click** — select a friendly unit.
-- **Right click** — issue a move order to the selected squad.
-- **1–5** — choose a building, then click an empty battlefield tile.
-- **Q / G / E** — produce Scout / Gunner / Heavy units (requires a Barracks).
-- **Space** — Vanguard EMP pulse (25 power).
-- **P** — pause; **R** — restart after defeat or victory.
+- WASD: move selected unit.
+- Left click: select a friendly unit.
+- Right click: move selected unit.
+- 1/2: select chassis (tracks / hover).
+- 3/4/5: select weapon (machine gun / cannon / rocket).
+- 6/7: select armor (light / heavy).
+- B: assemble a vehicle from the selected modules (28 scrap).
+- P: pause.
+- R: restart after victory or defeat.
 
-## Core loop
+## Central loop
 
-Recover scrap with worker units, build power and production infrastructure, assemble squads, and push through three relay positions. Each captured relay reduces enemy reinforcement pressure. With all three secured, destroy the enemy command core. The Vanguard is a unique frontline unit: if it falls, or the headquarters is destroyed, the operation is lost.
+Assemble vehicles from finite chassis, weapon and armor stocks. Fight in real time. Armor absorbs damage; a damaged chassis slows down; a destroyed weapon cannot fire. Destroyed vehicles leave wrecks. The recovery unit physically travels to wrecks and dismantles surviving modules; those parts return to the assembly stock and shape the next force you can build.
 
-## Implemented systems
+Workers also recover metal from deposits. Destroy the enemy foundry to win; lose the command structure and the match is over.
 
-- Real-time simulation and enemy reinforcement waves.
-- Scrap economy, worker salvage, power, construction and unit production.
-- Vanguard direct movement and EMP ability.
-- Squad selection and move orders.
-- Scout, Gunner, Heavy, Raider and Brute unit archetypes.
-- Three contested capture relays that affect enemy reinforcement rates.
-- Turret defense, repair bay, unit combat, projectiles and health.
-- Victory/defeat conditions and procedural battlefield layout.
+## Tests
 
-The presentation uses procedural vector graphics so the prototype is playable without external assets. No TODOs or external libraries are required.
+`java -Djava.awt.headless=true -cp build/classes Wreckline --test`
+
+The GitHub Actions workflow additionally launches the actual Swing window under Xvfb, captures a screenshot, and stores test logs and screenshot evidence under `analysis/verification/`.
