@@ -260,9 +260,8 @@ public final class MainActivity extends Activity {
                 if(!visible[y][x]){p.setColor(0x99000000);c.drawRect(px,py,px+tile,py+tile,p);}
             }
             for(Rubble r:rubble)if(!r.gone&&isVisible(r.x,r.y)){
-                float x=screenX(r.x),y=screenY(r.y),cx=x+tile*.25f,cy=y+tile*.25f;
-                p.setColor(0x88302822);c.drawOval(cx-tile*.12f,cy+tile*.08f,cx+tile*.42f,cy+tile*.42f,p);
-                Path debris=new Path();debris.moveTo(cx-tile*.16f,cy+tile*.18f);debris.lineTo(cx-tile*.05f,cy-tile*.13f);debris.lineTo(cx+tile*.12f,cy-tile*.05f);debris.lineTo(cx+tile*.31f,cy-tile*.18f);debris.lineTo(cx+tile*.42f,cy+tile*.12f);debris.lineTo(cx+tile*.19f,cy+tile*.26f);debris.close();p.setColor(0xff776c5d);c.drawPath(debris,p);p.setColor(0xffb2a18a);c.drawLine(cx-tile*.04f,cy-tile*.09f,cx+tile*.12f,cy-tile*.05f,p);
+                float x=screenX(r.x),y=screenY(r.y);
+                if(rockAtlas!=null){Rect rf=rockFrames[Math.floorMod(r.x*31+r.y*17,rockFrames.length)];c.drawBitmap(rockAtlas,rf,new RectF(x+tile*.03f,y+tile*.03f,x+tile*.47f,y+tile*.47f),p);}
             }
             for(Building b:buildings){
                 if(!isVisible(b.x,b.y)&&!seen[b.y][b.x])continue;
