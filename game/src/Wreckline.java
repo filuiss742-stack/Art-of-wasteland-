@@ -91,7 +91,7 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
             JFrame frame=new JFrame("WRECKLINE: FIELD ASSEMBLY");
             Wreckline game=new Wreckline();frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.setContentPane(game);frame.pack();frame.setResizable(false);frame.setLocationRelativeTo(null);frame.setVisible(true);game.requestFocusInWindow();
-            if(args.length>1&&args[0].equals("--capture"))new javax.swing.Timer(1800,e->{try{Rectangle b=frame.getBounds();BufferedImage image=new Robot().createScreenCapture(b);ImageIO.write(image,"png",new File(args[1]));((javax.swing.Timer)e.getSource()).stop();frame.dispose();}catch(Exception ex){ex.printStackTrace();System.exit(2);}}){{setRepeats(false);start();}};
+            if(args.length>1&&args[0].equals("--capture"))new javax.swing.Timer(1800,e->{try{Rectangle b=frame.getBounds();BufferedImage image=new Robot().createScreenCapture(b);ImageIO.write(image,"png",new File(args[1]));((javax.swing.Timer)e.getSource()).stop();frame.dispose();System.exit(0);}catch(Exception ex){ex.printStackTrace();System.exit(2);}}){{setRepeats(false);start();}};
         });
     }
 
@@ -102,7 +102,7 @@ public final class Wreckline extends JPanel implements ActionListener, KeyListen
         g.terrain[(int)(mover.y/T)][(int)(mover.x/T)+1]=1;int[] path=g.nextPathTile(mover,(int)(mover.x/T)+3,(int)(mover.y/T));require(path!=null,"pathfinding around blocked tile");
         Unit worker=g.units.get(0);worker.x=g.deposits.get(0).x;worker.y=g.deposits.get(0).y;int before=g.scrap;for(int i=0;i<140;i++)g.updateWorker(worker);require(g.scrap>before,"metal extraction");
         int stock=g.weaponStock[1];g.scrap=200;g.assemble(Chassis.TRACKS,Weapon.CANNON,Armor.HEAVY);require(g.weaponStock[1]==stock-1,"modular construction");
-        Unit enemy=g.units.stream().filter(u->u.side==Side.ENEMY).findFirst().orElseThrow();double oldArmor=enemy.armorHp;g.applyDamage(enemy,50);require(enemy.armorHp<oldArmor,"armor absorbs damage");double oldFrame=enemy.frameHp;enemy.armorHp=0;g.applyDamage(enemy,50);require(enemy.frameHp<oldFrame,"frame takes damage after armor");
+        Unit enemy=g.units.stream().filter(u->u.side==Side.ENEMY).findFirst().orElseThrow();Unit shooter=g.units.stream().filter(u->u.side==Side.PLAYER&&!u.role.startsWith("RECOVERY")).findFirst().orElseThrow();enemy.x=shooter.x+55;enemy.y=shooter.y;double hpBeforeShot=enemy.armorHp;shooter.cd=0;g.updateUnit(shooter);require(!g.shots.isEmpty(),"weapon fires");for(int i=0;i<12;i++)g.updateShots();require(enemy.armorHp<hpBeforeShot,"projectile damages target");double oldArmor=enemy.armorHp;g.applyDamage(enemy,50);require(enemy.armorHp<oldArmor,"armor absorbs damage");double oldFrame=enemy.frameHp;enemy.armorHp=0;g.applyDamage(enemy,50);require(enemy.frameHp<oldFrame,"frame takes damage after armor");
         enemy.frameHp=0;enemy.armorHp=100;enemy.weaponHp=40;g.destroyUnit(enemy);require(!g.wrecks.isEmpty(),"combat creates wreck");
         Wreck wreck=g.wrecks.get(0);worker.x=wreck.x;worker.y=wreck.y;wreck.salvageClock=99;int oldModules=g.weaponStock[1]+g.armorStock[1];g.salvageWreck(worker,wreck);require(g.weaponStock[1]+g.armorStock[1]>oldModules,"wreck recovers components");
         Wreckline victory=new Wreckline();victory.timer.stop();victory.enemyCore.hp=1;victory.damageStructure(victory.enemyCore,5);require(victory.won,"victory condition");
