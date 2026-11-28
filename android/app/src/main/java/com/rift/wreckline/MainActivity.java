@@ -86,7 +86,7 @@ public final class MainActivity extends Activity {
                 case "The alien network is offline. Earth is no longer exposed.":return "Сеть пришельцев уничтожена. Земле больше ничего не угрожает.";
                 case "The last command base fell. The signal escaped.":return "Последняя база пала. Сигнал успел уйти.";
                 case "Tap RESUME to continue.":return "Нажмите «ПРОДОЛЖИТЬ», чтобы вернуться в игру.";
-                case tr("Tap RESTART to play again."):return "Нажмите «ЗАНОВО», чтобы начать новую игру.";
+                case "Tap RESTART to play again.":return "Нажмите «ЗАНОВО», чтобы начать новую игру.";
                 case "RESUME":return "ПРОДОЛЖИТЬ";
                 case "RESTART":return "ЗАНОВО";
                 case "SETTINGS":return "НАСТРОЙКИ";
