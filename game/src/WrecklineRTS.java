@@ -177,9 +177,15 @@ public final class WrecklineRTS extends JPanel implements ActionListener, KeyLis
             WrecklineRTS scenario=new WrecklineRTS();scenario.timer.stop();SideState side=scenario.side(f);
             Building main=scenario.building(f==Faction.PLAYER?scenario.playerHQ:scenario.aiHQ);
             Building reserve=scenario.buildings.stream().filter(b->b.kind==Kind.BASE&&b.owner==Faction.NEUTRAL).findFirst().orElseThrow();reserve.owner=f;
-            main.owner=enemy;scenario.checkEnd();require(!scenario.won&&!scenario.lost,"main base loss with reserve survives for "+f);
+            side.credits=5000;side.materials=1000;scenario.startResearch(f,false);int heldProgress=side.researchTicks;
+            main.owner=enemy;scenario.researchTick(f);scenario.checkEnd();require(!scenario.won&&!scenario.lost,"main base loss with reserve survives for "+f);
+            require(side.researchTicks==heldProgress,"research pauses without losing progress for "+f);
             require(!scenario.labAccessible(f),"lab locked after main base loss for "+f);
+            int armyBeforeReserveProduction=scenario.countArmy(f);require(scenario.queueUnit(f,Kind.TANK),"reserve base can queue units for "+f);
+            for(int i=0;i<Balance.TANK_BUILD_TICKS+2;i++)scenario.productionTick(reserve);
+            require(scenario.countArmy(f)==armyBeforeReserveProduction+1,"reserve base production continues for "+f);
             main.owner=f;require(scenario.labAccessible(f),"lab returns after main base recovery for "+f);
+            scenario.researchTick(f);require(side.researchTicks==heldProgress-1,"research resumes after main base recovery for "+f);
             scenario.damageBuilding(scenario.building(f==Faction.PLAYER?scenario.playerLab:scenario.aiLab),9999);
             require(!scenario.labAccessible(f),"destroyed lab remains unavailable for "+f);
             side.credits=5000;side.materials=1000;scenario.repairLab(f);require(scenario.labAccessible(f),"repair restores lab for "+f);
