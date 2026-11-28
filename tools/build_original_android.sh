@@ -81,5 +81,7 @@ loader.write_text(text)
 PY
 
 cd "$J2ME_DIR"
+# The runtime source currently declares compile SDK 37; use installed stable SDK 36 on CI.
+sed -i "s/COMPILE_SDK = 37/COMPILE_SDK = 36/" build.gradle
 chmod +x ./gradlew
 ./gradlew --no-daemon :app:assembleMidletDebug
