@@ -4,7 +4,6 @@ import android.graphics.RectF;
 
 import javax.microedition.lcdui.Canvas;
 import javax.microedition.lcdui.graphics.CanvasWrapper;
-import javax.microedition.util.ContextHolder;
 
 import ru.playsoftware.j2meloader.config.ProfileModel;
 
