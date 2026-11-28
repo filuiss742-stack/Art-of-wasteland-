@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract Wasteland's length-prefixed graphics/file.dat image bundle from the original JAR."""
+"""Extract and label Wasteland original packed graphics without altering source assets."""
 from __future__ import annotations
 import argparse, json, re, zipfile
 from pathlib import Path
