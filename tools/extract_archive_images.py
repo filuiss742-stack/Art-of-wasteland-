@@ -31,6 +31,7 @@ def extract_zip(data: bytes, prefix: str, out: Path, report: dict, depth: int = 
                 report["errors"].append({"entry": prefix + info.filename, "error": str(exc)})
                 continue
             entry = prefix + info.filename
+            report["entries"].append({"entry": entry, "bytes": len(blob), "extension": Path(info.filename).suffix.lower()})
             if blob.startswith(b"PK\x03\x04"):
                 extract_zip(blob, entry + "!/", out, report, depth + 1)
             try:
