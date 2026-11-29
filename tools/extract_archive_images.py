@@ -57,7 +57,7 @@ def main():
     ap.add_argument("output", type=Path)
     args = ap.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    report = {"archive": args.jar.name, "images": [], "errors": [], "non_images_scanned": 0}
+    report = {"archive": args.jar.name, "images": [], "entries": [], "errors": [], "non_images_scanned": 0}
     extract_zip(args.jar.read_bytes(), "", args.output, report)
     (args.output / "archive-extraction-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"{args.jar.name}: extracted {len(report['images'])} images; scanned {report['non_images_scanned']} non-image entries; errors {len(report['errors'])}")
