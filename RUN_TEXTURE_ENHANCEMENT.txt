@@ -1,0 +1,1 @@
+Trigger the all-games texture enhancement workflow on main. Source JAR files remain unchanged. Output is uploaded as the all-games-enhanced-textures artifact.
