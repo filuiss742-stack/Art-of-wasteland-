@@ -1,0 +1,81 @@
+name: Enhance all original game textures
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/extract_archive_images.py"
+      - ".github/workflows/enhance-all-game-textures.yml"
+      - "RUN_TEXTURE_ENHANCEMENT.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  enhance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main game archives
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: game-source
+      - name: Checkout Wasteland extraction reference
+        uses: actions/checkout@v4
+        with:
+          ref: wasteland-android
+          path: wasteland-reference
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install image tools
+        run: python -m pip install Pillow
+      - name: Extract Wasteland packed and direct images
+        run: |
+          python wasteland-reference/tools/extract_wasteland_assets.py \
+            game-source/wasteland_228479.jar \
+            wasteland-reference/reference/decompiled/c.java \
+            build/original/Wasteland-Phase-One
+      - name: Extract Art of War 2 image resources
+        run: |
+          python game-source/tools/extract_archive_images.py \
+            game-source/s40.kiev.ua_3015_aow21_nokia_6131.jar \
+            build/original/Art-of-War-2
+      - name: Enhance all extracted images at 4x
+        run: |
+          python wasteland-reference/tools/texture_enhancer.py \
+            build/original build/enhanced --scale 4 --method auto
+      - name: Create preview contact sheet
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageDraw
+          files = sorted(p for p in Path("build/enhanced").rglob("*") if p.suffix.lower() in {".png",".jpg",".jpeg",".webp",".bmp",".gif",".tif",".tiff",".tga"})
+          if not files:
+              raise SystemExit("No enhanced images found")
+          cols=4; tile_w=240; tile_h=190
+          rows=(len(files)+cols-1)//cols
+          sheet=Image.new("RGB",(cols*tile_w,rows*tile_h),"#202020")
+          for i,p in enumerate(files):
+              im=Image.open(p).convert("RGBA")
+              im.thumbnail((tile_w-16,tile_h-42),Image.Resampling.LANCZOS)
+              x=(i%cols)*tile_w+(tile_w-im.width)//2
+              y=(i//cols)*tile_h+6
+              sheet.paste(im,(x,y),im)
+              ImageDraw.Draw(sheet).text(((i%cols)*tile_w+6,(i//cols)*tile_h+tile_h-30),str(p.relative_to("build/enhanced"))[:34],fill="white")
+          sheet.save("build/texture-contact-sheet.jpg",quality=90)
+          print(f"Preview contains {len(files)} images")
+          PY
+      - name: Package enhanced textures and reports
+        run: |
+          cd build
+          zip -qr ../all-games-enhanced-textures.zip enhanced texture-contact-sheet.jpg
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: all-games-enhanced-textures
+          path: all-games-enhanced-textures.zip
+          if-no-files-found: error
+          retention-days: 30
