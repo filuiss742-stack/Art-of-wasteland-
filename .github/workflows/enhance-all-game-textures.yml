@@ -43,6 +43,11 @@ jobs:
           python game-source/tools/extract_archive_images.py \
             game-source/s40.kiev.ua_3015_aow21_nokia_6131.jar \
             build/original/Art-of-War-2
+      - name: Preserve extraction inventories in the output
+        run: |
+          mkdir -p build/enhanced/Art-of-War-2 build/enhanced/Wasteland-Phase-One
+          cp build/original/Art-of-War-2/archive-extraction-report.json build/enhanced/Art-of-War-2/
+          cp build/original/Wasteland-Phase-One/extraction-report.json build/enhanced/Wasteland-Phase-One/
       - name: Enhance all extracted images at 4x
         run: |
           python wasteland-reference/tools/texture_enhancer.py \
