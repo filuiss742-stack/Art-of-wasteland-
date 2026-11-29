@@ -1,2 +1,3 @@
 Trigger the all-games texture enhancement workflow on main. Source JAR files remain unchanged. Output is uploaded as the all-games-enhanced-textures artifact.
 Second pass: attach complete source-archive inventories to the package.
+Third pass: include source archive inventories in the downloadable ZIP.
